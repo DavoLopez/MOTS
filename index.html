@@ -396,14 +396,14 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
     <span class="gf-name" id="gfName">Blue · conversar</span>
   </button>
 </div>
-<noscript><style>.goutte-welcome,.goutte-float{display:none!important}
+<style>.goutte-welcome,.goutte-float{display:none!important}
 /* ===== Configuración ⚙️: botón siempre visible + panel superior (no tapa a Blue) ===== */
 .cfgbtn{border:1.5px solid var(--teal);background:var(--teal);color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;display:inline-flex;gap:8px;align-items:center;min-height:44px;box-shadow:0 6px 16px rgba(14,124,134,.28)}
 .cfgbtn:hover{background:var(--teal-d)}
 .gw-config{display:block;margin:10px auto 0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:800}
-.cfg-overlay{position:fixed;inset:0;z-index:95;background:transparent}
+.cfg-overlay{position:fixed;inset:0;z-index:200;background:rgba(3,42,68,.45);backdrop-filter:blur(3px);pointer-events:auto}
 .cfg-overlay[hidden]{display:none!important}
-.cfg-panel{position:absolute;top:max(8px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 196px);overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 97%,transparent);backdrop-filter:blur(12px);border:2px solid var(--line);border-radius:24px;box-shadow:0 24px 60px rgba(8,80,95,.35);padding:18px 18px 22px}
+.cfg-panel{position:absolute;top:max(8px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 97%,transparent);backdrop-filter:blur(12px);border:2px solid var(--line);border-radius:24px;box-shadow:0 24px 60px rgba(8,80,95,.35);padding:18px 18px 22px}
 .cfg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-18px;background:inherit;padding:14px 0 10px;z-index:2}
 .cfg-head h2{margin:0;font-size:23px}
 .cfg-close{border:1.5px solid var(--line);background:var(--card2);border-radius:999px;min-height:44px;padding:8px 16px;font-weight:800;color:var(--ink)}
@@ -423,8 +423,8 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
 .cfg-keyrow .iconbtn{margin-top:6px;flex:none}
 .cfg-danger{border-color:var(--bad)!important;color:var(--bad)!important}
 .cfg-danger.armed{background:var(--bad)!important;color:#fff!important}
-@media(max-width:560px){.cfg-panel{max-height:calc(100dvh - 176px);padding:14px 14px 18px}.cfg-head{top:-14px}}
-</style></noscript>
+@media(max-width:560px){.cfg-panel{max-height:calc(100dvh - 16px);padding:14px 14px 18px}.cfg-head{top:-14px}}
+</style>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -742,7 +742,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
           <label class="field" for="profileName">Tu nombre (para tu memoria)</label>
           <input type="text" id="profileName" value="David" autocomplete="name">
           <label class="field" for="profileGoal">Tu meta con los idiomas</label>
-          <input type="text" id="profileGoal" placeholder="Ej. Conversar con clientes y viajar sin miedo">
+          <input type="text" id="profileGoal" placeholder="Ej. Viajar, conversar y vivir el idioma sin miedo">
           <label class="field" for="profileNotes">Notas para Blue</label>
           <textarea id="profileNotes" rows="3" style="width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--card)" placeholder="Ej. Me cuesta la pronunciación de la R. Prefiero frases cortas."></textarea>
           <div class="btnrow" style="margin-top:12px">
@@ -771,7 +771,15 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
     <p class="muted" style="margin:0">Todo se guarda al instante en este navegador y se aplica sin recargar. Blue sigue flotando abajo, acompañándote. 🫧</p>
 
     <div class="cfg-sec">
-      <h3>🤖 Clave API de Gemini (conversación libre con IA)</h3>
+      <h3>🤖 Tus APIs de IA vinculadas</h3>
+      <p class="field-note">Vincula las IA que quieras y elige cuál usa Blue para conversar. Todas las claves se guardan <b>solo en este navegador</b> (localStorage): nunca van en tu memoria .txt ni en GitHub. Sin clave, Blue conversa con su tutor guiado.</p>
+      <label class="field" for="cfgAiProvider">Proveedor de IA activo</label>
+      <select id="cfgAiProvider">
+        <option value="gemini">Gemini (Google)</option>
+        <option value="openai">OpenAI</option>
+      </select>
+      <label class="cfg-check"><input type="checkbox" id="cfgOptGemini"> Conversación libre con IA activada</label>
+      <h3 style="margin-top:16px">Gemini (Google)</h3>
       <label class="field" for="cfgGeminiKey">Tu clave API de Gemini</label>
       <div class="cfg-keyrow">
         <input type="password" id="cfgGeminiKey" placeholder="Pega aquí tu clave" autocomplete="off" spellcheck="false">
@@ -779,11 +787,25 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       </div>
       <p class="field-note">🔒 La clave se guarda <b>solo en este navegador</b> (localStorage). Nunca sale de aquí, nunca va en tu memoria .txt ni en el repositorio de GitHub. Sin clave, Blue conversa con su tutor guiado.</p>
       <div class="cfg-row">
-        <button class="btn small" id="cfgGeminiSave" type="button">💾 Guardar clave</button>
-        <button class="btn small ghost cfg-danger" id="cfgGeminiClear" type="button">🗑 Borrar clave</button>
+        <button class="btn small" id="cfgGeminiSave" type="button">💾 Guardar clave Gemini</button>
+        <button class="btn small ghost" id="cfgGeminiTest" type="button">🔌 Probar conexión</button>
+        <button class="btn small ghost cfg-danger" id="cfgGeminiClear" type="button">🗑 Borrar</button>
       </div>
       <p class="hintline" id="cfgGeminiStatus"></p>
-      <label class="cfg-check"><input type="checkbox" id="cfgOptGemini"> Conversación libre con IA (Gemini) activada</label>
+      <h3 style="margin-top:16px">OpenAI</h3>
+      <label class="field" for="cfgOpenaiKey">Tu clave API de OpenAI</label>
+      <div class="cfg-keyrow">
+        <input type="password" id="cfgOpenaiKey" placeholder="Pega aquí tu clave" autocomplete="off" spellcheck="false">
+        <button class="iconbtn" id="cfgOpenaiShow" type="button" aria-pressed="false">👁 Mostrar</button>
+      </div>
+      <label class="field" for="cfgOpenaiModel">Modelo de OpenAI</label>
+      <input type="text" id="cfgOpenaiModel" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+      <div class="cfg-row">
+        <button class="btn small" id="cfgOpenaiSave" type="button">💾 Guardar clave OpenAI</button>
+        <button class="btn small ghost" id="cfgOpenaiTest" type="button">🔌 Probar conexión</button>
+        <button class="btn small ghost cfg-danger" id="cfgOpenaiClear" type="button">🗑 Borrar</button>
+      </div>
+      <p class="hintline" id="cfgOpenaiStatus"></p>
     </div>
 
     <div class="cfg-sec">
@@ -929,7 +951,7 @@ fr:[
 [["Où se trouve la gare, s'il vous plaît ?","¿Dónde está la estación, por favor?"],["Je voudrais un billet pour Paris.","Quisiera un billete para París."],["Le train part à quelle heure ?","¿A qué hora sale el tren?"],["Excusez-moi, ce bus va au centre ?","Perdone, ¿este autobús va al centro?"]],
 [["Mon quartier est calme et ensoleillé.","Mi barrio es tranquilo y soleado."],["Il y a un marché près de chez moi.","Hay un mercado cerca de mi casa."],["Je cherche un appartement avec deux chambres.","Busco un piso con dos habitaciones."],["Mes voisins sont très gentils.","Mis vecinos son muy amables."]],
 [["Je me sens fatigué aujourd'hui.","Me siento cansado hoy."],["J'ai mal au dos depuis hier.","Me duele la espalda desde ayer."],["Vous devriez vous reposer et boire de l'eau.","Debería descansar y beber agua."],["Je cherche une pharmacie ouverte.","Busco una farmacia abierta."]],
-[["Je travaille dans un magasin d'électronique.","Trabajo en una tienda de electrónica."],["Demain, je vais aider mes clients.","Mañana voy a ayudar a mis clientes."],["La semaine prochaine, j'aurai deux jours de repos.","La próxima semana tendré dos días libres."],["Mon travail me plaît parce que j'aide les gens.","Mi trabajo me gusta porque ayudo a la gente."]],
+[["Je travaille en aidant les gens.","Trabajo ayudando a la gente."],["Demain, je vais aider des gens.","Mañana voy a ayudar a unas personas."],["La semaine prochaine, j'aurai deux jours de repos.","La próxima semana tendré dos días libres."],["Mon travail me plaît parce que j'aide les gens.","Mi trabajo me gusta porque ayudo a la gente."]],
 [["Hier, je suis allé à la plage avec des amis.","Ayer fui a la playa con amigos."],["Quand j'étais enfant, je vivais en Colombie.","Cuando era niño, vivía en Colombia."],["Nous avons mangé dans un petit restaurant.","Comimos en un restaurante pequeño."],["C'était une journée magnifique.","Fue un día magnífico."]],
 [["À mon avis, la mer est le meilleur remède.","En mi opinión, el mar es la mejor medicina."],["Je préfère le café parce qu'il me donne de l'énergie.","Prefiero el café porque me da energía."],["Je n'aime pas le bruit, je préfère le calme.","No me gusta el ruido, prefiero la calma."],["Que penses-tu de cette musique ?","¿Qué piensas de esta música?"]],
 [["Excusez-moi, il y a un problème avec ma commande.","Perdone, hay un problema con mi pedido."],["Pourriez-vous m'aider, s'il vous plaît ?","¿Podría ayudarme, por favor?"],["Je propose une solution simple pour tout le monde.","Propongo una solución sencilla para todos."],["Merci pour votre patience et votre compréhension.","Gracias por su paciencia y comprensión."]],
@@ -955,7 +977,7 @@ en:[
 [["Where is the station, please?","¿Dónde está la estación, por favor?"],["I would like a ticket to London.","Quisiera un billete para Londres."],["What time does the train leave?","¿A qué hora sale el tren?"],["Excuse me, does this bus go to the centre?","Perdone, ¿este autobús va al centro?"]],
 [["My neighbourhood is quiet and sunny.","Mi barrio es tranquilo y soleado."],["There is a market near my house.","Hay un mercado cerca de mi casa."],["I am looking for a flat with two bedrooms.","Busco un piso con dos habitaciones."],["My neighbours are very kind.","Mis vecinos son muy amables."]],
 [["I feel tired today.","Me siento cansado hoy."],["My back has hurt since yesterday.","Me duele la espalda desde ayer."],["You should rest and drink water.","Debería descansar y beber agua."],["I am looking for an open pharmacy.","Busco una farmacia abierta."]],
-[["I work in an electronics shop.","Trabajo en una tienda de electrónica."],["Tomorrow, I am going to help my customers.","Mañana voy a ayudar a mis clientes."],["Next week, I will have two days off.","La próxima semana tendré dos días libres."],["I like my job because I help people.","Mi trabajo me gusta porque ayudo a la gente."]],
+[["I work helping people.","Trabajo ayudando a la gente."],["Tomorrow, I am going to help some people.","Mañana voy a ayudar a unas personas."],["Next week, I will have two days off.","La próxima semana tendré dos días libres."],["I like my job because I help people.","Mi trabajo me gusta porque ayudo a la gente."]],
 [["Yesterday, I went to the beach with friends.","Ayer fui a la playa con amigos."],["When I was a child, I lived in Colombia.","Cuando era niño, vivía en Colombia."],["We ate in a small restaurant.","Comimos en un restaurante pequeño."],["It was a wonderful day.","Fue un día magnífico."]],
 [["In my opinion, the sea is the best medicine.","En mi opinión, el mar es la mejor medicina."],["I prefer coffee because it gives me energy.","Prefiero el café porque me da energía."],["I don't like noise, I prefer calm.","No me gusta el ruido, prefiero la calma."],["What do you think of this music?","¿Qué piensas de esta música?"]],
 [["Excuse me, there is a problem with my order.","Perdone, hay un problema con mi pedido."],["Could you help me, please?","¿Podría ayudarme, por favor?"],["I propose a simple solution for everyone.","Propongo una solución sencilla para todos."],["Thank you for your patience and understanding.","Gracias por su paciencia y comprensión."]],
@@ -981,7 +1003,7 @@ de:[
 [["Wo ist der Bahnhof, bitte?","¿Dónde está la estación, por favor?"],["Ich hätte gern eine Fahrkarte nach Berlin.","Quisiera un billete para Berlín."],["Um wie viel Uhr fährt der Zug ab?","¿A qué hora sale el tren?"],["Entschuldigung, fährt dieser Bus ins Zentrum?","Perdone, ¿este autobús va al centro?"]],
 [["Mein Viertel ist ruhig und sonnig.","Mi barrio es tranquilo y soleado."],["Es gibt einen Markt in der Nähe meines Hauses.","Hay un mercado cerca de mi casa."],["Ich suche eine Wohnung mit zwei Zimmern.","Busco un piso con dos habitaciones."],["Meine Nachbarn sind sehr nett.","Mis vecinos son muy amables."]],
 [["Ich fühle mich heute müde.","Me siento cansado hoy."],["Mein Rücken tut seit gestern weh.","Me duele la espalda desde ayer."],["Sie sollten sich ausruhen und Wasser trinken.","Debería descansar y beber agua."],["Ich suche eine offene Apotheke.","Busco una farmacia abierta."]],
-[["Ich arbeite in einem Elektronikgeschäft.","Trabajo en una tienda de electrónica."],["Morgen werde ich meinen Kunden helfen.","Mañana voy a ayudar a mis clientes."],["Nächste Woche habe ich zwei freie Tage.","La próxima semana tendré dos días libres."],["Meine Arbeit gefällt mir, weil ich Menschen helfe.","Mi trabajo me gusta porque ayudo a la gente."]]
+[["Ich arbeite und helfe Menschen.","Trabajo ayudando a la gente."],["Morgen werde ich einigen Leuten helfen.","Mañana voy a ayudar a unas personas."],["Nächste Woche habe ich zwei freie Tage.","La próxima semana tendré dos días libres."],["Meine Arbeit gefällt mir, weil ich Menschen helfe.","Mi trabajo me gusta porque ayudo a la gente."]]
 ],
 it:[
 [["Ciao, mi chiamo David.","Hola, me llamo David."],["Vengo dalla Spagna e vivo a Gran Canaria.","Vengo de España y vivo en Gran Canaria."],["Piacere di conoscerla.","Encantado de conocerle."],["A presto, buona giornata!","Hasta pronto, ¡que tenga un buen día!"]],
@@ -991,7 +1013,7 @@ it:[
 [["Dov'è la stazione, per favore?","¿Dónde está la estación, por favor?"],["Vorrei un biglietto per Roma.","Quisiera un billete para Roma."],["A che ora parte il treno?","¿A qué hora sale el tren?"],["Scusi, questo autobus va in centro?","Perdone, ¿este autobús va al centro?"]],
 [["Il mio quartiere è tranquillo e soleggiato.","Mi barrio es tranquilo y soleado."],["C'è un mercato vicino a casa mia.","Hay un mercado cerca de mi casa."],["Cerco un appartamento con due camere.","Busco un piso con dos habitaciones."],["I miei vicini sono molto gentili.","Mis vecinos son muy amables."]],
 [["Oggi mi sento stanco.","Me siento cansado hoy."],["Mi fa male la schiena da ieri.","Me duele la espalda desde ayer."],["Dovrebbe riposare e bere acqua.","Debería descansar y beber agua."],["Cerco una farmacia aperta.","Busco una farmacia abierta."]],
-[["Lavoro in un negozio di elettronica.","Trabajo en una tienda de electrónica."],["Domani aiuterò i miei clienti.","Mañana voy a ayudar a mis clientes."],["La prossima settimana avrò due giorni liberi.","La próxima semana tendré dos días libres."],["Il mio lavoro mi piace perché aiuto le persone.","Mi trabajo me gusta porque ayudo a la gente."]]
+[["Lavoro aiutando le persone.","Trabajo ayudando a la gente."],["Domani aiuterò alcune persone.","Mañana voy a ayudar a unas personas."],["La prossima settimana avrò due giorni liberi.","La próxima semana tendré dos días libres."],["Il mio lavoro mi piace perché aiuto le persone.","Mi trabajo me gusta porque ayudo a la gente."]]
 ],
 
 };
@@ -1066,7 +1088,7 @@ var PATTERNS={
 <script>
 "use strict";
 /* ---------- Estado: progreso totalmente separado por idioma ---------- */
-var LS={state:"mots_state_v1",gemini:"mots_gemini_key",bridge:"mots_bridge_url",bkey:"mots_bridge_key",queue:"mots_sync_queue",settings:"mots_settings"};
+var LS={state:"mots_state_v1",gemini:"mots_gemini_key",openai:"mots_openai_key",bridge:"mots_bridge_url",bkey:"mots_bridge_key",queue:"mots_sync_queue",settings:"mots_settings"};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function langData(){return{xp:0,streak:1,lastDay:todayStr(),units:{},scores:[],errors:{},vocab:[],current:0,lesson:null,srs:{},notebook:[],dictionary:[],missions:{},canDo:{},grammarDone:{},storiesDone:{},shadow:{count:0,best:0,last:0}}}
@@ -1099,7 +1121,7 @@ try{
     }
   }
 }catch(e){}
-var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1};
+var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1,aiProvider:"gemini",openaiModel:"gpt-4o-mini"};
 try{var sr=lsGet(LS.settings);if(sr)settings=Object.assign(settings,JSON.parse(sr))}catch(e){}
 function saveSettings(){lsSet(LS.settings,JSON.stringify(settings))}
 function touchStreak(lang){
@@ -2052,10 +2074,39 @@ $("rutaPlacement").onclick=startPlacement;
 
 /* ---------- Cerebro Gemini (opcional) ---------- */
 function geminiKey(){return (lsGet(LS.gemini)||"").trim()}
+function openaiKey(){return (lsGet(LS.openai)||"").trim()}
+function aiProvider(){return settings.aiProvider==="openai"?"openai":"gemini"}
+function aiKey(){return aiProvider()==="openai"?openaiKey():geminiKey()}
+function aiName(){return aiProvider()==="openai"?"OpenAI":"Gemini"}
+/* Llama al proveedor activo y devuelve el texto JSON crudo de Blue.
+   La clave sale solo hacia su proveedor, desde este navegador. */
+function aiFetch(sys,history,temp){
+  var key=aiKey();
+  if(aiProvider()==="openai"){
+    var msgs=[{role:"system",content:sys}].concat(history.map(function(h){
+      return{role:h.role==="model"?"assistant":"user",
+             content:(h.parts||[]).map(function(x){return x.text||""}).join("")};}));
+    return fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({model:settings.openaiModel||"gpt-4o-mini",messages:msgs,
+        temperature:temp||0.7,response_format:{type:"json_object"}})
+    }).then(function(r){return r.text().then(function(t){
+      if(!r.ok)throw new Error("OpenAI respondió "+r.status+". Revisa tu clave en Configuración.");
+      var d=JSON.parse(t);return d.choices[0].message.content||"";});});
+  }
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
+    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+    body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:history,
+      generationConfig:{temperature:temp||0.7,responseMimeType:"application/json"}})
+  }).then(function(r){return r.text().then(function(t){
+    if(!r.ok)throw new Error("Gemini respondió "+r.status+". Revisa tu clave en Configuración.");
+    var d=JSON.parse(t);
+    return d.candidates[0].content.parts.map(function(x){return x.text||""}).join("");});});
+}
 function geminiTurn(userText){
-  var key=geminiKey();
+  var key=aiKey();
   if(!key){
-    toast("🤖 Para la conversación libre pega tu clave gratuita de Gemini en Ajustes. Mientras, sigo con el tutor guiado.");
+    toast("🤖 Para la conversación libre pega tu clave de "+aiName()+" en ⚙️ Configuración. Mientras, sigo con el tutor guiado.");
     settings.gemini=false;$("optGemini").checked=false;saveSettings();
     var ev=evaluateLocal(userText);
     conv.scores[conv.step]=Math.max(conv.scores[conv.step]||0,ev.score);
@@ -2066,18 +2117,7 @@ function geminiTurn(userText){
   var u=conv.unit,lv=levelOf(u);
   var sys="Eres Blue, un slime tutor de idiomas amable, paciente y preciso. Tu alumno es "+(S.profile.name||"David")+", hispanohablante, nivel "+lv.id+" de "+LANGS[S.lang].name+", unidad actual: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"). REGLA DE IDIOMA OBLIGATORIA: David es hispanohablante y TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+LANGS[S.lang].name+") se usa SOLO para: la pregunta que David debe responder practicando, la frase modelo correcta que debe repetir y saludos breves de inmersión. Nunca expliques en "+LANGS[S.lang].name+". Método natural: hablar primero, gramática justo a tiempo después. Corrige UNA sola cosa, la más importante: di en español qué dijo, cuál es la forma correcta y por qué, y dale el modelo para repetir. Responde SOLO un objeto JSON válido: {\"feedback_es\":\"retroalimentación e instrucciones en español: reacción, corrección explicada si la hay y qué debe hacer ahora\",\"question_target\":\"pregunta sencilla en "+LANGS[S.lang].name+" para que siga hablando\",\"question_es\":\"traducción de esa pregunta al español\",\"correction\":{\"said\":\"lo que dijo David\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+" o cadena vacía\",\"why\":\"por qué, explicado en español\",\"model\":\"frase modelo en "+LANGS[S.lang].name+" para repetir\"},\"intent\":\"comentario en español sobre su intención comunicativa\",\"pronunciation_tip\":\"consejo de pronunciación en español\",\"intonation_tip\":\"consejo de entonación en español\",\"xp\":número entero entre 3 y 20}. Sin markdown, sin texto fuera del JSON";
   conv.freeHistory.push({role:"user",parts:[{text:userText}]});
-  var body={systemInstruction:{parts:[{text:sys}]},contents:conv.freeHistory.slice(-12),
-    generationConfig:{temperature:0.7,responseMimeType:"application/json"}};
-  fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
-    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)
-  }).then(function(r){
-    return r.text().then(function(t){
-      if(!r.ok)throw new Error("Gemini respondió "+r.status+". Revisa tu clave en Ajustes.");
-      return JSON.parse(t);
-    });
-  }).then(function(data){
-    var text="";
-    try{text=data.candidates[0].content.parts.map(function(p){return p.text||""}).join("")}catch(e){}
+  aiFetch(sys,conv.freeHistory.slice(-12),0.7).then(function(text){
     var out=null;
     try{out=JSON.parse(text.replace(/^```json\s*/,"").replace(/```\s*$/,""))}catch(e){}
     if(!out||!(out.feedback_es||out.reply))out={feedback_es:text||"¡Sigamos conversando! Cuéntame más.",question_target:"",question_es:"",correction:null,intent:"",xp:5};
@@ -2354,18 +2394,18 @@ if(bridgeUrl()){
    1 Entrada comprensible · 2 Chunks · 3 Hablar ya · 4 Shadowing · 5 SRS
    6 Gramática justo a tiempo · 7 Misiones · 8 Cuaderno + diccionario · 9 Can-do */
 var SCENES=[
-["👋🫧☀️","Blue llega a Gran Canaria"],["🏠👨‍👩‍👧🌊","La casa junto al mar"],["⏰☕🏃","Un día con David"],["☕🥐🛒","En el café del barrio"],["🚆✈️🧭","Perdidos… y encontrados"],["🏘️🌴🤝","Vecinos nuevos"],["🤒💊🫧","Blue cuida a David"],["💼📺🙋","Un cliente en la tienda"],
+["👋🫧☀️","Blue llega a Gran Canaria"],["🏠👨‍👩‍👧🌊","La casa junto al mar"],["⏰☕🏃","Un día con David"],["☕🥐🛒","En el café del barrio"],["🚆✈️🧭","Perdidos… y encontrados"],["🏘️🌴🤝","Vecinos nuevos"],["🤒💊🫧","Blue cuida a David"],["💼📺🙋","Ayudar a alguien"],
 ["📸🏖️🌅","Aquel verano"],["💬❤️🎵","Lo que de verdad me gusta"],["🧾🤝🛠️","Un problema, una solución"],["🌦️🌊🌿","El viento de la isla"],["🗣️⚖️💡","Debate en la sobremesa"],["🎬🎧📰","La película que nos tocó"],["🤝💼📈","La entrevista"],["💭✈️🏡","Si pudiera…"],
 ["😏🎭🫧","La sonrisa que decía otra cosa"],["🤝⚖️✍️","El acuerdo"],["📚🔎🧠","Leer entre líneas"],["🎤💼📊","Presentar el proyecto"],["📖🌉✨","Palabras puente"],["😂🎭🏛️","El chiste intraducible"],["🎯🗣️💎","La palabra exacta"],["🏡🫧🏆","El idioma como casa"]];
 var MISSIONS=[
-["Un cliente en la tienda","Un cliente entra en tu tienda y te saluda. Preséntate y ofrécele ayuda con una sonrisa."],
+["Ayudar a alguien","Alguien te pide ayuda en la calle. Preséntate y ofrécele ayuda con una sonrisa."],
 ["Presentar a tu familia","En una comida con amigos extranjeros presentas a tu familia y tu casa."],
 ["Tu día en 1 minuto","Un compañero te pregunta cómo es tu día: cuéntalo con horarios."],
 ["Café y mercado","Pides en un café y compras fruta fresca sin cambiar al español."],
 ["Viaje en tren","Estás de viaje: preguntas por la estación, compras el billete y confirmas la hora."],
 ["Vecinos nuevos","Te mudas de barrio y te presentas a tus vecinos."],
 ["En la farmacia","Te duele la espalda tras un masaje largo: explicas cómo te sientes y pides ayuda."],
-["En la tienda","Un cliente extranjero busca un producto: le ayudas y le hablas de tu trabajo."],
+["Ayudar y trabajar","Alguien busca algo y le ayudas; hablas de tu vida y de tu trabajo en general."],
 ["Historia de vacaciones","Cuentas a un amigo qué hiciste ayer y cuando eras niño."],
 ["Sobremesa de gustos","Defiendes qué te gusta y qué prefieres, con tus razones."],
 ["Reclamación amable","Hay un problema con un pedido: reclamas con educación y propones solución."],
@@ -2385,21 +2425,21 @@ var MISSIONS=[
 var CANDO=[
 "Puedo saludar, presentarme y despedirme con cortesía.","Puedo presentar a mi familia y mi casa.","Puedo contar mi rutina y decir la hora.","Puedo pedir comida y comprar preguntando precios.","Puedo moverme en transporte y pedir direcciones.","Puedo describir mi barrio y hablar con vecinos.","Puedo explicar cómo me siento y pedir ayuda.","Puedo hablar de mi trabajo y mis planes.","Puedo contar historias pasadas.","Puedo opinar y decir qué prefiero y por qué.","Puedo reclamar con educación y proponer soluciones.","Puedo hablar del clima y la naturaleza.","Puedo argumentar y responder a otro punto de vista.","Puedo hablar de cultura, cine y noticias.","Puedo desenvolverme en una entrevista y negociar.","Puedo hablar de hipótesis y deseos.","Puedo captar matices e ironía.","Puedo negociar y cerrar acuerdos.","Puedo analizar y resumir con criterio.","Puedo presentar y liderar en el trabajo.","Puedo usar metáforas y refranes con estilo.","Puedo entender humor y referencias culturales.","Puedo expresarme con precisión total.","Puedo conversar de todo con mi propia voz."];
 var CHUNKS={
-fr:[["En la tienda","Bonjour, je peux vous aider ?","Hola, ¿puedo ayudarle?"],["En la tienda","Vous cherchez quelque chose en particulier ?","¿Busca algo en particular?"],["En la tienda","Je vérifie le stock tout de suite.","Compruebo el stock enseguida."],
+fr:[["Ayudar a alguien","Bonjour, je peux vous aider ?","Hola, ¿puedo ayudarle?"],["Ayudar a alguien","Vous cherchez quelque chose en particulier ?","¿Busca algo en particular?"],["Ayudar a alguien","Un instant, je vérifie tout de suite.","Un momento, lo compruebo enseguida."],
 ["Viajes","Excusez-moi, où se trouve la gare ?","Perdone, ¿dónde está la estación?"],["Viajes","Je voudrais réserver pour deux personnes.","Quisiera reservar para dos personas."],["Viajes","Pouvez-vous répéter plus lentement, s'il vous plaît ?","¿Puede repetir más despacio, por favor?"],
-["Presentarte","Je m'appelle David, je viens d'Espagne.","Me llamo David, vengo de España."],["Presentarte","Je travaille dans un magasin d'électronique.","Trabajo en una tienda de electrónica."],["Presentarte","J'apprends le français petit à petit.","Estoy aprendiendo francés poco a poco."],
+["Presentarte","Je m'appelle David, je viens d'Espagne.","Me llamo David, vengo de España."],["Presentarte","Je travaille en aidant les gens.","Trabajo ayudando a la gente."],["Presentarte","J'apprends le français petit à petit.","Estoy aprendiendo francés poco a poco."],
 ["Día a día","Je voudrais un café, s'il vous plaît.","Quisiera un café, por favor."],["Día a día","Combien ça coûte ?","¿Cuánto cuesta?"],["Día a día","Merci beaucoup, bonne journée !","Muchas gracias, ¡que tenga un buen día!"]],
-en:[["En la tienda","Hello, can I help you?","Hola, ¿puedo ayudarle?"],["En la tienda","Are you looking for something in particular?","¿Busca algo en particular?"],["En la tienda","Let me check the stock right away.","Compruebo el stock enseguida."],
+en:[["Ayudar a alguien","Hello, can I help you?","Hola, ¿puedo ayudarle?"],["Ayudar a alguien","Are you looking for something in particular?","¿Busca algo en particular?"],["Ayudar a alguien","One moment, let me check right away.","Un momento, lo compruebo enseguida."],
 ["Viajes","Excuse me, where is the station?","Perdone, ¿dónde está la estación?"],["Viajes","I would like to book for two people.","Quisiera reservar para dos personas."],["Viajes","Could you repeat that more slowly, please?","¿Puede repetirlo más despacio, por favor?"],
-["Presentarte","My name is David, I come from Spain.","Me llamo David, vengo de España."],["Presentarte","I work in an electronics shop.","Trabajo en una tienda de electrónica."],["Presentarte","I am learning English little by little.","Estoy aprendiendo inglés poco a poco."],
+["Presentarte","My name is David, I come from Spain.","Me llamo David, vengo de España."],["Presentarte","I work helping people.","Trabajo ayudando a la gente."],["Presentarte","I am learning English little by little.","Estoy aprendiendo inglés poco a poco."],
 ["Día a día","I would like a coffee, please.","Quisiera un café, por favor."],["Día a día","How much does it cost?","¿Cuánto cuesta?"],["Día a día","Thank you very much, have a nice day!","Muchas gracias, ¡que tenga un buen día!"]],
-de:[["En la tienda","Guten Tag, kann ich Ihnen helfen?","Hola, ¿puedo ayudarle?"],["En la tienda","Suchen Sie etwas Bestimmtes?","¿Busca algo en particular?"],["En la tienda","Ich prüfe sofort den Bestand.","Compruebo el stock enseguida."],
+de:[["Ayudar a alguien","Guten Tag, kann ich Ihnen helfen?","Hola, ¿puedo ayudarle?"],["Ayudar a alguien","Suchen Sie etwas Bestimmtes?","¿Busca algo en particular?"],["Ayudar a alguien","Einen Moment, ich prüfe das gleich.","Un momento, lo compruebo enseguida."],
 ["Viajes","Entschuldigung, wo ist der Bahnhof?","Perdone, ¿dónde está la estación?"],["Viajes","Ich möchte für zwei Personen reservieren.","Quisiera reservar para dos personas."],["Viajes","Könnten Sie das bitte langsamer wiederholen?","¿Puede repetirlo más despacio, por favor?"],
-["Presentarte","Ich heiße David, ich komme aus Spanien.","Me llamo David, vengo de España."],["Presentarte","Ich arbeite in einem Elektronikgeschäft.","Trabajo en una tienda de electrónica."],["Presentarte","Ich lerne Deutsch Schritt für Schritt.","Estoy aprendiendo alemán poco a poco."],
+["Presentarte","Ich heiße David, ich komme aus Spanien.","Me llamo David, vengo de España."],["Presentarte","Ich arbeite und helfe Menschen.","Trabajo ayudando a la gente."],["Presentarte","Ich lerne Deutsch Schritt für Schritt.","Estoy aprendiendo alemán poco a poco."],
 ["Día a día","Ich hätte gern einen Kaffee, bitte.","Quisiera un café, por favor."],["Día a día","Wie viel kostet das?","¿Cuánto cuesta?"],["Día a día","Vielen Dank, einen schönen Tag!","Muchas gracias, ¡que tenga un buen día!"]],
-it:[["En la tienda","Buongiorno, posso aiutarla?","Hola, ¿puedo ayudarle?"],["En la tienda","Cerca qualcosa in particolare?","¿Busca algo en particular?"],["En la tienda","Controllo subito la disponibilità.","Compruebo el stock enseguida."],
+it:[["Ayudar a alguien","Buongiorno, posso aiutarla?","Hola, ¿puedo ayudarle?"],["Ayudar a alguien","Cerca qualcosa in particolare?","¿Busca algo en particular?"],["Ayudar a alguien","Un momento, controllo subito.","Un momento, lo compruebo enseguida."],
 ["Viajes","Scusi, dov'è la stazione?","Perdone, ¿dónde está la estación?"],["Viajes","Vorrei prenotare per due persone.","Quisiera reservar para dos personas."],["Viajes","Può ripeterlo più lentamente, per favore?","¿Puede repetirlo más despacio, por favor?"],
-["Presentarte","Mi chiamo David, vengo dalla Spagna.","Me llamo David, vengo de España."],["Presentarte","Lavoro in un negozio di elettronica.","Trabajo en una tienda de electrónica."],["Presentarte","Sto imparando l'italiano poco a poco.","Estoy aprendiendo italiano poco a poco."],
+["Presentarte","Mi chiamo David, vengo dalla Spagna.","Me llamo David, vengo de España."],["Presentarte","Lavoro aiutando le persone.","Trabajo ayudando a la gente."],["Presentarte","Sto imparando l'italiano poco a poco.","Estoy aprendiendo italiano poco a poco."],
 ["Día a día","Vorrei un caffè, per favore.","Quisiera un café, por favor."],["Día a día","Quanto costa?","¿Cuánto cuesta?"],["Día a día","Grazie mille, buona giornata!","Muchas gracias, ¡que tenga un buen día!"]]};
 var STORY_TXT={
 fr:{intro:"Écoute mon histoire, David. Regarde les images, je joue tous les rôles !",introTr:"Escucha mi historia, David. Mira las imágenes: ¡yo actúo todos los papeles!",end:"Et voilà ! Tu as tout compris, sans traduire mot à mot.",endTr:"¡Y ya está! Lo has entendido todo sin traducir palabra por palabra."},
@@ -2512,12 +2552,12 @@ function renderMethodRuta(){
   var lang=S.lang,cur=currentUnit(lang),due=dueItems(lang).length,nd=nextDue(lang);
   var steps=[
     ["1 · Escuchar","Historias cortas y diálogos a tu nivel que Blue actúa, con apoyo visual y subtítulos opcionales."],
-    ["2 · Frases hechas","Chunks útiles desde el día uno para tu vida real: clientes en el trabajo, viajes, presentarte. Nada de palabras sueltas."],
+    ["2 · Frases hechas","Chunks útiles desde el día uno para tu vida real: viajes, comida, familia, cultura y presentarte. Nada de palabras sueltas."],
     ["3 · Hablar ya","Conversación guiada desde la primera sesión. Blue corrige UNA cosa cada vez, con cariño."],
     ["4 · Shadowing","Repetir encima de su voz imitando ritmo y entonación, con puntuación."],
     ["5 · Repaso espaciado","Cada frase vuelve en intervalos crecientes (1, 3, 7, 14, 30 días…). La memoria txt guarda qué toca y cuándo."],
     ["6 · Gramática justo a tiempo","Microlecciones de 2 minutos después de hablar, ligadas a tus errores reales y a la unidad. Nunca antes."],
-    ["7 · Misiones reales","Un cliente en una tienda, viaje, cita, restaurante: el cierre de cada unidad."],
+    ["7 · Misiones reales","Ayudar a alguien, viaje, cita, restaurante: el cierre de cada unidad."],
     ["8 · Tu cuaderno","Errores y diccionario personal guardados en tu memoria, que reaparecen en los repasos."],
     ["9 · Evaluación hablando","Cada unidad se supera sosteniendo un diálogo (can-do), no con examen escrito. Marcador por idioma."]];
   var langRows=Object.keys(LANGS).map(function(l){
@@ -2653,7 +2693,7 @@ function renderChunks(){
   ensureMethodState();
   var list=CHUNKS[S.lang]||[];
   box.innerHTML="<h3>2 · Frases hechas para tu vida real (chunks)</h3>"+
-    '<p class="muted" style="margin-top:0">Bloques completos desde el día uno, orientados a atender clientes en el trabajo, viajar y presentarte. Escúchalos, dilos en voz alta y guárdalos: entran en tu diccionario personal y en tu repaso espaciado.</p>'+
+    '<p class="muted" style="margin-top:0">Bloques completos desde el día uno, orientados a viajar, comer, tu familia, la cultura y presentarte. Escúchalos, dilos en voz alta y guárdalos: entran en tu diccionario personal y en tu repaso espaciado.</p>'+
     '<div class="chunk-grid">'+list.map(function(c,i){
       var known=D().dictionary.some(function(x){return norm(x.term)===norm(c[1])});
       return '<div class="chunk"><span class="cat">'+esc(c[0])+"</span><b>"+esc(c[1])+"</b><span>"+esc(c[2])+"</span>"+
@@ -3625,8 +3665,19 @@ window.BlueCompanion={
   function micToggleLabel(){
     $("cfgMicToggle").textContent=settings.micMuted?"🔇 Micrófono silenciado (tocar para activar)":"🎙️ Micrófono activo (tocar para silenciar)";
   }
+  function openaiStatus(){
+    var has=!!openaiKey();
+    $("cfgOpenaiStatus").textContent=has
+      ?"✅ Clave de OpenAI guardada en este navegador."
+      :"Sin clave de OpenAI: pégala aquí si quieres vincularla.";
+    if(document.activeElement!==$("cfgOpenaiKey"))
+      $("cfgOpenaiKey").value=has?"••••••••••••••••":"";
+    if(document.activeElement!==$("cfgOpenaiModel"))
+      $("cfgOpenaiModel").value=settings.openaiModel||"gpt-4o-mini";
+  }
   function populate(){
-    cfgVoices(); geminiStatus(); syncStatus(); micToggleLabel();
+    cfgVoices(); geminiStatus(); openaiStatus(); syncStatus(); micToggleLabel();
+    $("cfgAiProvider").value=(typeof aiProvider==="function")?aiProvider():"gemini";
     $("cfgRate").value=String(settings.rate||0.9);
     $("cfgRateOut").textContent=fmt(parseFloat($("cfgRate").value),2)+"×";
     $("cfgPitch").value=String(typeof settings.pitch==="number"?settings.pitch:1.12);
@@ -3647,8 +3698,8 @@ window.BlueCompanion={
   }
   function openCfg(){
     lastFocus=document.activeElement;
-    populate();
-    overlay.hidden=false;
+    overlay.hidden=false; /* el modal se despliega siempre, pase lo que pase */
+    try{populate()}catch(e){}
     try{$("cfgCloseBtn").focus({preventScroll:true})}catch(e){}
   }
   function closeCfg(){
@@ -3697,6 +3748,43 @@ window.BlueCompanion={
     geminiStatus();
     toast("🗑 Clave borrada de este navegador.");
   };
+  $("cfgAiProvider").onchange=function(){
+    settings.aiProvider=this.value;saveSettings();
+    toast("🤖 Proveedor activo: "+(this.value==="openai"?"OpenAI":"Gemini")+". Blue usará esa IA al conversar.");
+  };
+  function testKey(kind){
+    var key=kind==="openai"?openaiKey():geminiKey();
+    var st=$(kind==="openai"?"cfgOpenaiStatus":"cfgGeminiStatus");
+    if(!key){st.textContent="🔑 Pega y guarda tu clave primero.";return}
+    st.textContent="🔌 Probando conexión…";
+    var req=kind==="openai"
+      ?fetch("https://api.openai.com/v1/models",{headers:{"Authorization":"Bearer "+key}})
+      :fetch("https://generativelanguage.googleapis.com/v1beta/models",{headers:{"x-goog-api-key":key}});
+    req.then(function(r){
+      st.textContent=r.ok?"✅ Conexión correcta: tu clave funciona."
+        :"⚠️ El proveedor respondió "+r.status+": revisa que la clave sea válida.";
+    }).catch(function(){st.textContent="⚠️ No se pudo probar (red o CORS). Tu clave sigue guardada solo aquí."});
+  }
+  $("cfgGeminiTest").onclick=function(){testKey("gemini")};
+  $("cfgOpenaiShow").onclick=function(){
+    var inp=$("cfgOpenaiKey"),show=inp.type==="password";
+    inp.type=show?"text":"password";
+    this.textContent=show?"🙈 Ocultar":"👁 Mostrar";
+    this.setAttribute("aria-pressed",show?"true":"false");inp.focus();
+  };
+  $("cfgOpenaiSave").onclick=function(){
+    var v=$("cfgOpenaiKey").value.trim();
+    if(v&&v.indexOf("•")!==0)lsSet(LS.openai,v);
+    else if(!openaiKey()){toast("Pega tu clave de OpenAI primero 🔑");return}
+    settings.openaiModel=($("cfgOpenaiModel").value.trim()||"gpt-4o-mini");saveSettings();
+    openaiStatus();
+    toast("🤖 Clave de OpenAI guardada solo en este navegador.");
+  };
+  $("cfgOpenaiClear").onclick=function(){
+    lsSet(LS.openai,null);$("cfgOpenaiKey").value="";openaiStatus();
+    toast("🗑 Clave de OpenAI borrada de este navegador.");
+  };
+  $("cfgOpenaiTest").onclick=function(){testKey("openai")};
   $("cfgOptGemini").onchange=function(){
     settings.gemini=this.checked;saveSettings();
     var og=$("optGemini");if(og)og.checked=this.checked;
@@ -4307,21 +4395,14 @@ body.route-open #blueScene{display:none!important}
     nextBlueMove(text,score,correction,wasRepeat);
   }
   function handleGemini(text,conf,viaVoice){
-    var key=(typeof geminiKey==="function")?geminiKey():"";
+    var key=(typeof aiKey==="function")?aiKey():"";
     if(!key){handleLocal(text,conf,viaVoice);return}
     B.busy=true;blueMood("listen");talkLabel.textContent="🫧 Blue está pensando…";
     var u=currentUnit(S.lang),lv=levelOf(u);
     var sys="Eres Blue, un slime azul amigo y tutor de idiomas de David, hispanohablante. Estás en una videollamada con él: ocupas su pantalla y la conversación ES la lección. Método natural: hablar primero como los niños, con estructura; gramática justo a tiempo DESPUÉS de hablar. Nivel "+lv.id+" de "+LANGS[S.lang].name+", tema de hoy: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"), modo: "+B.mode+" (lesson=lección conversada, free=charla libre). REGLA DE IDIOMA OBLIGATORIA E INNEGOCIABLE: David es hispanohablante; TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido, notas y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+LANGS[S.lang].name+") se usa SOLO para: la pregunta que David debe responder practicando, la frase modelo correcta que debe repetir y saludos breves de inmersión seguidos de apoyo en español. Nunca expliques, corrijas ni des instrucciones en "+LANGS[S.lang].name+". Corrige UNA sola cosa dentro del flujo: en español di qué dijo, cuál es la forma correcta y por qué, y dale el modelo para repetir. Termina siempre con una pregunta sencilla en "+LANGS[S.lang].name+" para que siga hablando. Responde SOLO JSON válido: {\"feedback_es\":\"retroalimentación en español: reacción, corrección explicada si la hay y qué debe hacer ahora\",\"question_target\":\"pregunta sencilla en "+LANGS[S.lang].name+"\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo David\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+" o cadena vacía\",\"why\":\"por qué, explicado en español\",\"model\":\"frase modelo en "+LANGS[S.lang].name+" para repetir\"},\"score\":número 0-100 de pronunciación/fluidez según el texto transcrito,\"teach_target\":\"frase útil nueva en "+LANGS[S.lang].name+" para que la repita, o cadena vacía\",\"teach_es\":\"significado de esa frase en español\"}. Sin markdown.";
     B.history.push({role:"user",parts:[{text:text}]});
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
-      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:B.history.slice(-14),
-        generationConfig:{temperature:.75,responseMimeType:"application/json"}})
-    }).then(function(r){return r.text().then(function(t){
-        if(!r.ok)throw new Error("Gemini respondió "+r.status);return JSON.parse(t);});})
-    .then(function(data){
+    aiFetch(sys,B.history.slice(-14),.75).then(function(raw){
       B.busy=false;
-      var raw="";try{raw=data.candidates[0].content.parts.map(function(p){return p.text||""}).join("")}catch(e){}
       var out=null;try{out=JSON.parse(raw.replace(/^```json\s*/,"").replace(/```\s*$/,""))}catch(e){}
       if(!out||!(out.feedback_es||out.reply))throw new Error("respuesta no válida");
       var fbEs=out.feedback_es||out.reply_es||"Muy bien, David. Sigamos conversando.";
@@ -4372,7 +4453,7 @@ body.route-open #blueScene{display:none!important}
     if(!B.started){startSession();return}
     textIn.value="";userBox.hidden=true;
     if(B.phase==="repeat")handleLocal(text,conf,viaVoice); /* repetir el modelo: evaluación inmediata en español */
-    else if(settings.gemini&&(typeof geminiKey==="function")&&geminiKey())handleGemini(text,conf,viaVoice);
+    else if(settings.gemini&&(typeof aiKey==="function")&&aiKey())handleGemini(text,conf,viaVoice);
     else handleLocal(text,conf,viaVoice);
   }
 
