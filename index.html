@@ -706,7 +706,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
           <h3>🤖 Cerebro IA con Gemini (opcional)</h3>
           <p class="muted" style="margin-top:0">Sin clave, Blue conversa con su tutor guiado por unidades: diálogo paso a paso, corrección por palabras clave y patrones comunes. Con <b>tu clave gratuita de Gemini</b>, la conversación se vuelve libre: Blue responde, corrige tu gramática e intención y sigue el hilo a tu nivel.</p>
           <label class="field" for="geminiKey">Tu clave API de Gemini</label>
-          <input type="password" id="geminiKey" placeholder="Pega aquí tu clave (AIza…)" autocomplete="off">
+          <input type="password" id="geminiKey" placeholder="Pega aquí tu clave de AI Studio" autocomplete="off">
           <p class="field-note">Se guarda solo en este navegador (localStorage) y nunca se exporta en la memoria txt.</p>
           <div class="btnrow" style="margin-top:12px">
             <button class="btn small" id="geminiSave" type="button">💾 Guardar clave</button>
@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · diagramación gel 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · Gemini arreglado 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -792,6 +792,13 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
         <button class="btn small ghost cfg-danger" id="cfgGeminiClear" type="button">🗑 Borrar</button>
       </div>
       <p class="hintline" id="cfgGeminiStatus"></p>
+      <label class="field" for="cfgGeminiModel">Modelo de Gemini</label>
+      <select id="cfgGeminiModel">
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (recomendado, gratuito)</option>
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash (más capaz)</option>
+        <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (alternativo)</option>
+      </select>
+      <p class="field-note">Si el modelo elegido no está disponible para tu clave, Blue prueba automáticamente los demás y te dice cuál funcionó.</p>
       <h3 style="margin-top:16px">OpenAI</h3>
       <label class="field" for="cfgOpenaiKey">Tu clave API de OpenAI</label>
       <div class="cfg-keyrow">
@@ -1121,7 +1128,7 @@ try{
     }
   }
 }catch(e){}
-var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1,aiProvider:"gemini",openaiModel:"gpt-4o-mini"};
+var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1,aiProvider:"gemini",openaiModel:"gpt-4o-mini",geminiModel:"gemini-3.5-flash-lite"};
 try{var sr=lsGet(LS.settings);if(sr)settings=Object.assign(settings,JSON.parse(sr))}catch(e){}
 function saveSettings(){lsSet(LS.settings,JSON.stringify(settings))}
 function touchStreak(lang){
@@ -2080,28 +2087,92 @@ function aiKey(){return aiProvider()==="openai"?openaiKey():geminiKey()}
 function aiName(){return aiProvider()==="openai"?"OpenAI":"Gemini"}
 /* Llama al proveedor activo y devuelve el texto JSON crudo de Blue.
    La clave sale solo hacia su proveedor, desde este navegador. */
+var GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
+function cleanKey(v){return String(v||"").replace(/\s+/g,"")}
+function geminiModel(){var m=settings.geminiModel;return GEMINI_MODELS.indexOf(m)>=0?m:GEMINI_MODELS[0]}
+function aiError(provider,status,bodyText){
+  var msg="",st="";
+  try{var d=JSON.parse(bodyText);var e=d.error||{};msg=e.message||"";st=e.status||""}catch(x){msg=String(bodyText||"").slice(0,180)}
+  var low=(msg+" "+st).toLowerCase(),hint;
+  if(/api key not valid|api_key_invalid|invalid api key|api key expired/.test(low))
+    hint="la clave no es válida o caducó: genera una nueva en Google AI Studio y pégala en Configuración";
+  else if(status===403)hint="permiso denegado: puede que el nivel gratuito no esté disponible para ese proyecto o que la clave tenga restricciones; prueba otra clave/proyecto en AI Studio";
+  else if(status===429||/quota|rate limit|resource_exhausted/.test(low))hint="cuota o límite de uso alcanzado: espera un poco o cambia de modelo en Configuración";
+  else if(status===404||/not found|no longer available|not supported|not available/.test(low))hint="ese modelo no está disponible para tu clave: elige otro modelo de Gemini en Configuración";
+  else if(status===400)hint="Google rechazó la petición (no necesariamente la clave): prueba otro modelo en Configuración y pulsa «Probar conexión» para ver el motivo exacto";
+  else hint="error del proveedor; inténtalo de nuevo en un momento";
+  var err=new Error(provider+" respondió "+status+": "+hint+(msg?". Google dice: «"+msg+"»":""));
+  err.status=status;err.apiMessage=msg;err.apiStatus=st;return err;
+}
+function sanitizeHistory(history){
+  var out=[];
+  (history||[]).forEach(function(h){
+    var role=h.role==="model"?"model":"user";
+    var text=(h.parts||[]).map(function(x){return x.text||""}).join("").trim();
+    if(!text)return;
+    if(out.length&&out[out.length-1].role===role)
+      out[out.length-1].parts[0].text+="\n"+text;
+    else out.push({role:role,parts:[{text:text}]});
+  });
+  while(out.length&&out[0].role!=="user")out.shift();
+  if(!out.length)out.push({role:"user",parts:[{text:"Hola, Blue."}]});
+  return out;
+}
+function geminiCall(model,sys,history,temp,useJson){
+  var body={contents:sanitizeHistory(history),
+    generationConfig:{temperature:(temp==null?0.7:temp)}};
+  if(sys)body.systemInstruction={parts:[{text:String(sys)}]};
+  if(useJson)body.generationConfig.responseMimeType="application/json";
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
+    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cleanKey(geminiKey())},
+    body:JSON.stringify(body)
+  }).then(function(r){return r.text().then(function(t){
+    if(!r.ok)throw aiError("Gemini",r.status,t);
+    var d;try{d=JSON.parse(t)}catch(e){throw new Error("Gemini respondió algo que no pude leer. Inténtalo otra vez.")}
+    var cand=(d.candidates||[])[0];
+    var txt=cand&&cand.content?(cand.content.parts||[]).map(function(x){return x.text||""}).join(""):"";
+    if(!txt)throw new Error("Gemini no devolvió texto"+(cand&&cand.finishReason?" ("+cand.finishReason+")":"")+". Inténtalo otra vez.");
+    return txt;});});
+}
+function geminiFetch(sys,history,temp){
+  var first=geminiModel();
+  var chain=[first].concat(GEMINI_MODELS.filter(function(m){return m!==first}));
+  var lastErr=null;
+  function attempt(i,useJson){
+    if(i>=chain.length)throw lastErr||new Error("Gemini no respondió.");
+    return geminiCall(chain[i],sys,history,temp,useJson).then(function(txt){
+      if(chain[i]!==settings.geminiModel){settings.geminiModel=chain[i];saveSettings();
+        var sel=document.getElementById("cfgGeminiModel");if(sel)sel.value=chain[i];
+        if(typeof toast==="function")toast("🤖 Modelo ajustado a "+chain[i]+", que sí funciona con tu clave.");}
+      return txt;
+    }).catch(function(err){
+      lastErr=err;
+      var m=String(err.apiMessage||err.message||"").toLowerCase();
+      var modelProblem=err.status===404||/model|not found|no longer available|not supported/.test(m);
+      var keyProblem=/api key not valid|api_key_invalid|invalid api key/.test(m);
+      if(keyProblem||err.status===403||err.status===429)throw err;
+      if(useJson&&err.status===400&&/response|mime|json|schema|generation/.test(m))
+        return attempt(i,false);
+      if(modelProblem||err.status===400)return attempt(i+1,useJson);
+      throw err;
+    });
+  }
+  return attempt(0,true);
+}
 function aiFetch(sys,history,temp){
-  var key=aiKey();
+  var key=cleanKey(aiKey());
   if(aiProvider()==="openai"){
-    var msgs=[{role:"system",content:sys}].concat(history.map(function(h){
-      return{role:h.role==="model"?"assistant":"user",
-             content:(h.parts||[]).map(function(x){return x.text||""}).join("")};}));
+    var msgs=[{role:"system",content:sys}].concat(sanitizeHistory(history).map(function(h){
+      return{role:h.role==="model"?"assistant":"user",content:h.parts[0].text};}));
     return fetch("https://api.openai.com/v1/chat/completions",{
       method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
       body:JSON.stringify({model:settings.openaiModel||"gpt-4o-mini",messages:msgs,
         temperature:temp||0.7,response_format:{type:"json_object"}})
     }).then(function(r){return r.text().then(function(t){
-      if(!r.ok)throw new Error("OpenAI respondió "+r.status+". Revisa tu clave en Configuración.");
+      if(!r.ok)throw aiError("OpenAI",r.status,t);
       var d=JSON.parse(t);return d.choices[0].message.content||"";});});
   }
-  return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
-    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-    body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:history,
-      generationConfig:{temperature:temp||0.7,responseMimeType:"application/json"}})
-  }).then(function(r){return r.text().then(function(t){
-    if(!r.ok)throw new Error("Gemini respondió "+r.status+". Revisa tu clave en Configuración.");
-    var d=JSON.parse(t);
-    return d.candidates[0].content.parts.map(function(x){return x.text||""}).join("");});});
+  return geminiFetch(sys,history,temp);
 }
 function geminiTurn(userText){
   var key=aiKey();
@@ -2296,7 +2367,7 @@ function renderGeminiStatus(){
   $("geminiKey").value=geminiKey()?"••••••••••••••••":"";
 }
 $("geminiSave").onclick=function(){
-  var v=$("geminiKey").value.trim();
+  var v=cleanKey($("geminiKey").value);
   if(!v||v.indexOf("•")===0){toast("Pega tu clave de Gemini primero 🔑");return}
   lsSet(LS.gemini,v);renderGeminiStatus();
 applyMicUI();
@@ -3678,6 +3749,7 @@ window.BlueCompanion={
   function populate(){
     cfgVoices(); geminiStatus(); openaiStatus(); syncStatus(); micToggleLabel();
     $("cfgAiProvider").value=(typeof aiProvider==="function")?aiProvider():"gemini";
+    if($("cfgGeminiModel"))$("cfgGeminiModel").value=(typeof geminiModel==="function")?geminiModel():"gemini-3.5-flash-lite";
     $("cfgRate").value=String(settings.rate||0.9);
     $("cfgRateOut").textContent=fmt(parseFloat($("cfgRate").value),2)+"×";
     $("cfgPitch").value=String(typeof settings.pitch==="number"?settings.pitch:1.12);
@@ -3732,7 +3804,7 @@ window.BlueCompanion={
     inp.focus();
   };
   $("cfgGeminiSave").onclick=function(){
-    var v=$("cfgGeminiKey").value.trim();
+    var v=cleanKey($("cfgGeminiKey").value);
     if(!v||v.indexOf("•")===0){toast("Pega tu clave de Gemini primero 🔑");return}
     lsSet(LS.gemini,v);
     if(typeof renderGeminiStatus==="function")renderGeminiStatus();
@@ -3748,22 +3820,36 @@ window.BlueCompanion={
     geminiStatus();
     toast("🗑 Clave borrada de este navegador.");
   };
+  if($("cfgGeminiModel"))$("cfgGeminiModel").onchange=function(){
+    settings.geminiModel=this.value;saveSettings();
+    toast("🤖 Modelo de Gemini: "+this.value+". Pulsa «Probar conexión» para comprobarlo.");
+  };
   $("cfgAiProvider").onchange=function(){
     settings.aiProvider=this.value;saveSettings();
     toast("🤖 Proveedor activo: "+(this.value==="openai"?"OpenAI":"Gemini")+". Blue usará esa IA al conversar.");
   };
   function testKey(kind){
-    var key=kind==="openai"?openaiKey():geminiKey();
+    var key=cleanKey(kind==="openai"?openaiKey():geminiKey());
     var st=$(kind==="openai"?"cfgOpenaiStatus":"cfgGeminiStatus");
     if(!key){st.textContent="🔑 Pega y guarda tu clave primero.";return}
-    st.textContent="🔌 Probando conexión…";
-    var req=kind==="openai"
-      ?fetch("https://api.openai.com/v1/models",{headers:{"Authorization":"Bearer "+key}})
-      :fetch("https://generativelanguage.googleapis.com/v1beta/models",{headers:{"x-goog-api-key":key}});
-    req.then(function(r){
-      st.textContent=r.ok?"✅ Conexión correcta: tu clave funciona."
-        :"⚠️ El proveedor respondió "+r.status+": revisa que la clave sea válida.";
-    }).catch(function(){st.textContent="⚠️ No se pudo probar (red o CORS). Tu clave sigue guardada solo aquí."});
+    st.textContent="🔌 Probando conexión con una llamada mínima real…";
+    var req;
+    if(kind==="openai"){
+      req=fetch("https://api.openai.com/v1/chat/completions",{method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+        body:JSON.stringify({model:settings.openaiModel||"gpt-4o-mini",
+          messages:[{role:"user",content:"Di solo: OK"}],max_tokens:5})})
+        .then(function(r){return r.text().then(function(t){
+          if(!r.ok)throw aiError("OpenAI",r.status,t);return "OpenAI";});});
+    }else{
+      req=geminiFetch("Responde solo: OK",[{role:"user",parts:[{text:"Di solo: OK"}]}],0)
+        .then(function(){return "Gemini con el modelo "+geminiModel();});
+    }
+    req.then(function(what){
+      st.textContent="✅ Conexión correcta: "+what+" respondió. Blue ya puede conversar con IA.";
+    }).catch(function(err){
+      st.textContent="⚠️ "+err.message;
+    });
   }
   $("cfgGeminiTest").onclick=function(){testKey("gemini")};
   $("cfgOpenaiShow").onclick=function(){
@@ -3773,7 +3859,7 @@ window.BlueCompanion={
     this.setAttribute("aria-pressed",show?"true":"false");inp.focus();
   };
   $("cfgOpenaiSave").onclick=function(){
-    var v=$("cfgOpenaiKey").value.trim();
+    var v=cleanKey($("cfgOpenaiKey").value);
     if(v&&v.indexOf("•")!==0)lsSet(LS.openai,v);
     else if(!openaiKey()){toast("Pega tu clave de OpenAI primero 🔑");return}
     settings.openaiModel=($("cfgOpenaiModel").value.trim()||"gpt-4o-mini");saveSettings();
