@@ -449,11 +449,11 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
     <div class="stage">
       <div class="bubble" aria-live="polite">
         <div class="who">Blue · tu slime tutor</div>
-        <p id="bubbleText">Bonjour, David ! Je suis Blue.</p>
-        <div class="tr" id="bubbleTr">Hola, David. Soy Blue. Elige tu idioma, mira tu ruta y conversamos paso a paso.</div>
+        <p id="bubbleText">¡Hola, David! Soy Blue. Te explico y te corrijo en español; practicas hablando en el idioma de tu curso.</p>
+        <div class="tr" id="bubbleTr">🎯 Tu frase a practicar aparecerá aquí, destacada.</div>
         <div class="row">
           <button class="iconbtn" id="bubbleListen" type="button">🔊 Escuchar</button>
-          <button class="iconbtn" id="bubbleTrBtn" type="button">🇪🇸 Mostrar / ocultar traducción</button>
+          <button class="iconbtn" id="bubbleTrBtn" type="button">🎯 Mostrar / ocultar frase a practicar</button>
         </div>
       </div>
       <div class="slime-zone">
@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue a pantalla completa 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue te corrige en español 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -788,6 +788,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
 
     <div class="cfg-sec">
       <h3>🔊 Voz de Blue</h3>
+      <p class="field-note">🇪🇸 Blue te explica, te instruye y te corrige <b>siempre en español</b>. Solo suena en el idioma de tu curso la pregunta que debes responder y la frase modelo correcta para repetir.</p>
       <label class="field" for="cfgVoiceSel">Voz para el idioma de tu curso (<span id="cfgVoiceLang">francés</span>)</label>
       <select id="cfgVoiceSel"><option value="">Automática (la mejor disponible)</option></select>
       <div class="cfg-slider">
@@ -1378,9 +1379,11 @@ function visemeFor(ch){
 var bubbleCurrent={text:"",tr:"",lang:"fr"};
 function setBubble(text,tr,lang){
   bubbleCurrent={text:text,tr:tr||"",lang:lang||S.lang};
-  $("bubbleText").textContent=text;
-  $("bubbleTr").textContent=settings.showTr?(tr||""):"";
-  $("bubbleTr").style.display=settings.showTr&&tr?"block":"none";
+  /* Español = instrucción/retroalimentación (texto principal).
+     Idioma objetivo = frase a practicar (línea destacada). */
+  $("bubbleText").textContent=tr||text;
+  $("bubbleTr").textContent=tr?("🎯 En "+LANGS[lang||S.lang].name+": «"+text+"»"):"";
+  $("bubbleTr").style.display=tr&&settings.showTr!==false?"block":"none";
 }
 var voices=[];
 function loadVoices(){
@@ -1405,11 +1408,12 @@ function pickVoice(lang){
   return cands[0]||null;
 }
 var speakTimer=null;
-function speak(text,lang){
-  if(!("speechSynthesis" in window)||!text)return null;
-  try{speechSynthesis.cancel()}catch(e){}
+function speak(text,lang,opts){
+  opts=opts||{};
+  if(!("speechSynthesis" in window)||!text){if(opts.onend)setTimeout(opts.onend,60);return null}
+  if(!opts.noCancel)try{speechSynthesis.cancel()}catch(e){}
   var u=new SpeechSynthesisUtterance(text);
-  u.lang=(LANGS[lang||S.lang]||{voice:"es-ES"}).voice;u.rate=settings.rate||0.9;u.pitch=(typeof settings.pitch==="number"?settings.pitch:1.12);u.volume=(typeof settings.volume==="number"?settings.volume:1);
+  u.lang=(LANGS[lang||S.lang]||{voice:"es-ES"}).voice;u.rate=(settings.rate||0.9)*(opts.rateMul||1);u.pitch=(typeof settings.pitch==="number"?settings.pitch:1.12);u.volume=(typeof settings.volume==="number"?settings.volume:1);
   var v=pickVoice(lang||S.lang);if(v)u.voice=v;
   var w=$("slimeWrap");var idx=0;var boundarySeen=false;
   function startAnim(){
@@ -1424,12 +1428,30 @@ function speak(text,lang){
   u.onboundary=function(ev){
     if(typeof ev.charIndex==="number"){boundarySeen=true;setMouth(visemeFor(text[ev.charIndex]))}
   };
-  function end(){clearInterval(speakTimer);w.classList.remove("speaking");setMouth(mood==="question"?"round":"smile")}
+  var ended=false;
+  function end(){if(ended)return;ended=true;clearInterval(speakTimer);w.classList.remove("speaking");setMouth(mood==="question"?"round":"smile");if(opts.onend)opts.onend()}
   u.onend=end;u.onerror=end;
+  setTimeout(end,Math.max(3000,text.length*230)); /* respaldo: la cadena nunca se cuelga */
   speechSynthesis.speak(u);
   /* respaldo si onstart no llega (algunos navegadores) */
   setTimeout(function(){if(speechSynthesis.speaking&&!w.classList.contains("speaking"))startAnim()},350);
   return u; /* permite encadenar el saludo bilingüe de la bienvenida */
+}
+/* Regla de idioma MOTS: Blue instruye y corrige SIEMPRE en español;
+   el idioma objetivo solo suena en la pregunta/frase a practicar y en
+   el modelo correcto de pronunciación. speakParts encadena las partes
+   en orden: primero la explicación en español, después el modelo. */
+function speakParts(parts,onend){
+  parts=(parts||[]).filter(function(x){return x&&x.text});
+  if(!parts.length){if(onend)onend();return}
+  if(settings.autoSpeak===false){if(onend)setTimeout(onend,120);return}
+  var i=0,seq=(window.__motsSpeakSeq=(window.__motsSpeakSeq||0)+1);
+  (function next(){
+    if(seq!==window.__motsSpeakSeq)return; /* cadena sustituida por otra */
+    if(i>=parts.length){if(onend)onend();return}
+    var part=parts[i++];
+    speak(part.text,part.lang||"es",{noCancel:i>1,rateMul:part.rateMul||1,onend:next});
+  })();
 }
 </script>
 <script>
@@ -1484,7 +1506,7 @@ function switchLanguage(lang){
     setBubble(LANGS[lang].hello,LANGS[lang].helloTr,lang);
     startUnit(currentUnit(lang),true);
     toast(LANGS[from].flag+" Progreso de "+LANGS[from].name+" guardado · "+LANGS[lang].flag+" curso de "+LANGS[lang].name+": unidad "+(currentUnit(lang)+1)+" de 24.");
-    if(settings.autoSpeak)speak(LANGS[lang].hello,lang);
+    speakParts([{text:"Curso de "+LANGS[lang].name+". Te explico y te corrijo en español; practicas hablando en "+LANGS[lang].name+". Te saludo en "+LANGS[lang].name+":",lang:"es"},{text:LANGS[lang].hello,lang:lang}]);
   }
   renderAll();save();
 }
@@ -1568,16 +1590,22 @@ function similarity(a,b){
     d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
   return 1-d[m][n]/Math.max(m,n);
 }
-function addMsg(who,text,tr,lang,noRecord){
+function addMsg(who,text,tr,lang,noRecord,speakText,speakLang){
   if(!noRecord&&conv.messages)conv.messages.push({who:who,text:text,tr:tr||""});
   var div=document.createElement("div");
   div.className="msg "+(who==="me"?"me":"tutor");
+  /* text = instrucción/retroalimentación en español (principal);
+     tr = frase objetivo destacada o apoyo en español. */
   div.innerHTML='<div class="who">'+(who==="me"?"Tú":"🫧 Blue")+"</div><div>"+esc(text)+"</div>"+
-    (tr&&settings.showTr?'<div class="tr">'+esc(tr)+"</div>":"")+
+    (tr?'<div class="tr">'+esc(tr)+"</div>":"")+
     (who!=="me"?'<div class="tools"><button type="button" class="iconbtn">🔊 Escuchar</button></div>':"");
   if(who!=="me"){
-    div.querySelector(".iconbtn").onclick=function(){speak(text,lang||S.lang)};
-    setBubble(text,tr,lang||S.lang);
+    div.querySelector(".iconbtn").onclick=function(){
+      if(speakText)speakParts([{text:text,lang:"es"},{text:speakText,lang:speakLang||lang||S.lang}]);
+      else speak(text,"es");
+    };
+    if(speakText)setBubble(speakText,text,speakLang||lang||S.lang);
+    else setBubble(text,"","es");
   }
   $("chat").appendChild(div);
   $("chat").scrollTop=$("chat").scrollHeight;
@@ -1590,10 +1618,10 @@ function renderStepDots(){
 }
 function tutorAsk(speakIt){
   var lang=S.lang,ph=phrasesFor(lang,conv.unit)[conv.step],ask=ASK[lang][conv.step];
-  var text=ask[0]+" «"+ph[1]+"»";
-  addMsg("tutor",text,ask[1]+" Pista: mira las frases clave de abajo si la necesitas.",lang);
+  var text=ask[1]+" Di en "+LANGS[lang].name+": «"+ph[1]+"». Pista: mira las frases clave de abajo si la necesitas.";
+  addMsg("tutor",text,"🎯 Tu turno: dilo en "+LANGS[lang].name+", hablando o por escrito.",lang);
   setMood("question");
-  if(speakIt&&settings.autoSpeak)speak(ask[0],lang);
+  if(speakIt)speakParts([{text:text,lang:"es"}]);
   renderStepDots();
 }
 function startUnit(u,silent){
@@ -1603,11 +1631,8 @@ function startUnit(u,silent){
   $("convTitle").textContent="Conversación guiada · "+levelOf(u).id+" · Unidad "+(u+1)+": "+UNITS[u][0];
   $("convSub").textContent=UNITS[u][1]+" Habla desde ya en "+LANGS[S.lang].name+" (o escribe si no puedes usar el micrófono): Blue corrige UNA sola cosa cada vez, con cariño, para que no te bloquees.";
   $("chat").innerHTML="";$("feedback").className="feedback";$("feedback").innerHTML="";
-  var intro={fr:"Commençons l'unité "+(u+1)+" : "+UNITS[u][0]+". Je te donne la phrase en espagnol, tu la dis en français.",
-    en:"Let's start unit "+(u+1)+": "+UNITS[u][0]+". I give you the phrase in Spanish, you say it in English.",
-    de:"Beginnen wir Einheit "+(u+1)+": "+UNITS[u][0]+". Ich gebe dir den Satz auf Spanisch, du sagst ihn auf Deutsch.",
-    it:"Iniziamo l'unità "+(u+1)+": "+UNITS[u][0]+". Ti do la frase in spagnolo, tu la dici in italiano."}[S.lang];
-  addMsg("tutor",intro,"Empezamos la unidad "+(u+1)+": "+UNITS[u][0]+". Te doy la frase en español y tú la dices en "+LANGS[S.lang].name+".",S.lang);
+  var intro="Empezamos la unidad "+(u+1)+": "+UNITS[u][0]+". Yo te explico y te corrijo en español; tú practicas hablando en "+LANGS[S.lang].name+". Te doy la frase en español y tú la dices en "+LANGS[S.lang].name+".";
+  addMsg("tutor",intro,"🎯 Saludo breve en "+LANGS[S.lang].name+": «"+LANGS[S.lang].hello+"»",S.lang,false,LANGS[S.lang].hello,S.lang);
   tutorAsk(!silent);
   renderPhrases();renderRepeat();renderNow();renderRuta();
   if(!silent)save();
@@ -1700,12 +1725,10 @@ function finishUnit(){
   renderStepDots();
   var lang=S.lang;
   if(avg>=55&&conv.unit<23){
-    var msg={fr:"Bravo David ! Note moyenne : "+avg+". Maintenant, la mission et le dialogue final.",
-      en:"Well done David! Average score: "+avg+". Now the mission and the final dialogue.",
-      de:"Bravo David! Durchschnitt: "+avg+". Jetzt die Mission und der Abschlussdialog.",
-      it:"Bravo David! Media: "+avg+". Ora la missione e il dialogo finale."}[lang];
-    addMsg("tutor",msg,"Diálogo de práctica sostenido con nota media "+avg+". Para superar la unidad faltan dos pasos hablando: la misión de vida real y la evaluación can-do (sostener el diálogo sin modelo). Sin examen escrito.",lang);
-    setMood("happy");if(settings.autoSpeak)speak(msg,lang);
+    var msg="¡Bien hecho, David! Nota media: "+avg+"/100. Diálogo de práctica sostenido. Para superar la unidad faltan dos pasos hablando: la misión de vida real y la evaluación can-do, sostener el diálogo sin modelo. Sin examen escrito.";
+    var byeT={fr:"Bravo, David !",en:"Well done, David!",de:"Gut gemacht, David!",it:"Bravo, David!"}[lang];
+    addMsg("tutor",msg,"🎯 En "+LANGS[lang].name+": «"+byeT+"»",lang,false,byeT,lang);
+    setMood("happy");speakParts([{text:msg,lang:"es"},{text:byeT,lang:lang}]);
     var fb=$("feedback");
     fb.innerHTML="<h4>🏁 Práctica completada · nota media "+avg+"</h4><p class=\"muted\">Cierre de unidad, hablando: primero tu <b>misión de vida real</b> y después la <b>evaluación can-do</b>. Al superar el can-do se desbloquea «"+esc(UNITS[conv.unit+1][0])+"».</p>"+
       '<div class="btnrow"><button class="btn small" id="fbMission" type="button">🎬 Ir a la misión</button>'+
@@ -1756,8 +1779,9 @@ $("hintBtn").onclick=function(){
 };
 $("modelBtn").onclick=function(){
   var ph=phrasesFor(S.lang,conv.unit)[conv.step];
-  addMsg("tutor",ph[0],ph[1]+" — Ahora dilo tú, a tu manera.",S.lang);
-  if(settings.autoSpeak)speak(ph[0],S.lang);
+  var instr="Escucha la pronunciación correcta y repite conmigo. Significa: «"+ph[1]+"». Ahora dilo tú, a tu manera.";
+  addMsg("tutor",instr,"🎯 En "+LANGS[S.lang].name+": «"+ph[0]+"»",S.lang,false,ph[0],S.lang);
+  speakParts([{text:instr,lang:"es"},{text:ph[0],lang:S.lang,rateMul:.85}]);
 };
 $("restartUnitBtn").onclick=function(){startUnit(conv.unit);toast("↺ Diálogo reiniciado. ¡A por ello!")};
 </script>
@@ -2040,7 +2064,7 @@ function geminiTurn(userText){
   }
   setMood("think");
   var u=conv.unit,lv=levelOf(u);
-  var sys="Eres Blue, una slime tutora de idiomas amable, paciente y precisa. Sigues el método natural MOTS: hablar primero como los niños, con estructura; entrada comprensible a su nivel, frases hechas útiles de su vida real (clientes en Worten, viajes, presentarse), shadowing y gramática justo a tiempo DESPUÉS de hablar, nunca antes. Corriges UNA sola cosa cada vez, la más importante, con cariño. Tu alumno es "+(S.profile.name||"David")+", hispanohablante, nivel "+lv.id+" de "+LANGS[S.lang].name+", unidad actual: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"). Mantén una conversación lógica y natural en "+LANGS[S.lang].name+", con frases acordes a su nivel, y termina siempre con una pregunta sencilla para que siga hablando. Corrige con cariño su gramática, la pronunciación escrita y su intención comunicativa. Responde SOLO con un objeto JSON válido con estos campos: {\"reply\":\"tu respuesta en "+LANGS[S.lang].name+" terminando en pregunta\",\"reply_es\":\"traducción breve al español\",\"correction\":{\"said\":\"lo que dijo el alumno\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+"\",\"why\":\"explicación breve y amable en español\",\"model\":\"frase modelo para repetir\"},\"intent\":\"comentario breve en español sobre su intención comunicativa\",\"pronunciation_tip\":\"consejo breve de pronunciación en español\",\"intonation_tip\":\"consejo breve de entonación en español\",\"xp\":número entero entre 3 y 20 según su acierto}. Sin markdown, sin texto fuera del JSON.";
+  var sys="Eres Blue, un slime tutor de idiomas amable, paciente y preciso. Tu alumno es "+(S.profile.name||"David")+", hispanohablante, nivel "+lv.id+" de "+LANGS[S.lang].name+", unidad actual: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"). REGLA DE IDIOMA OBLIGATORIA: David es hispanohablante y TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+LANGS[S.lang].name+") se usa SOLO para: la pregunta que David debe responder practicando, la frase modelo correcta que debe repetir y saludos breves de inmersión. Nunca expliques en "+LANGS[S.lang].name+". Método natural: hablar primero, gramática justo a tiempo después. Corrige UNA sola cosa, la más importante: di en español qué dijo, cuál es la forma correcta y por qué, y dale el modelo para repetir. Responde SOLO un objeto JSON válido: {\"feedback_es\":\"retroalimentación e instrucciones en español: reacción, corrección explicada si la hay y qué debe hacer ahora\",\"question_target\":\"pregunta sencilla en "+LANGS[S.lang].name+" para que siga hablando\",\"question_es\":\"traducción de esa pregunta al español\",\"correction\":{\"said\":\"lo que dijo David\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+" o cadena vacía\",\"why\":\"por qué, explicado en español\",\"model\":\"frase modelo en "+LANGS[S.lang].name+" para repetir\"},\"intent\":\"comentario en español sobre su intención comunicativa\",\"pronunciation_tip\":\"consejo de pronunciación en español\",\"intonation_tip\":\"consejo de entonación en español\",\"xp\":número entero entre 3 y 20}. Sin markdown, sin texto fuera del JSON";
   conv.freeHistory.push({role:"user",parts:[{text:userText}]});
   var body={systemInstruction:{parts:[{text:sys}]},contents:conv.freeHistory.slice(-12),
     generationConfig:{temperature:0.7,responseMimeType:"application/json"}};
@@ -2056,11 +2080,16 @@ function geminiTurn(userText){
     try{text=data.candidates[0].content.parts.map(function(p){return p.text||""}).join("")}catch(e){}
     var out=null;
     try{out=JSON.parse(text.replace(/^```json\s*/,"").replace(/```\s*$/,""))}catch(e){}
-    if(!out||!out.reply)out={reply:text||"¡Sigamos conversando! Cuéntame más.",reply_es:"",correction:null,intent:"",xp:5};
-    conv.freeHistory.push({role:"model",parts:[{text:out.reply}]});
-    addMsg("tutor",out.reply,out.reply_es||"",S.lang);
+    if(!out||!(out.feedback_es||out.reply))out={feedback_es:text||"¡Sigamos conversando! Cuéntame más.",question_target:"",question_es:"",correction:null,intent:"",xp:5};
+    var fbEs=out.feedback_es||out.reply_es||"Muy bien, David. Sigamos.";
+    var qT=out.question_target||out.reply||"";
+    conv.freeHistory.push({role:"model",parts:[{text:fbEs+" "+qT}]});
+    addMsg("tutor",fbEs,qT?("🎯 Te pregunto en "+LANGS[S.lang].name+": «"+qT+"»"+(out.question_es?" — "+out.question_es:"")):"",S.lang,false,qT,S.lang);
     setMood("question");
-    if(settings.autoSpeak)speak(out.reply,S.lang);
+    var cc0=out.correction||{};
+    speakParts([{text:fbEs,lang:"es"}]
+      .concat(cc0.fixed?[{text:"Escucha la pronunciación correcta y repite conmigo:",lang:"es"},{text:cc0.model||cc0.fixed,lang:S.lang,rateMul:.85}]:[])
+      .concat(qT?[{text:"Ahora te pregunto en "+LANGS[S.lang].name+":",lang:"es"},{text:qT,lang:S.lang}]:[]));
     var xp=Math.max(3,Math.min(20,parseInt(out.xp,10)||8));
     addXP(xp,"conversación con IA");
     var c=out.correction||{};
@@ -2077,7 +2106,7 @@ function geminiTurn(userText){
       '<div class="fb"><b>💬 Intención</b><p>'+esc(out.intent||"Tu intención se entiende; sigue así.")+"</p></div></div>"+
       '<div class="btnrow" style="margin-top:14px"><button class="btn small ghost" id="fbListen2" type="button">🔊 Escuchar modelo</button></div>';
     fb.className="feedback on";
-    $("fbListen2").onclick=function(){speak(c.model||c.fixed||out.reply,S.lang)};
+    $("fbListen2").onclick=function(){speakParts([{text:"Escucha la pronunciación correcta y repite conmigo:",lang:"es"},{text:c.model||c.fixed||qT,lang:S.lang,rateMul:.85}])};
     save();
   }).catch(function(err){
     setMood("correct");
@@ -2256,7 +2285,7 @@ $("optGemini").onchange=function(){
   else if(this.checked)toast("🤖 Conversación libre con IA activada. Escríbele o háblale a Blue.");
   else toast("🫧 Tutor guiado por unidades activado.");
 };
-$("bubbleListen").onclick=function(){speak(bubbleCurrent.text,bubbleCurrent.lang)};
+$("bubbleListen").onclick=function(){if(bubbleCurrent.tr)speakParts([{text:bubbleCurrent.tr,lang:"es"},{text:bubbleCurrent.text,lang:bubbleCurrent.lang,rateMul:.88}]);else speak(bubbleCurrent.text,"es")};
 $("bubbleTrBtn").onclick=function(){
   settings.showTr=!settings.showTr;$("optShowTr").checked=settings.showTr;saveSettings();
   setBubble(bubbleCurrent.text,bubbleCurrent.tr,bubbleCurrent.lang);
@@ -2329,14 +2358,14 @@ var SCENES=[
 ["📸🏖️🌅","Aquel verano"],["💬❤️🎵","Lo que de verdad me gusta"],["🧾🤝🛠️","Un problema, una solución"],["🌦️🌊🌿","El viento de la isla"],["🗣️⚖️💡","Debate en la sobremesa"],["🎬🎧📰","La película que nos tocó"],["🤝💼📈","La entrevista"],["💭✈️🏡","Si pudiera…"],
 ["😏🎭🫧","La sonrisa que decía otra cosa"],["🤝⚖️✍️","El acuerdo"],["📚🔎🧠","Leer entre líneas"],["🎤💼📊","Presentar el proyecto"],["📖🌉✨","Palabras puente"],["😂🎭🏛️","El chiste intraducible"],["🎯🗣️💎","La palabra exacta"],["🏡🫧🏆","El idioma como casa"]];
 var MISSIONS=[
-["Cliente extranjero en Worten","Un cliente entra en tu tienda y te saluda. Preséntate y ofrécele ayuda con una sonrisa."],
+["Un cliente en la tienda","Un cliente entra en tu tienda y te saluda. Preséntate y ofrécele ayuda con una sonrisa."],
 ["Presentar a tu familia","En una comida con amigos extranjeros presentas a tu familia y tu casa."],
 ["Tu día en 1 minuto","Un compañero te pregunta cómo es tu día: cuéntalo con horarios."],
 ["Café y mercado","Pides en un café y compras fruta fresca sin cambiar al español."],
 ["Viaje en tren","Estás de viaje: preguntas por la estación, compras el billete y confirmas la hora."],
 ["Vecinos nuevos","Te mudas de barrio y te presentas a tus vecinos."],
 ["En la farmacia","Te duele la espalda tras un masaje largo: explicas cómo te sientes y pides ayuda."],
-["Cliente en Worten","Un cliente extranjero busca un producto: le ayudas y le hablas de tu trabajo."],
+["En la tienda","Un cliente extranjero busca un producto: le ayudas y le hablas de tu trabajo."],
 ["Historia de vacaciones","Cuentas a un amigo qué hiciste ayer y cuando eras niño."],
 ["Sobremesa de gustos","Defiendes qué te gusta y qué prefieres, con tus razones."],
 ["Reclamación amable","Hay un problema con un pedido: reclamas con educación y propones solución."],
@@ -2356,19 +2385,19 @@ var MISSIONS=[
 var CANDO=[
 "Puedo saludar, presentarme y despedirme con cortesía.","Puedo presentar a mi familia y mi casa.","Puedo contar mi rutina y decir la hora.","Puedo pedir comida y comprar preguntando precios.","Puedo moverme en transporte y pedir direcciones.","Puedo describir mi barrio y hablar con vecinos.","Puedo explicar cómo me siento y pedir ayuda.","Puedo hablar de mi trabajo y mis planes.","Puedo contar historias pasadas.","Puedo opinar y decir qué prefiero y por qué.","Puedo reclamar con educación y proponer soluciones.","Puedo hablar del clima y la naturaleza.","Puedo argumentar y responder a otro punto de vista.","Puedo hablar de cultura, cine y noticias.","Puedo desenvolverme en una entrevista y negociar.","Puedo hablar de hipótesis y deseos.","Puedo captar matices e ironía.","Puedo negociar y cerrar acuerdos.","Puedo analizar y resumir con criterio.","Puedo presentar y liderar en el trabajo.","Puedo usar metáforas y refranes con estilo.","Puedo entender humor y referencias culturales.","Puedo expresarme con precisión total.","Puedo conversar de todo con mi propia voz."];
 var CHUNKS={
-fr:[["En Worten","Bonjour, je peux vous aider ?","Hola, ¿puedo ayudarle?"],["En Worten","Vous cherchez quelque chose en particulier ?","¿Busca algo en particular?"],["En Worten","Je vérifie le stock tout de suite.","Compruebo el stock enseguida."],
+fr:[["En la tienda","Bonjour, je peux vous aider ?","Hola, ¿puedo ayudarle?"],["En la tienda","Vous cherchez quelque chose en particulier ?","¿Busca algo en particular?"],["En la tienda","Je vérifie le stock tout de suite.","Compruebo el stock enseguida."],
 ["Viajes","Excusez-moi, où se trouve la gare ?","Perdone, ¿dónde está la estación?"],["Viajes","Je voudrais réserver pour deux personnes.","Quisiera reservar para dos personas."],["Viajes","Pouvez-vous répéter plus lentement, s'il vous plaît ?","¿Puede repetir más despacio, por favor?"],
 ["Presentarte","Je m'appelle David, je viens d'Espagne.","Me llamo David, vengo de España."],["Presentarte","Je travaille dans un magasin d'électronique.","Trabajo en una tienda de electrónica."],["Presentarte","J'apprends le français petit à petit.","Estoy aprendiendo francés poco a poco."],
 ["Día a día","Je voudrais un café, s'il vous plaît.","Quisiera un café, por favor."],["Día a día","Combien ça coûte ?","¿Cuánto cuesta?"],["Día a día","Merci beaucoup, bonne journée !","Muchas gracias, ¡que tenga un buen día!"]],
-en:[["En Worten","Hello, can I help you?","Hola, ¿puedo ayudarle?"],["En Worten","Are you looking for something in particular?","¿Busca algo en particular?"],["En Worten","Let me check the stock right away.","Compruebo el stock enseguida."],
+en:[["En la tienda","Hello, can I help you?","Hola, ¿puedo ayudarle?"],["En la tienda","Are you looking for something in particular?","¿Busca algo en particular?"],["En la tienda","Let me check the stock right away.","Compruebo el stock enseguida."],
 ["Viajes","Excuse me, where is the station?","Perdone, ¿dónde está la estación?"],["Viajes","I would like to book for two people.","Quisiera reservar para dos personas."],["Viajes","Could you repeat that more slowly, please?","¿Puede repetirlo más despacio, por favor?"],
 ["Presentarte","My name is David, I come from Spain.","Me llamo David, vengo de España."],["Presentarte","I work in an electronics shop.","Trabajo en una tienda de electrónica."],["Presentarte","I am learning English little by little.","Estoy aprendiendo inglés poco a poco."],
 ["Día a día","I would like a coffee, please.","Quisiera un café, por favor."],["Día a día","How much does it cost?","¿Cuánto cuesta?"],["Día a día","Thank you very much, have a nice day!","Muchas gracias, ¡que tenga un buen día!"]],
-de:[["En Worten","Guten Tag, kann ich Ihnen helfen?","Hola, ¿puedo ayudarle?"],["En Worten","Suchen Sie etwas Bestimmtes?","¿Busca algo en particular?"],["En Worten","Ich prüfe sofort den Bestand.","Compruebo el stock enseguida."],
+de:[["En la tienda","Guten Tag, kann ich Ihnen helfen?","Hola, ¿puedo ayudarle?"],["En la tienda","Suchen Sie etwas Bestimmtes?","¿Busca algo en particular?"],["En la tienda","Ich prüfe sofort den Bestand.","Compruebo el stock enseguida."],
 ["Viajes","Entschuldigung, wo ist der Bahnhof?","Perdone, ¿dónde está la estación?"],["Viajes","Ich möchte für zwei Personen reservieren.","Quisiera reservar para dos personas."],["Viajes","Könnten Sie das bitte langsamer wiederholen?","¿Puede repetirlo más despacio, por favor?"],
 ["Presentarte","Ich heiße David, ich komme aus Spanien.","Me llamo David, vengo de España."],["Presentarte","Ich arbeite in einem Elektronikgeschäft.","Trabajo en una tienda de electrónica."],["Presentarte","Ich lerne Deutsch Schritt für Schritt.","Estoy aprendiendo alemán poco a poco."],
 ["Día a día","Ich hätte gern einen Kaffee, bitte.","Quisiera un café, por favor."],["Día a día","Wie viel kostet das?","¿Cuánto cuesta?"],["Día a día","Vielen Dank, einen schönen Tag!","Muchas gracias, ¡que tenga un buen día!"]],
-it:[["En Worten","Buongiorno, posso aiutarla?","Hola, ¿puedo ayudarle?"],["En Worten","Cerca qualcosa in particolare?","¿Busca algo en particular?"],["En Worten","Controllo subito la disponibilità.","Compruebo el stock enseguida."],
+it:[["En la tienda","Buongiorno, posso aiutarla?","Hola, ¿puedo ayudarle?"],["En la tienda","Cerca qualcosa in particolare?","¿Busca algo en particular?"],["En la tienda","Controllo subito la disponibilità.","Compruebo el stock enseguida."],
 ["Viajes","Scusi, dov'è la stazione?","Perdone, ¿dónde está la estación?"],["Viajes","Vorrei prenotare per due persone.","Quisiera reservar para dos personas."],["Viajes","Può ripeterlo più lentamente, per favore?","¿Puede repetirlo más despacio, por favor?"],
 ["Presentarte","Mi chiamo David, vengo dalla Spagna.","Me llamo David, vengo de España."],["Presentarte","Lavoro in un negozio di elettronica.","Trabajo en una tienda de electrónica."],["Presentarte","Sto imparando l'italiano poco a poco.","Estoy aprendiendo italiano poco a poco."],
 ["Día a día","Vorrei un caffè, per favore.","Quisiera un café, por favor."],["Día a día","Quanto costa?","¿Cuánto cuesta?"],["Día a día","Grazie mille, buona giornata!","Muchas gracias, ¡que tenga un buen día!"]]};
@@ -2483,12 +2512,12 @@ function renderMethodRuta(){
   var lang=S.lang,cur=currentUnit(lang),due=dueItems(lang).length,nd=nextDue(lang);
   var steps=[
     ["1 · Escuchar","Historias cortas y diálogos a tu nivel que Blue actúa, con apoyo visual y subtítulos opcionales."],
-    ["2 · Frases hechas","Chunks útiles desde el día uno para tu vida real: clientes en Worten, viajes, presentarte. Nada de palabras sueltas."],
+    ["2 · Frases hechas","Chunks útiles desde el día uno para tu vida real: clientes en el trabajo, viajes, presentarte. Nada de palabras sueltas."],
     ["3 · Hablar ya","Conversación guiada desde la primera sesión. Blue corrige UNA cosa cada vez, con cariño."],
     ["4 · Shadowing","Repetir encima de su voz imitando ritmo y entonación, con puntuación."],
     ["5 · Repaso espaciado","Cada frase vuelve en intervalos crecientes (1, 3, 7, 14, 30 días…). La memoria txt guarda qué toca y cuándo."],
     ["6 · Gramática justo a tiempo","Microlecciones de 2 minutos después de hablar, ligadas a tus errores reales y a la unidad. Nunca antes."],
-    ["7 · Misiones reales","Cliente extranjero en tienda, viaje, cita, restaurante: el cierre de cada unidad."],
+    ["7 · Misiones reales","Un cliente en una tienda, viaje, cita, restaurante: el cierre de cada unidad."],
     ["8 · Tu cuaderno","Errores y diccionario personal guardados en tu memoria, que reaparecen en los repasos."],
     ["9 · Evaluación hablando","Cada unidad se supera sosteniendo un diálogo (can-do), no con examen escrito. Marcador por idioma."]];
   var langRows=Object.keys(LANGS).map(function(l){
@@ -2624,7 +2653,7 @@ function renderChunks(){
   ensureMethodState();
   var list=CHUNKS[S.lang]||[];
   box.innerHTML="<h3>2 · Frases hechas para tu vida real (chunks)</h3>"+
-    '<p class="muted" style="margin-top:0">Bloques completos desde el día uno, orientados a atender clientes en Worten, viajar y presentarte. Escúchalos, dilos en voz alta y guárdalos: entran en tu diccionario personal y en tu repaso espaciado.</p>'+
+    '<p class="muted" style="margin-top:0">Bloques completos desde el día uno, orientados a atender clientes en el trabajo, viajar y presentarte. Escúchalos, dilos en voz alta y guárdalos: entran en tu diccionario personal y en tu repaso espaciado.</p>'+
     '<div class="chunk-grid">'+list.map(function(c,i){
       var known=D().dictionary.some(function(x){return norm(x.term)===norm(c[1])});
       return '<div class="chunk"><span class="cat">'+esc(c[0])+"</span><b>"+esc(c[1])+"</b><span>"+esc(c[2])+"</span>"+
@@ -3173,8 +3202,8 @@ function animateFigureMouths(text){
   },105);
 }
 var _speakBlue=speak;
-speak=function(text,lang){
-  var u=_speakBlue(text,lang);
+speak=function(text,lang,opts){
+  var u=_speakBlue(text,lang,opts);
   if(text)animateFigureMouths(text);
   return u;
 };
@@ -3500,7 +3529,7 @@ switchLanguage=function(lang){
   companionRefreshTimer=setTimeout(function(){updateCompanion(true)},14060);
   syncFigureMood(mood);
   /* si retomó una lección, el saludo en el nuevo idioma lo da esta capa */
-  if(settings.autoSpeak&&hadLesson)speak(LANGS[lang].hello,lang);
+  if(hadLesson)speakParts([{text:"Seguimos en "+LANGS[lang].name+". Te corrijo en español y practicas hablando. Te saludo en "+LANGS[lang].name+":",lang:"es"},{text:LANGS[lang].hello,lang:lang}]);
 };
 var _applyMicUIBlue=applyMicUI;
 applyMicUI=function(){
@@ -3834,6 +3863,10 @@ body.route-open #blueScene{display:none!important}
 #blueSubText{font-size:clamp(18px,4.6vw,23px);font-weight:800;line-height:1.32;margin:0}
 #blueSubTr{font-size:14.5px;opacity:.88;margin:5px 0 0;line-height:1.35}
 #blueSubTr[hidden]{display:none}
+#blueSubTarget{margin:9px 0 0;background:rgba(255,209,102,.22);border:1.5px solid rgba(255,209,102,.75);
+ border-radius:13px;padding:9px 12px;font-size:clamp(17px,4.4vw,21px);font-weight:900;line-height:1.3;color:#ffe9a8}
+#blueSubTarget[hidden]{display:none}
+#blueSubTarget .bst-tr{display:block;font-size:13.5px;font-weight:700;color:#fff;opacity:.9;margin-top:3px}
 #blueUser{position:relative;z-index:5;align-self:center;margin:8px 12px 0;max-width:720px;width:calc(100% - 24px);
  background:rgba(255,255,255,.94);border-radius:16px;padding:10px 14px;box-shadow:0 10px 26px rgba(0,50,85,.28);cursor:pointer}
 #blueUser[hidden]{display:none}
@@ -3929,8 +3962,9 @@ body.route-open #blueScene{display:none!important}
   </div>
 
   <div id="blueSub" aria-live="polite">
-    <p id="blueSubText">¡Hola, David! Soy Blue, tu amigo slime. 🫧</p>
-    <p id="blueSubTr">Tócame o pulsa el micrófono y hablamos. Yo te introduzco en el tema conversando, sin menús aburridos.</p>
+    <p id="blueSubText">¡Hola, David! Soy Blue, tu amigo slime. Te explico y te corrijo siempre en español. 🫧</p>
+    <p id="blueSubTarget" hidden></p>
+    <p id="blueSubTr">Tócame o pulsa el micrófono y hablamos: te hago una pregunta en el idioma de tu curso y practicas respondiendo.</p>
   </div>
   <div id="blueUser" hidden title="Toca para ver tu corrección y tu nota">
     <span class="bu-score" id="blueUserScore"></span>
@@ -3942,7 +3976,6 @@ body.route-open #blueScene{display:none!important}
     <div id="blueModes" role="group" aria-label="Modo de conversación">
       <button type="button" data-blue-mode="lesson" aria-pressed="true">🎯 Lección de hoy</button>
       <button type="button" data-blue-mode="free" aria-pressed="false">💬 Free Talk</button>
-      <button type="button" data-blue-mode="scenario" aria-pressed="false">🎭 Cliente en Worten</button>
       <button type="button" id="blueHandsFree" aria-pressed="false" title="Blue te escucha automáticamente después de hablar">🙌 Manos libres</button>
     </div>
     <div id="blueTalkRow">
@@ -3978,11 +4011,11 @@ body.route-open #blueScene{display:none!important}
 "use strict";
 /* ===== BLUE: conversación a pantalla completa. La lección es hablar con él. ===== */
 (function(){
-  var fig=$("blueFigure"),subText=$("blueSubText"),subTr=$("blueSubTr"),
+  var fig=$("blueFigure"),subText=$("blueSubText"),subTr=$("blueSubTr"),subTarget=$("blueSubTarget"),
       userBox=$("blueUser"),userText=$("blueUserText"),userScore=$("blueUserScore"),userDetail=$("blueUserDetail"),
       micBtn=$("blueMicBtn"),talkLabel=$("blueTalkLabel"),textIn=$("blueText");
   var B={started:false,mode:"lesson",turns:0,phase:"idle",model:"",modelTr:"",scores:[],history:[],
-         corrections:[],chunks:[],busy:false,handsFree:false,recog:null,lastQ:"",xp:0};
+         corrections:[],chunks:[],busy:false,handsFree:false,recog:null,lastQ:"",lastParts:[],pendingQ:null,xp:0};
 
   /* burbujas de fondo */
   var scene=$("blueScene");
@@ -4024,10 +4057,9 @@ body.route-open #blueScene{display:none!important}
   },{passive:true});
 
   var blueSpeakTimer=null;
-  function speakBlue(text,lang,onend,rateMul){
-    subText.textContent=text;
-    if(!("speechSynthesis" in window)||settings.autoSpeak===false){if(onend)setTimeout(onend,350);return}
-    try{speechSynthesis.cancel()}catch(e){}
+  function speakBlue(text,lang,onend,rateMul,noCancel){
+    if(!("speechSynthesis" in window)||settings.autoSpeak===false){if(onend)setTimeout(onend,220);return}
+    if(!noCancel)try{speechSynthesis.cancel()}catch(e){}
     var u=new SpeechSynthesisUtterance(text);
     u.lang=(LANGS[lang]||{voice:"es-ES"}).voice;
     u.rate=Math.max(.4,Math.min(1.8,(settings.rate||.9)*(rateMul||1)));
@@ -4056,15 +4088,41 @@ body.route-open #blueScene{display:none!important}
     setTimeout(function(){if(!done&&speechSynthesis.speaking&&!fig.classList.contains("speaking"))anim()},350);
     setTimeout(end,Math.max(2500,text.length*210)); /* respaldo: nunca quedarse colgado */
   }
-  function blueSay(text,tr,lang,mood,onend){
+  /* REGLA DE IDIOMA: español = instrucción y retroalimentación SIEMPRE.
+     Idioma objetivo SOLO para la pregunta/frase a practicar y el modelo
+     correcto de pronunciación. parts: [{t,lang,kind:"es"|"target",tr,spoken,rateMul}] */
+  function blueSayParts(parts,mood,onend){
     blueMood(mood||"question");
-    subTr.textContent=tr||"";subTr.hidden=!(tr&&settings.showTr!==false);
-    B.lastQ=text;
-    speakBlue(text,lang||S.lang,function(){
-      if(B.phase==="answer"||B.phase==="repeat"){blueMood("listen");talkLabel.textContent="🎙️ Tu turno: háblame";
-        if(B.handsFree&&!settings.micMuted)setTimeout(startBlueRecog,450);}
-      if(onend)onend();
-    });
+    parts=(parts||[]).filter(function(x){return x&&x.t});
+    B.lastParts=parts;
+    var es=parts.filter(function(x){return x.kind!=="target"});
+    var tg=parts.filter(function(x){return x.kind==="target"});
+    subText.textContent=es.map(function(x){return x.t}).join(" ")||
+      "Escucha y responde en "+LANGS[S.lang].name+".";
+    if(tg.length){
+      B.lastQ=tg.map(function(x){return x.t}).join(" ");
+      subTarget.innerHTML="🎯 En "+esc(LANGS[S.lang].name)+": «"+esc(B.lastQ)+"»"+
+        (tg[0].tr&&settings.showTr!==false?'<span class="bst-tr">'+esc(tg[0].tr)+"</span>":"");
+      subTarget.hidden=false;
+    }else{subTarget.hidden=true;subTarget.innerHTML=""}
+    var support=parts.map(function(x){return x.support||""}).filter(Boolean).join(" ");
+    subTr.textContent=support;subTr.hidden=!support;
+    var i=0,seq=(B.saySeq=(B.saySeq||0)+1);
+    (function next(){
+      if(seq!==B.saySeq)return; /* Blue ya está diciendo otra cosa */
+      if(i>=parts.length){
+        if(B.phase==="answer"||B.phase==="repeat"){blueMood("listen");talkLabel.textContent="🎙️ Tu turno: háblame";
+          if(B.handsFree&&!settings.micMuted)setTimeout(startBlueRecog,450);}
+        if(onend)onend();return;
+      }
+      var part=parts[i++];
+      speakBlue(part.spoken||part.t,part.lang||(part.kind==="target"?S.lang:"es"),next,part.rateMul||1,i>1);
+    })();
+  }
+  function blueSay(text,tr,lang,mood,onend){ /* compatibilidad */
+    if(lang==="es")blueSayParts([{t:text,lang:"es",kind:"es",support:tr}],mood,onend);
+    else blueSayParts([{t:tr||("Escucha en "+LANGS[S.lang].name+":"),lang:"es",kind:"es"},
+                       {t:text,lang:lang||S.lang,kind:"target"}],mood,onend);
   }
 
   /* ---------- contenido conversacional por idioma ---------- */
@@ -4073,26 +4131,21 @@ body.route-open #blueScene{display:none!important}
    en:["Hello David! How are you today?","Hi David! What did you do this morning?","Hello! Do you like living in Gran Canaria? Why?","Hi! What do you want to do this weekend?","Hello David! Do you prefer the beach or the mountains?"],
    de:["Hallo David! Wie geht es dir heute?","Hallo David! Was hast du heute Morgen gemacht?","Hallo! Lebst du gern auf Gran Canaria? Warum?","Hallo! Was möchtest du am Wochenende machen?","Hallo David! Magst du lieber den Strand oder die Berge?"],
    it:["Ciao David! Come stai oggi?","Ciao David! Che cosa hai fatto stamattina?","Ciao! Ti piace vivere a Gran Canaria? Perché?","Ciao! Che cosa vuoi fare questo fine settimana?","Ciao David! Preferisci la spiaggia o la montagna?"]};
-  var SCENARIO={
-   fr:"Bonjour ! Excusez-moi, je cherche un aspirateur robot. Vous pouvez m'aider ?",
-   en:"Hello! Excuse me, I am looking for a robot vacuum. Can you help me?",
-   de:"Hallo! Entschuldigung, ich suche einen Saugroboter. Können Sie mir helfen?",
-   it:"Buongiorno! Scusi, cerco un robot aspirapolvere. Può aiutarmi?"};
-  var REACT={
-   fr:["Très bien, David !","J'adore ça !","Super, continue !","Ah, intéressant !","Parfait, je te comprends très bien !"],
-   en:["Very good, David!","I love that!","Great, keep going!","Oh, interesting!","Perfect, I understand you very well!"],
-   de:["Sehr gut, David!","Das gefällt mir!","Super, weiter so!","Ah, interessant!","Perfekt, ich verstehe dich sehr gut!"],
-   it:["Molto bene, David!","Mi piace molto!","Fantastico, continua!","Ah, interessante!","Perfetto, ti capisco benissimo!"]};
+  var OPEN_TR=["¡Hola, David! ¿Cómo estás hoy?","¡Hola, David! ¿Qué hiciste esta mañana?",
+   "¡Hola! ¿Te gusta vivir en Gran Canaria? ¿Por qué?","¡Hola! ¿Qué quieres hacer este fin de semana?",
+   "¡Hola, David! ¿Prefieres la playa o la montaña?"];
+  var REACT_ES=["¡Muy bien, David!","¡Me encanta eso!","¡Genial, sigue así!","¡Ah, interesante!",
+   "¡Perfecto, te entiendo muy bien!"];
   var FOLLOW={
    fr:{well:"Je suis content ! Qu'est-ce que tu as fait ce matin ?",yes:"Super ! Et pourquoi ?",no:"D'accord. Et qu'est-ce que tu préfères ?",like:"Moi aussi j'aime ça ! Qu'est-ce que tu aimes le plus ?",work:"Et ton travail, il te plaît ? Raconte-moi ta journée.",travel:"Tu veux voyager où, la prochaine fois ?",food:"Miam ! Et qu'est-ce que tu manges le matin ?",family:"Parle-moi de ta famille, elle habite où ?",def:"Et toi, qu'est-ce que tu en penses ? Raconte-moi plus."},
    en:{well:"I'm glad! What did you do this morning?",yes:"Great! And why?",no:"OK. And what do you prefer?",like:"I like that too! What do you like the most?",work:"And your job, do you like it? Tell me about your day.",travel:"Where do you want to travel next time?",food:"Yum! And what do you eat in the morning?",family:"Tell me about your family, where do they live?",def:"And what do you think about that? Tell me more."},
    de:{well:"Das freut mich! Was hast du heute Morgen gemacht?",yes:"Super! Und warum?",no:"Gut. Und was magst du lieber?",like:"Das mag ich auch! Was magst du am liebsten?",work:"Und deine Arbeit, gefällt sie dir? Erzähl mir von deinem Tag.",travel:"Wohin möchtest du nächstes Mal reisen?",food:"Lecker! Und was isst du am Morgen?",family:"Erzähl mir von deiner Familie, wo wohnt sie?",def:"Und was denkst du darüber? Erzähl mir mehr."},
    it:{well:"Sono contento! Che cosa hai fatto stamattina?",yes:"Fantastico! E perché?",no:"Va bene. E che cosa preferisci?",like:"Piace anche a me! Che cosa ti piace di più?",work:"E il tuo lavoro, ti piace? Raccontami la tua giornata.",travel:"Dove vuoi viaggiare la prossima volta?",food:"Che buono! E che cosa mangi la mattina?",family:"Parlami della tua famiglia, dove abita?",def:"E tu, che cosa ne pensi? Raccontami di più."}};
-  var TEACH={
-   fr:"Écoute cette phrase utile et répète-la avec moi : ",
-   en:"Listen to this useful phrase and repeat it with me: ",
-   de:"Hör dir diesen nützlichen Satz an und sprich ihn mit mir: ",
-   it:"Ascolta questa frase utile e ripetila con me: "};
+  var FOLLOW_TR={well:"¡Me alegro! ¿Qué hiciste esta mañana?",yes:"¡Genial! ¿Y por qué?",
+   no:"Vale. ¿Y qué prefieres?",like:"¡A mí también me gusta! ¿Qué es lo que más te gusta?",
+   work:"Y tu trabajo, ¿te gusta? Cuéntame tu día.",travel:"¿A dónde quieres viajar la próxima vez?",
+   food:"¡Qué rico! ¿Y qué comes por la mañana?",family:"Háblame de tu familia, ¿dónde vive?",
+   def:"¿Y tú qué piensas de eso? Cuéntame más."};
   var PATTERNS={
    en:[[/\bi is\b/i,"I am","Con «I» el verbo es «am», no «is»."],
        [/\bi has\b/i,"I have","Con «I» decimos «have»."],
@@ -4157,18 +4210,20 @@ body.route-open #blueScene{display:none!important}
     return ph[idx%ph.length];
   }
   function startSession(){
-    B.started=true;B.turns=0;B.scores=[];B.corrections=[];B.chunks=[];B.history=[];B.xp=0;
+    B.started=true;B.turns=0;B.scores=[];B.corrections=[];B.chunks=[];B.history=[];B.xp=0;B.pendingQ=null;
+    if(B.mode!=="free")B.mode="lesson";
     $("blueSummary").hidden=true;userBox.hidden=true;
     var u=currentUnit(S.lang),lv=levelOf(u);
-    var greet={fr:"Bonjour David ! Je suis Blue, ton ami slime.",en:"Hello David! I'm Blue, your slime friend.",
-               de:"Hallo David! Ich bin Blue, dein Slime-Freund.",it:"Ciao David! Sono Blue, il tuo amico slime."}[S.lang];
-    var q=B.mode==="scenario"?SCENARIO[S.lang]:
-          B.mode==="free"?OPEN[S.lang][Math.floor(Math.random()*OPEN[S.lang].length)]:
-          OPEN[S.lang][u%OPEN[S.lang].length];
-    var tr=B.mode==="scenario"?"Escenario: soy un cliente extranjero en tu tienda de Worten. Atiéndeme en "+LANGS[S.lang].name+".":
-          "Hoy jugamos con «"+UNITS[u][0]+"» ("+lv.id+"). Yo te introduzco conversando; tú solo habla, sin miedo. Una corrección cada vez.";
+    var greet={fr:"Bonjour David ! Je suis Blue.",en:"Hello David! I'm Blue.",
+               de:"Hallo David! Ich bin Blue.",it:"Ciao David! Sono Blue."}[S.lang];
+    var qi=B.mode==="free"?Math.floor(Math.random()*OPEN[S.lang].length):u%OPEN[S.lang].length;
+    var q=OPEN[S.lang][qi];
+    var intro=B.mode==="free"
+      ?"¡Hola, David! Soy Blue, tu amigo slime. Charla libre: yo te explico y te corrijo en español, y tú practicas hablando en "+LANGS[S.lang].name+". Te saludo y te pregunto en "+LANGS[S.lang].name+":"
+      :"¡Hola, David! Soy Blue, tu amigo slime. Hoy jugamos con «"+UNITS[u][0]+"» ("+lv.id+"). Yo te explico y te corrijo en español; tú solo habla en "+LANGS[S.lang].name+", sin miedo, una corrección cada vez. Te saludo y te pregunto en "+LANGS[S.lang].name+":";
     B.phase="answer";
-    blueSay(greet+" "+q,tr,S.lang,"question");
+    blueSayParts([{t:intro,lang:"es",kind:"es"},
+                  {t:q,lang:S.lang,kind:"target",tr:OPEN_TR[qi]}],"question");
     talkLabel.textContent="🎙️ Tu turno: háblame";
   }
   function finishSession(){
@@ -4188,35 +4243,35 @@ body.route-open #blueScene{display:none!important}
       (B.corrections.length?"<br><br>📌 Quédate con esto: <b>"+esc(B.corrections[B.corrections.length-1].fixed)+"</b> — "+esc(B.corrections[B.corrections.length-1].why):"")+
       "<br><br>Tu progreso quedó guardado"+(bridgeUrl()?" y sincronizándose con tu Drive ☁️":" en este navegador")+". La próxima vez seguimos desde aquí, amigo.";
     $("blueSummary").hidden=false;
-    var bye={fr:"Bravo, David ! À très bientôt, mon ami !",en:"Well done, David! See you very soon, my friend!",
-             de:"Gut gemacht, David! Bis bald, mein Freund!",it:"Bravo, David! A prestissimo, amico mio!"}[S.lang];
-    blueSay(bye,"¡Bien hecho, David! Hasta muy pronto, amigo.",S.lang,"celebrate");
+    var bye={fr:"Bravo, David ! À très bientôt !",en:"Well done, David! See you very soon!",
+             de:"Gut gemacht, David! Bis bald!",it:"Bravo, David! A prestissimo!"}[S.lang];
+    blueSayParts([{t:"¡Bien hecho, David! Nota media: "+avg+"/100. Tu progreso quedó guardado. Hasta muy pronto, amigo.",lang:"es",kind:"es"},
+                  {t:bye,lang:S.lang,kind:"target",tr:"¡Bien hecho, David! ¡Hasta muy pronto!"}],"celebrate");
     talkLabel.textContent="🫧 Blue te espera";
   }
-  function nextBlueMove(text,score,correction){
-    var react=REACT[S.lang][B.turns%REACT[S.lang].length];
+  function nextBlueMove(text,score,correction,wasRepeat){
+    var react=wasRepeat?(score>=80?"🎉 ¡Suena muy bien! Esa frase ya es tuya.":"🎵 Casi: repítela luego marcando cada sílaba, sin prisa.")
+                        :REACT_ES[B.turns%REACT_ES.length];
     if(B.turns>=6){finishSession();return}
+    if(B.pendingQ){
+      var pq=B.pendingQ;B.pendingQ=null;B.phase="answer";
+      blueSayParts([{t:react+" Sigo preguntándote en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
+                    {t:pq.t,lang:S.lang,kind:"target",tr:pq.tr||""}],"question");
+      return;
+    }
     /* cada dos turnos, Blue enseña una frase útil y te la hace decir */
     if(B.mode==="lesson"&&(B.turns===2||B.turns===4)){
       var chunk=unitChunk(B.turns===2?0:1);B.chunks.push(chunk);
       B.model=chunk[0];B.modelTr=chunk[1];B.phase="repeat";
-      blueSay(react+" "+TEACH[S.lang]+"«"+chunk[0]+"»",
-        "Significa: «"+chunk[1]+"». Repítela en voz alta, imitando mi música. 🎵",S.lang,"happy");
+      blueSayParts([{t:react+" Te enseño una frase útil. Significa: «"+chunk[1]+"». Escucha la pronunciación correcta y repite conmigo:",lang:"es",kind:"es"},
+                    {t:chunk[0],lang:S.lang,kind:"target",tr:chunk[1],rateMul:.85}],"happy");
       return;
     }
     B.phase="answer";
-    var q=FOLLOW[S.lang][intentOf(text)]||FOLLOW[S.lang].def;
-    if(B.mode==="scenario"){
-      q={fr:"Merci ! Et il coûte combien ? Il aspire et il lave aussi ?",
-         en:"Thank you! And how much does it cost? Does it vacuum and mop too?",
-         de:"Danke! Und wie viel kostet er? Saugt und wischt er auch?",
-         it:"Grazie! E quanto costa? Aspira e lava anche?"}[S.lang];
-      if(B.turns>=3)q={fr:"Parfait, je le prends ! Où est la caisse, s'il vous plaît ?",
-        en:"Perfect, I'll take it! Where is the till, please?",
-        de:"Perfekt, ich nehme ihn! Wo ist die Kasse, bitte?",
-        it:"Perfetto, lo prendo! Dov'è la cassa, per favore?"}[S.lang];
-    }
-    blueSay(react+" "+q,"",S.lang,"question");
+    var key=intentOf(text);
+    var q=FOLLOW[S.lang][key]||FOLLOW[S.lang].def;
+    blueSayParts([{t:react+" Te sigo preguntando en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
+                  {t:q,lang:S.lang,kind:"target",tr:FOLLOW_TR[key]||FOLLOW_TR.def}],"question");
   }
   function handleLocal(text,conf,viaVoice){
     var wasRepeat=B.phase==="repeat";
@@ -4228,7 +4283,7 @@ body.route-open #blueScene{display:none!important}
       if(score<80&&typeof recordNotebook==="function")recordNotebook(text,B.model,"Repite la frase modelo imitando el ritmo.",currentUnit(S.lang));
     }else if(correction){
       B.corrections.push(correction);
-      detail="🫧 Una sola cosa a pulir: mejor <b>«"+esc(correction.fixed)+"»</b>. "+esc(correction.why);
+      detail="🫧 Una sola cosa a pulir: dijiste «"+esc(text)+"» y se dice <b>«"+esc(correction.fixed)+"»</b>, porque "+esc(correction.why);
       if(typeof recordNotebook==="function")recordNotebook(text,correction.fixed,correction.why,currentUnit(S.lang));
       if(typeof enrollSRS==="function")enrollSRS(correction.fixed,"",currentUnit(S.lang),1);
     }else{
@@ -4239,20 +4294,24 @@ body.route-open #blueScene{display:none!important}
     B.history.push({role:"user",text:text});
     if(correction&&score<92){
       B.model=correction.fixed;B.modelTr="";B.phase="repeat";
-      var ask={fr:"On le dit ensemble ? Répète avec moi : ",en:"Shall we say it together? Repeat with me: ",
-               de:"Sagen wir es zusammen? Sprich mir nach: ",it:"Lo diciamo insieme? Ripeti con me: "}[S.lang];
-      blueSay(ask+"«"+correction.fixed+"»","Una sola corrección, con cariño: "+correction.why,S.lang,"correct");
+      blueSayParts([
+        {t:"Casi, David. Dijiste: «"+text+"». Se dice: «"+correction.fixed+"», porque "+correction.why+
+           " Escucha la pronunciación correcta y repite conmigo:",
+         spoken:"Casi, David. Una sola cosa a pulir: "+correction.why+
+           " Escucha la pronunciación correcta y repite conmigo:",
+         lang:"es",kind:"es"},
+        {t:correction.fixed,lang:S.lang,kind:"target",rateMul:.82}],"correct");
       return;
     }
     if(wasRepeat&&score>=80)blueMood("celebrate");
-    nextBlueMove(text,score,correction);
+    nextBlueMove(text,score,correction,wasRepeat);
   }
   function handleGemini(text,conf,viaVoice){
     var key=(typeof geminiKey==="function")?geminiKey():"";
     if(!key){handleLocal(text,conf,viaVoice);return}
     B.busy=true;blueMood("listen");talkLabel.textContent="🫧 Blue está pensando…";
     var u=currentUnit(S.lang),lv=levelOf(u);
-    var sys="Eres Blue, un slime azul amigo y tutor de idiomas de David, hispanohablante. Estás en una videollamada con él: ocupas su pantalla, le acompañas y la conversación ES la lección (dinámica tipo tutor en vivo). Método natural: hablar primero como los niños, con estructura; gramática justo a tiempo DESPUÉS de hablar. Nivel "+lv.id+" de "+LANGS[S.lang].name+", tema de hoy: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"), modo: "+B.mode+" (lesson=lección conversada, free=charla libre, scenario=tú eres un cliente extranjero en su tienda Worten y él te atiende). Responde EN PERSONAJE, breve y cálido, en "+LANGS[S.lang].name+" acorde a su nivel (explicaciones en español solo al principio y cada vez menos), corrige UNA sola cosa dentro del flujo sin cortar la conversación, y termina SIEMPRE con una pregunta sencilla para que él siga hablando. Responde SOLO JSON válido: {\"reply\":\"tu respuesta en "+LANGS[S.lang].name+" terminando en pregunta\",\"reply_es\":\"apoyo breve en español\",\"correction\":{\"fixed\":\"su frase corregida o cadena vacía\",\"why\":\"explicación breve y amable en español\"},\"score\":número 0-100 de pronunciación/fluidez según el texto transcrito,\"teach\":\"frase útil nueva para que la repita, o cadena vacía\"}. Sin markdown.";
+    var sys="Eres Blue, un slime azul amigo y tutor de idiomas de David, hispanohablante. Estás en una videollamada con él: ocupas su pantalla y la conversación ES la lección. Método natural: hablar primero como los niños, con estructura; gramática justo a tiempo DESPUÉS de hablar. Nivel "+lv.id+" de "+LANGS[S.lang].name+", tema de hoy: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"), modo: "+B.mode+" (lesson=lección conversada, free=charla libre). REGLA DE IDIOMA OBLIGATORIA E INNEGOCIABLE: David es hispanohablante; TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido, notas y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+LANGS[S.lang].name+") se usa SOLO para: la pregunta que David debe responder practicando, la frase modelo correcta que debe repetir y saludos breves de inmersión seguidos de apoyo en español. Nunca expliques, corrijas ni des instrucciones en "+LANGS[S.lang].name+". Corrige UNA sola cosa dentro del flujo: en español di qué dijo, cuál es la forma correcta y por qué, y dale el modelo para repetir. Termina siempre con una pregunta sencilla en "+LANGS[S.lang].name+" para que siga hablando. Responde SOLO JSON válido: {\"feedback_es\":\"retroalimentación en español: reacción, corrección explicada si la hay y qué debe hacer ahora\",\"question_target\":\"pregunta sencilla en "+LANGS[S.lang].name+"\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo David\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+" o cadena vacía\",\"why\":\"por qué, explicado en español\",\"model\":\"frase modelo en "+LANGS[S.lang].name+" para repetir\"},\"score\":número 0-100 de pronunciación/fluidez según el texto transcrito,\"teach_target\":\"frase útil nueva en "+LANGS[S.lang].name+" para que la repita, o cadena vacía\",\"teach_es\":\"significado de esa frase en español\"}. Sin markdown.";
     B.history.push({role:"user",parts:[{text:text}]});
     fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
       method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
@@ -4264,22 +4323,44 @@ body.route-open #blueScene{display:none!important}
       B.busy=false;
       var raw="";try{raw=data.candidates[0].content.parts.map(function(p){return p.text||""}).join("")}catch(e){}
       var out=null;try{out=JSON.parse(raw.replace(/^```json\s*/,"").replace(/```\s*$/,""))}catch(e){}
-      if(!out||!out.reply)throw new Error("respuesta no válida");
-      B.history.push({role:"model",parts:[{text:out.reply}]});
+      if(!out||!(out.feedback_es||out.reply))throw new Error("respuesta no válida");
+      var fbEs=out.feedback_es||out.reply_es||"Muy bien, David. Sigamos conversando.";
+      var qT=out.question_target||out.reply||"";
+      var qTr=out.question_es||"";
+      B.history.push({role:"model",parts:[{text:fbEs+" "+qT}]});
       var score=Math.max(30,Math.min(100,parseInt(out.score,10)||scoreTurn(text,conf,viaVoice)));
       B.scores.push(score);B.turns++;
       var c=out.correction||{};
-      var detail=c.fixed?"🫧 Una sola cosa a pulir: mejor <b>«"+esc(c.fixed)+"»</b>. "+esc(c.why||""):
+      var teachT=out.teach_target||out.teach||"";
+      var detail=c.fixed?"🫧 Una sola cosa a pulir: dijiste «"+esc(c.said||text)+"» y se dice <b>«"+esc(c.fixed)+"»</b>, porque "+esc(c.why||"así suena natural")+".":
         "🎉 Te entiendo perfectamente. Sigue hablando, amigo.";
       showUser(text,score,detail,viaVoice);
       if(c.fixed){B.corrections.push({fixed:c.fixed,why:c.why||""});
-        if(typeof recordNotebook==="function")recordNotebook(text,c.fixed,c.why||"Corrección de Blue (IA)",u);
+        if(typeof recordNotebook==="function")recordNotebook(c.said||text,c.fixed,c.why||"Corrección de Blue (IA)",u);
         if(typeof enrollSRS==="function")enrollSRS(c.fixed,"",u,1);}
-      if(out.teach){B.chunks.push([out.teach,""]);
-        if(typeof enrollSRS==="function")enrollSRS(out.teach,"",u,1);}
-      if(B.turns>=6){blueSay(out.reply,out.reply_es||"",S.lang,"happy",function(){finishSession()});return}
+      if(teachT){B.chunks.push([teachT,out.teach_es||""]);
+        if(typeof enrollSRS==="function")enrollSRS(teachT,out.teach_es||"",u,1);}
+      if(B.turns>=6){blueSayParts([{t:fbEs,lang:"es",kind:"es"}],"happy",function(){finishSession()});return}
+      if(c.fixed){
+        B.model=c.model||c.fixed;B.modelTr="";B.phase="repeat";
+        B.pendingQ=qT?{t:qT,tr:qTr}:null;
+        blueSayParts([
+          {t:fbEs+" Escucha la pronunciación correcta y repite conmigo:",
+           spoken:fbEs+" Escucha la pronunciación correcta y repite conmigo:",lang:"es",kind:"es"},
+          {t:B.model,lang:S.lang,kind:"target",rateMul:.82}],"correct");
+        return;
+      }
+      if(teachT){
+        B.model=teachT;B.modelTr=out.teach_es||"";B.phase="repeat";
+        B.pendingQ=qT?{t:qT,tr:qTr}:null;
+        blueSayParts([
+          {t:fbEs+" Te enseño una frase útil"+(out.teach_es?": significa «"+out.teach_es+"»":"")+". Escucha y repite conmigo:",lang:"es",kind:"es"},
+          {t:teachT,lang:S.lang,kind:"target",tr:out.teach_es||"",rateMul:.85}],"happy");
+        return;
+      }
       B.phase="answer";
-      blueSay(out.reply,out.reply_es||"",S.lang,"question");
+      blueSayParts([{t:fbEs+" Te pregunto en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
+                    {t:qT,lang:S.lang,kind:"target",tr:qTr}],"question");
     }).catch(function(err){
       B.busy=false;
       toast("🤖 Blue IA no respondió ("+err.message+"). Sigo contigo en modo guiado, sin clave.");
@@ -4290,7 +4371,8 @@ body.route-open #blueScene{display:none!important}
     text=(text||"").trim();if(!text||B.busy)return;
     if(!B.started){startSession();return}
     textIn.value="";userBox.hidden=true;
-    if(settings.gemini&&(typeof geminiKey==="function")&&geminiKey())handleGemini(text,conf,viaVoice);
+    if(B.phase==="repeat")handleLocal(text,conf,viaVoice); /* repetir el modelo: evaluación inmediata en español */
+    else if(settings.gemini&&(typeof geminiKey==="function")&&geminiKey())handleGemini(text,conf,viaVoice);
     else handleLocal(text,conf,viaVoice);
   }
 
@@ -4329,7 +4411,9 @@ body.route-open #blueScene{display:none!important}
   micBtn.onclick=startBlueRecog;
   fig.onclick=function(){
     if(!B.started){startSession();return}
-    if(B.lastQ)speakBlue(B.lastQ,S.lang,null,.82);
+    if(B.lastParts&&B.lastParts.length)blueSayParts(B.lastParts.map(function(x){
+      return{t:x.t,spoken:x.spoken,lang:x.lang,kind:x.kind,tr:x.tr,rateMul:x.kind==="target"?.82:x.rateMul};}),
+      B.phase==="repeat"?"correct":"question");
   };
   $("blueSend").onclick=function(){submitBlue(textIn.value,null,false)};
   textIn.addEventListener("keydown",function(ev){if(ev.key==="Enter")submitBlue(textIn.value,null,false)});
@@ -4337,7 +4421,8 @@ body.route-open #blueScene{display:none!important}
     if(!B.started){startSession();return}
     var chunk=B.phase==="repeat"&&B.model?[B.model,B.modelTr]:unitChunk(B.turns);
     B.model=chunk[0];B.modelTr=chunk[1];if(B.phase!=="repeat")B.phase="repeat";
-    blueSay(TEACH[S.lang]+"«"+chunk[0]+"»","Significa: «"+chunk[1]+"». Dila tú ahora, a tu ritmo. 🫧",S.lang,"happy");
+    blueSayParts([{t:"Pista en español: significa «"+chunk[1]+"». Escucha la pronunciación correcta y dila tú ahora, a tu ritmo:",lang:"es",kind:"es"},
+                  {t:chunk[0],lang:S.lang,kind:"target",tr:chunk[1],rateMul:.85}],"happy");
   };
   $("blueHandsFree").onclick=function(){
     B.handsFree=!B.handsFree;this.setAttribute("aria-pressed",B.handsFree?"true":"false");
@@ -4363,7 +4448,9 @@ body.route-open #blueScene{display:none!important}
       if(lang===S.lang)return;
       stopBlueRecog();try{speechSynthesis.cancel()}catch(e){}
       switchLanguage(lang);syncBlueLangs();B.started=false;
-      subText.textContent=LANGS[lang].hello;subTr.textContent=LANGS[lang].helloTr;subTr.hidden=settings.showTr===false;
+      subText.textContent="Curso de "+LANGS[lang].name+". Te explico y te corrijo en español; practicas hablando en "+LANGS[lang].name+".";
+      subTarget.innerHTML="🎯 En "+esc(LANGS[lang].name)+": «"+esc(LANGS[lang].hello)+"»";subTarget.hidden=false;
+      subTr.textContent=LANGS[lang].helloTr;subTr.hidden=settings.showTr===false;
       talkLabel.textContent="🎙️ Toca y háblame en "+LANGS[lang].name;
       setTimeout(startSession,650);
     };
@@ -4398,7 +4485,8 @@ body.route-open #blueScene{display:none!important}
     document.body.classList.remove("route-open");$("backToBlue").hidden=true;syncBlueLangs();
   };
   $("bsMore").onclick=function(){$("blueSummary").hidden=true;B.turns=0;B.phase="answer";
-    blueSay(FOLLOW[S.lang].def,"Seguimos conversando, amigo. 🫧",S.lang,"question");};
+    blueSayParts([{t:"Seguimos conversando, amigo. Te pregunto en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
+                  {t:FOLLOW[S.lang].def,lang:S.lang,kind:"target",tr:FOLLOW_TR.def}],"question");};
   $("bsClose").onclick=function(){$("blueSummary").hidden=true;B.started=false;
     subText.textContent="Cuando quieras, tócame y hablamos otra vez. 🫧";
     subTr.textContent="Tu progreso quedó guardado. Blue te espera aquí, flotando.";
@@ -4406,8 +4494,9 @@ body.route-open #blueScene{display:none!important}
 
   /* estado inicial según curso guardado */
   syncBlueLangs();
-  subText.textContent=LANGS[S.lang].hello;
-  subTr.textContent="Soy Blue, tu amigo slime. Tócame o pulsa el micrófono: te saludo, te hago una pregunta y conversamos. Así aprendes, hablando conmigo.";
+  subText.textContent="¡Hola, David! Soy Blue, tu amigo slime. Te explico y te corrijo siempre en español; practicas hablando en "+LANGS[S.lang].name+".";
+  subTarget.innerHTML="🎯 En "+esc(LANGS[S.lang].name)+": «"+esc(LANGS[S.lang].hello)+"»";subTarget.hidden=false;
+  subTr.textContent="Tócame o pulsa el micrófono: te hago una pregunta en "+LANGS[S.lang].name+" y conversamos. Así aprendes, hablando conmigo.";
   window.MOTSBlue={start:startSession,submit:submitBlue,state:B};
 })();
 </script>
