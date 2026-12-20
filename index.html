@@ -361,6 +361,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
     <h2 class="gw-title" id="gwTitle">Estoy aquí contigo, David</h2>
     <button class="btn gw-start" id="gwStart" type="button">🫧 Empezar con Goutte</button>
     <button class="gw-skip" id="gwSkip" type="button">Entrar sin voz y explorar por mi cuenta</button>
+    <button class="gw-config" id="gwCfgBtn" type="button">⚙️ Configuración</button>
     <p class="gw-note" id="gwNote">Al tocarme o pulsar «Empezar con Goutte» te saludo en español y en el idioma de tu curso, con mi boca siguiendo cada sonido. Después me quedo flotando contigo en todas las pantallas.</p>
   </div>
 </div>
@@ -395,7 +396,35 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
     <span class="gf-name" id="gfName">Goutte · conversar</span>
   </button>
 </div>
-<noscript><style>.goutte-welcome,.goutte-float{display:none!important}</style></noscript>
+<noscript><style>.goutte-welcome,.goutte-float{display:none!important}
+/* ===== Configuración ⚙️: botón siempre visible + panel superior (no tapa a Goutte) ===== */
+.cfgbtn{border:1.5px solid var(--teal);background:var(--teal);color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;display:inline-flex;gap:8px;align-items:center;min-height:44px;box-shadow:0 6px 16px rgba(14,124,134,.28)}
+.cfgbtn:hover{background:var(--teal-d)}
+.gw-config{display:block;margin:10px auto 0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:800}
+.cfg-overlay{position:fixed;inset:0;z-index:95;background:transparent}
+.cfg-overlay[hidden]{display:none!important}
+.cfg-panel{position:absolute;top:max(8px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 196px);overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--card) 97%,transparent);backdrop-filter:blur(12px);border:2px solid var(--line);border-radius:24px;box-shadow:0 24px 60px rgba(8,80,95,.35);padding:18px 18px 22px}
+.cfg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-18px;background:inherit;padding:14px 0 10px;z-index:2}
+.cfg-head h2{margin:0;font-size:23px}
+.cfg-close{border:1.5px solid var(--line);background:var(--card2);border-radius:999px;min-height:44px;padding:8px 16px;font-weight:800;color:var(--ink)}
+.cfg-sec{border-top:1.5px dashed var(--line);padding:14px 0 4px;margin-top:10px}
+.cfg-sec h3{margin:0 0 4px;font-size:17px}
+.cfg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cfg-row .btn{flex:1 1 auto}
+.cfg-slider{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin-top:12px}
+.cfg-slider label{font-weight:800;font-size:14.5px}
+.cfg-slider output{font-weight:800;color:var(--teal-d);min-width:52px;text-align:right}
+.cfg-slider input[type=range]{grid-column:1/-1;width:100%;min-height:36px;accent-color:var(--teal)}
+.cfg-check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin-top:12px;line-height:1.4}
+.cfg-check input{width:22px;height:22px;accent-color:var(--teal);flex:none;margin-top:1px}
+.cfg-panel select,.cfg-panel input[type=text],.cfg-panel input[type=password],.cfg-panel input[type=url]{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--card);color:var(--ink);font-size:16px;margin-top:6px}
+.cfg-keyrow{display:flex;gap:8px;align-items:stretch}
+.cfg-keyrow input{flex:1;min-width:0}
+.cfg-keyrow .iconbtn{margin-top:6px;flex:none}
+.cfg-danger{border-color:var(--bad)!important;color:var(--bad)!important}
+.cfg-danger.armed{background:var(--bad)!important;color:#fff!important}
+@media(max-width:560px){.cfg-panel{max-height:calc(100dvh - 176px);padding:14px 14px 18px}.cfg-head{top:-14px}}
+</style></noscript>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -413,6 +442,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   <div class="stickybar" aria-label="Idiomas y micrófono, siempre accesibles">
     <nav class="langs" id="langs" aria-label="Idioma que practicas: salta entre cursos sin salir de la sesión"></nav>
     <button class="micmute" id="micMuteBtn" type="button" aria-pressed="false" title="Silenciar o activar el micrófono">🎙️ Micrófono activo</button>
+    <button class="cfgbtn" id="cfgOpenBtn" type="button" aria-haspopup="dialog" title="Abrir la configuración de MOTS">⚙️ Configuración</button>
   </div>
 
   <section class="hero">
@@ -726,10 +756,112 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026</b> — Hecha para David, con Goutte la slime tutora 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · configuración ⚙️</b> — Hecha para David, con Goutte la slime tutora 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
+</div>
+<!-- Configuración ⚙️: panel superior, Goutte sigue visible flotando abajo -->
+<div class="cfg-overlay" id="cfgOverlay" hidden>
+  <div class="cfg-panel" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="cfg-head">
+      <h2 id="cfgTitle">⚙️ Configuración</h2>
+      <button class="cfg-close" id="cfgCloseBtn" type="button">✕ Cerrar</button>
+    </div>
+    <p class="muted" style="margin:0">Todo se guarda al instante en este navegador y se aplica sin recargar. Goutte sigue flotando abajo, acompañándote. 🫧</p>
+
+    <div class="cfg-sec">
+      <h3>🤖 Clave API de Gemini (conversación libre con IA)</h3>
+      <label class="field" for="cfgGeminiKey">Tu clave API de Gemini</label>
+      <div class="cfg-keyrow">
+        <input type="password" id="cfgGeminiKey" placeholder="Pega aquí tu clave" autocomplete="off" spellcheck="false">
+        <button class="iconbtn" id="cfgGeminiShow" type="button" aria-pressed="false">👁 Mostrar</button>
+      </div>
+      <p class="field-note">🔒 La clave se guarda <b>solo en este navegador</b> (localStorage). Nunca sale de aquí, nunca va en tu memoria .txt ni en el repositorio de GitHub. Sin clave, Goutte conversa con su tutor guiado.</p>
+      <div class="cfg-row">
+        <button class="btn small" id="cfgGeminiSave" type="button">💾 Guardar clave</button>
+        <button class="btn small ghost cfg-danger" id="cfgGeminiClear" type="button">🗑 Borrar clave</button>
+      </div>
+      <p class="hintline" id="cfgGeminiStatus"></p>
+      <label class="cfg-check"><input type="checkbox" id="cfgOptGemini"> Conversación libre con IA (Gemini) activada</label>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>🔊 Voz de Goutte</h3>
+      <label class="field" for="cfgVoiceSel">Voz para el idioma de tu curso (<span id="cfgVoiceLang">francés</span>)</label>
+      <select id="cfgVoiceSel"><option value="">Automática (la mejor disponible)</option></select>
+      <div class="cfg-slider">
+        <label for="cfgRate">Velocidad al hablar</label><output id="cfgRateOut">0,90×</output>
+        <input type="range" id="cfgRate" min="0.5" max="1.5" step="0.05" value="0.9">
+      </div>
+      <div class="cfg-slider">
+        <label for="cfgPitch">Tono de la voz</label><output id="cfgPitchOut">1,12</output>
+        <input type="range" id="cfgPitch" min="0.5" max="1.5" step="0.02" value="1.12">
+      </div>
+      <div class="cfg-slider">
+        <label for="cfgVolume">Volumen de la voz</label><output id="cfgVolumeOut">100%</output>
+        <input type="range" id="cfgVolume" min="0" max="1" step="0.05" value="1">
+      </div>
+      <div class="cfg-row">
+        <button class="btn small" id="cfgVoiceTest" type="button">🔊 Probar voz</button>
+      </div>
+      <label class="cfg-check"><input type="checkbox" id="cfgAutoSpeak"> Goutte habla en voz alta automáticamente</label>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>🎙️ Micrófono y bienvenida</h3>
+      <label class="field" for="cfgMicDefault">Micrófono al abrir MOTS</label>
+      <select id="cfgMicDefault">
+        <option value="remember">Recordar como lo dejé</option>
+        <option value="active">🎙️ Activado siempre al abrir</option>
+        <option value="muted">🔇 Silenciado siempre al abrir</option>
+      </select>
+      <div class="cfg-row">
+        <button class="btn small ghost" id="cfgMicToggle" type="button">🎙️ Micrófono activo</button>
+      </div>
+      <label class="field" for="cfgWelcomeMode">Bienvenida hablada de Goutte</label>
+      <select id="cfgWelcomeMode">
+        <option value="always">🫧 Cada vez que entro</option>
+        <option value="daily">🌅 Solo una vez al día</option>
+        <option value="never">🤫 Nunca (entrar directo)</option>
+      </select>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>👀 Lectura</h3>
+      <label class="cfg-check"><input type="checkbox" id="cfgShowTr"> Mostrar subtítulos / traducción al español</label>
+      <div class="cfg-slider">
+        <label for="cfgTextScale">Tamaño del texto</label><output id="cfgTextScaleOut">100%</output>
+        <input type="range" id="cfgTextScale" min="0.9" max="1.3" step="0.05" value="1">
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>☁️ Puente con tu Drive (memoria en tiempo real)</h3>
+      <label class="field" for="cfgBridgeUrl">URL del puente (Apps Script)</label>
+      <input type="url" id="cfgBridgeUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+      <label class="field" for="cfgBridgeKey">Clave compartida (opcional, recomendada)</label>
+      <input type="text" id="cfgBridgeKey" placeholder="La misma que pusiste en el código del puente" autocomplete="off" spellcheck="false">
+      <p class="field-note">La URL y la clave se guardan solo en este navegador. La guía para crear el puente está en la pestaña Ajustes.</p>
+      <div class="cfg-row">
+        <button class="btn small" id="cfgBridgeSave" type="button">💾 Guardar y probar conexión</button>
+        <button class="btn small ghost" id="cfgBridgeClear" type="button">🗑 Quitar puente</button>
+      </div>
+      <p class="hintline" id="cfgSyncStatus">Estado de sincronización: —</p>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>💾 Tu memoria y tu progreso</h3>
+      <div class="cfg-row">
+        <button class="btn small" id="cfgExportBtn" type="button">⬇ Exportar memoria (.txt)</button>
+        <button class="btn small ghost" id="cfgImportBtn" type="button">⬆ Importar memoria</button>
+      </div>
+      <div class="cfg-row">
+        <button class="btn small ghost cfg-danger" id="cfgResetBtn" type="button">↺ Restablecer progreso…</button>
+      </div>
+      <p class="hintline">Restablecer borra tu progreso de este navegador (XP, unidades, racha). Exporta antes tu memoria .txt si quieres respaldo; si tu puente de Drive está conectado, tu memoria de Drive no se borra desde aquí.</p>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -966,7 +1098,7 @@ try{
     }
   }
 }catch(e){}
-var settings={rate:0.9,voice:"",autoSpeak:true,showTr:true,gemini:false,micMuted:false};
+var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1};
 try{var sr=lsGet(LS.settings);if(sr)settings=Object.assign(settings,JSON.parse(sr))}catch(e){}
 function saveSettings(){lsSet(LS.settings,JSON.stringify(settings))}
 function touchStreak(lang){
@@ -1276,7 +1408,7 @@ function speak(text,lang){
   if(!("speechSynthesis" in window)||!text)return null;
   try{speechSynthesis.cancel()}catch(e){}
   var u=new SpeechSynthesisUtterance(text);
-  u.lang=(LANGS[lang||S.lang]||{voice:"es-ES"}).voice;u.rate=settings.rate||0.9;u.pitch=1.12;
+  u.lang=(LANGS[lang||S.lang]||{voice:"es-ES"}).voice;u.rate=settings.rate||0.9;u.pitch=(typeof settings.pitch==="number"?settings.pitch:1.12);u.volume=(typeof settings.volume==="number"?settings.volume:1);
   var v=pickVoice(lang||S.lang);if(v)u.voice=v;
   var w=$("slimeWrap");var idx=0;var boundarySeen=false;
   function startAnim(){
@@ -3411,6 +3543,250 @@ window.GoutteCompanion={
   goTalk:goTalk,
   goRoute:goRoute
 };
+</script>
+<script>
+"use strict";
+/* ===== Configuración ⚙️ (capa aditiva) =====
+   Botón siempre visible + panel superior. Reutiliza settings, LS,
+   speak(), applyMicUI() y los botones existentes de Ajustes/Progreso
+   para no duplicar lógica. Todo persiste en localStorage (mots_settings
+   y las claves ya existentes); la clave de Gemini solo vive ahí. */
+(function(){
+  var overlay=$("cfgOverlay"), lastFocus=null, resetArmed=false;
+
+  function fmt(n,d){return n.toFixed(d).replace(".",",")}
+  function applyTextScale(){
+    var z=(typeof settings.textScale==="number"&&settings.textScale>0)?settings.textScale:1;
+    try{document.body.style.zoom=(z===1?"":String(z))}catch(e){}
+  }
+  function cfgVoices(){
+    var sel=$("cfgVoiceSel"); if(!sel)return;
+    var prefix=LANGS[S.lang].voice.slice(0,2);
+    $("cfgVoiceLang").textContent=LANGS[S.lang].name.toLowerCase();
+    var list=(typeof voices!=="undefined"?voices:[]).filter(function(v){
+      return v.lang&&v.lang.toLowerCase().replace("_","-").indexOf(prefix)===0;
+    });
+    sel.innerHTML='<option value="">Automática (la mejor disponible)</option>';
+    if(!list.length){
+      var o=document.createElement("option");o.value="";o.disabled=true;
+      o.textContent="Sin voces de "+LANGS[S.lang].name.toLowerCase()+" en este dispositivo: se usará la automática";
+      sel.appendChild(o);
+    }
+    list.forEach(function(v){
+      var o=document.createElement("option");o.value=v.name;
+      o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o);
+    });
+    sel.value=settings.voice||"";
+    if(sel.value!==(settings.voice||""))sel.value="";
+  }
+  function syncStatus(){
+    var label=$("syncLabel")?$("syncLabel").textContent:"—";
+    var note=$("bridgeStatus")?$("bridgeStatus").textContent:"";
+    $("cfgSyncStatus").textContent="Estado de sincronización: "+label+(note?" · "+note:"");
+  }
+  function geminiStatus(){
+    var has=!!geminiKey();
+    $("cfgGeminiStatus").textContent=has
+      ?"✅ Clave guardada en este navegador. Activa la conversación libre cuando quieras hablar sin guion."
+      :"Sin clave: Goutte usa su tutor guiado por unidades, que ya corrige y evalúa. La clave es opcional y gratuita.";
+    if(document.activeElement!==$("cfgGeminiKey"))
+      $("cfgGeminiKey").value=has?"••••••••••••••••":"";
+  }
+  function micToggleLabel(){
+    $("cfgMicToggle").textContent=settings.micMuted?"🔇 Micrófono silenciado (tocar para activar)":"🎙️ Micrófono activo (tocar para silenciar)";
+  }
+  function populate(){
+    cfgVoices(); geminiStatus(); syncStatus(); micToggleLabel();
+    $("cfgRate").value=String(settings.rate||0.9);
+    $("cfgRateOut").textContent=fmt(parseFloat($("cfgRate").value),2)+"×";
+    $("cfgPitch").value=String(typeof settings.pitch==="number"?settings.pitch:1.12);
+    $("cfgPitchOut").textContent=fmt(parseFloat($("cfgPitch").value),2);
+    $("cfgVolume").value=String(typeof settings.volume==="number"?settings.volume:1);
+    $("cfgVolumeOut").textContent=Math.round(parseFloat($("cfgVolume").value)*100)+"%";
+    $("cfgAutoSpeak").checked=settings.autoSpeak!==false;
+    $("cfgOptGemini").checked=!!settings.gemini;
+    $("cfgShowTr").checked=settings.showTr!==false;
+    $("cfgMicDefault").value=settings.micDefault||"remember";
+    $("cfgWelcomeMode").value=settings.welcomeMode||"always";
+    $("cfgTextScale").value=String(settings.textScale||1);
+    $("cfgTextScaleOut").textContent=Math.round(parseFloat($("cfgTextScale").value)*100)+"%";
+    $("cfgBridgeUrl").value=bridgeUrl();
+    $("cfgBridgeKey").value=bridgeKey();
+    resetArmed=false;
+    var rb=$("cfgResetBtn");rb.classList.remove("armed");rb.textContent="↺ Restablecer progreso…";
+  }
+  function openCfg(){
+    lastFocus=document.activeElement;
+    populate();
+    overlay.hidden=false;
+    try{$("cfgCloseBtn").focus({preventScroll:true})}catch(e){}
+  }
+  function closeCfg(){
+    overlay.hidden=true;
+    if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}
+  }
+  $("cfgOpenBtn").onclick=openCfg;
+  var gwBtn=$("gwCfgBtn"); if(gwBtn)gwBtn.onclick=openCfg;
+  $("cfgCloseBtn").onclick=closeCfg;
+  overlay.addEventListener("click",function(ev){if(ev.target===overlay)closeCfg()});
+  document.addEventListener("keydown",function(ev){
+    if(overlay.hidden)return;
+    if(ev.key==="Escape"){ev.stopPropagation();closeCfg();return}
+    if(ev.key!=="Tab")return;
+    var f=Array.prototype.filter.call(
+      overlay.querySelectorAll("button,input,select,textarea,a[href]"),
+      function(el){return !el.disabled&&el.offsetParent!==null});
+    if(!f.length)return;
+    var first=f[0],last=f[f.length-1];
+    if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}
+    else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
+  },true);
+
+  /* --- Gemini: la clave solo en localStorage --- */
+  $("cfgGeminiShow").onclick=function(){
+    var inp=$("cfgGeminiKey"),show=inp.type==="password";
+    inp.type=show?"text":"password";
+    this.textContent=show?"🙈 Ocultar":"👁 Mostrar";
+    this.setAttribute("aria-pressed",show?"true":"false");
+    inp.focus();
+  };
+  $("cfgGeminiSave").onclick=function(){
+    var v=$("cfgGeminiKey").value.trim();
+    if(!v||v.indexOf("•")===0){toast("Pega tu clave de Gemini primero 🔑");return}
+    lsSet(LS.gemini,v);
+    if(typeof renderGeminiStatus==="function")renderGeminiStatus();
+    geminiStatus();
+    toast("🤖 Clave guardada solo en este navegador. Nunca va en el txt ni en GitHub.");
+  };
+  $("cfgGeminiClear").onclick=function(){
+    lsSet(LS.gemini,null);settings.gemini=false;saveSettings();
+    $("cfgOptGemini").checked=false;
+    var og=$("optGemini");if(og)og.checked=false;
+    $("cfgGeminiKey").value="";
+    if(typeof renderGeminiStatus==="function")renderGeminiStatus();
+    geminiStatus();
+    toast("🗑 Clave borrada de este navegador.");
+  };
+  $("cfgOptGemini").onchange=function(){
+    settings.gemini=this.checked;saveSettings();
+    var og=$("optGemini");if(og)og.checked=this.checked;
+    if(this.checked&&!geminiKey())toast("🤖 Pega tu clave gratuita de Gemini aquí arriba para activar la IA. Sin clave sigo con el tutor guiado.");
+    else if(this.checked)toast("🤖 Conversación libre con IA activada. Escríbele o háblale a Goutte.");
+    else toast("🫧 Tutor guiado por unidades activado.");
+  };
+
+  /* --- Voz de Goutte: se aplica al instante --- */
+  $("cfgVoiceSel").onchange=function(){
+    settings.voice=this.value;saveSettings();
+    var vs=$("voiceSel");if(vs)vs.value=this.value;
+  };
+  $("cfgRate").oninput=function(){
+    settings.rate=parseFloat(this.value);saveSettings();
+    $("cfgRateOut").textContent=fmt(settings.rate,2)+"×";
+    var vr=$("voiceRate");if(vr&&Array.prototype.some.call(vr.options,function(o){return o.value===String(settings.rate)}))vr.value=String(settings.rate);
+  };
+  $("cfgPitch").oninput=function(){
+    settings.pitch=parseFloat(this.value);saveSettings();
+    $("cfgPitchOut").textContent=fmt(settings.pitch,2);
+  };
+  $("cfgVolume").oninput=function(){
+    settings.volume=parseFloat(this.value);saveSettings();
+    $("cfgVolumeOut").textContent=Math.round(settings.volume*100)+"%";
+  };
+  $("cfgVoiceTest").onclick=function(){speak(LANGS[S.lang].test,S.lang)};
+  $("cfgAutoSpeak").onchange=function(){
+    settings.autoSpeak=this.checked;saveSettings();
+    var oa=$("optAutoSpeak");if(oa)oa.checked=this.checked;
+  };
+  if("speechSynthesis" in window){
+    var prevVoicesChanged=speechSynthesis.onvoiceschanged;
+    speechSynthesis.onvoiceschanged=function(){
+      if(prevVoicesChanged)prevVoicesChanged();
+      if(!overlay.hidden)cfgVoices();
+    };
+  }
+
+  /* --- Micrófono y bienvenida --- */
+  $("cfgMicDefault").onchange=function(){
+    settings.micDefault=this.value;saveSettings();
+    toast(this.value==="muted"?"🔇 Al abrir MOTS, el micrófono empezará silenciado."
+      :this.value==="active"?"🎙️ Al abrir MOTS, el micrófono empezará activado."
+      :"🎙️ MOTS recordará el micrófono como lo dejes.");
+  };
+  $("cfgMicToggle").onclick=function(){
+    $("micMuteBtn").click();
+    micToggleLabel();
+  };
+  $("cfgWelcomeMode").onchange=function(){
+    settings.welcomeMode=this.value;saveSettings();
+    toast(this.value==="never"?"🤫 Sin bienvenida: entrarás directo y Goutte te acompañará flotando."
+      :this.value==="daily"?"🌅 Goutte te saludará solo la primera vez de cada día."
+      :"🫧 Goutte te dará la bienvenida cada vez que entres.");
+  };
+
+  /* --- Lectura --- */
+  $("cfgShowTr").onchange=function(){
+    settings.showTr=this.checked;saveSettings();
+    var ot=$("optShowTr");if(ot)ot.checked=this.checked;
+    setBubble(bubbleCurrent.text,bubbleCurrent.tr,bubbleCurrent.lang);
+  };
+  $("cfgTextScale").oninput=function(){
+    settings.textScale=parseFloat(this.value);saveSettings();
+    $("cfgTextScaleOut").textContent=Math.round(settings.textScale*100)+"%";
+    applyTextScale();
+  };
+
+  /* --- Puente Drive: reutiliza los botones de Ajustes --- */
+  $("cfgBridgeSave").onclick=function(){
+    $("bridgeUrl").value=$("cfgBridgeUrl").value;
+    $("bridgeKey").value=$("cfgBridgeKey").value;
+    $("bridgeSave").click();
+    setTimeout(syncStatus,600);
+  };
+  $("cfgBridgeClear").onclick=function(){
+    $("bridgeClear").click();
+    $("cfgBridgeUrl").value="";$("cfgBridgeKey").value="";
+    syncStatus();
+  };
+
+  /* --- Memoria y progreso: reutiliza Progreso/Ajustes --- */
+  $("cfgExportBtn").onclick=function(){$("exportBtn").click()};
+  $("cfgImportBtn").onclick=function(){$("importBtn").click()};
+  $("cfgResetBtn").onclick=function(){
+    if(!resetArmed){
+      resetArmed=true;this.classList.add("armed");
+      this.textContent="⚠️ Pulsa otra vez para borrar todo tu progreso";
+      toast("⚠️ Esto borra tu progreso de este navegador. Exporta antes tu memoria .txt si quieres respaldo.");
+      return;
+    }
+    resetArmed=false;this.classList.remove("armed");
+    this.textContent="↺ Restablecer progreso…";
+    var rb=$("resetBtn");rb.click();rb.click(); /* confirmación ya hecha aquí */
+    closeCfg();
+  };
+
+  /* --- Al abrir: aplicar micrófono por defecto, texto y bienvenida --- */
+  applyTextScale();
+  if(settings.micDefault==="muted"||settings.micDefault==="active"){
+    var wantMuted=settings.micDefault==="muted";
+    if(settings.micMuted!==wantMuted){settings.micMuted=wantMuted;saveSettings()}
+  }
+  applyMicUI();
+  function stampWelcome(){
+    settings.lastWelcome=todayStr();saveSettings();
+  }
+  ["gwStart","gwSlime"].forEach(function(id){
+    var el=$(id);if(el)el.addEventListener("click",stampWelcome);
+  });
+  var wm=settings.welcomeMode||"always";
+  if(wm==="never"||(wm==="daily"&&settings.lastWelcome===todayStr())){
+    if(typeof dismissWelcome==="function")dismissWelcome();
+  }else if(wm==="daily"){
+    stampWelcome();
+  }
+  window.MOTSConfig={open:openCfg,close:closeCfg,populate:populate};
+})();
+
 </script>
 </body>
 </html>
