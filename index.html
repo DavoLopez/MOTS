@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter fijo · micrófono arreglado · Blue 3D agua 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter fijo · micrófono arreglado · Blue 3D agua · clave OpenRouter 401 explicado 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -2139,11 +2139,11 @@ $("placementBtn").onclick=startPlacement;
 $("rutaPlacement").onclick=startPlacement;
 
 /* ---------- Cerebro Gemini (opcional) ---------- */
-function geminiKey(){return (lsGet(LS.gemini)||"").trim()}
-function openaiKey(){return (lsGet(LS.openai)||"").trim()}
-function metaKey(){return (lsGet(LS.meta)||"").trim()}
-function groqKey(){return (lsGet(LS.groq)||"").trim()}
-function openrouterKey(){return (lsGet(LS.openrouter)||"").trim()}
+function geminiKey(){return cleanKey(lsGet(LS.gemini)||"")}
+function openaiKey(){return cleanKey(lsGet(LS.openai)||"")}
+function metaKey(){return cleanKey(lsGet(LS.meta)||"")}
+function groqKey(){return cleanKey(lsGet(LS.groq)||"")}
+function openrouterKey(){return cleanKey(lsGet(LS.openrouter)||"")}
 var AI_PROVIDERS={gemini:"Gemini",openai:"OpenAI",meta:"Meta",groq:"Groq",openrouter:"OpenRouter"};
 function aiProvider(){return AI_PROVIDERS[settings.aiProvider]?settings.aiProvider:"gemini"}
 function aiKey(){var p=aiProvider();return p==="openai"?openaiKey():p==="meta"?metaKey():p==="groq"?groqKey():p==="openrouter"?openrouterKey():geminiKey()}
@@ -2151,15 +2151,22 @@ function aiName(){return AI_PROVIDERS[aiProvider()]}
 /* Llama al proveedor activo y devuelve el texto JSON crudo de Blue.
    La clave sale solo hacia su proveedor, desde este navegador. */
 var GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
-function cleanKey(v){return String(v||"").replace(/\s+/g,"")}
+function cleanKey(v){return String(v||"").replace(/[\u200B-\u200D\uFEFF]/g,"").trim().replace(/^["'`]+|["'`,;]+$/g,"").replace(/^Bearer\s+/i,"").replace(/\s+/g,"")}
 function geminiModel(){var m=settings.geminiModel;return GEMINI_MODELS.indexOf(m)>=0?m:GEMINI_MODELS[0]}
 function aiError(provider,status,bodyText){
   var msg="",st="";
   try{var d=JSON.parse(bodyText);var e=d.error||{};msg=e.message||"";st=e.status||""}catch(x){msg=String(bodyText||"").slice(0,180)}
   var low=(msg+" "+st).toLowerCase(),hint;
-  if(/api key not valid|api_key_invalid|invalid api key|api key expired/.test(low))
+  var KEY_HELP={OpenRouter:"copia la clave entera desde openrouter.ai/keys (empieza por sk-or-), pégala sin espacios en Configuración, pulsa «Guardar clave OpenRouter» y luego «Probar conexión»",
+    Groq:"copia la clave entera desde console.groq.com/keys (empieza por gsk_), pégala sin espacios en Configuración, pulsa «Guardar clave Groq» y luego «Probar conexión»",
+    OpenAI:"copia la clave entera desde platform.openai.com/api-keys (empieza por sk-), pégala sin espacios, guarda y prueba",
+    Meta:"copia la clave entera desde dev.meta.ai (empieza por LLM_), pégala sin espacios, guarda y prueba",
+    Gemini:"genera o copia la clave entera en Google AI Studio, pégala sin espacios, guarda y prueba"};
+  if(status===401||/unauthorized|invalid api key|api key not valid|api_key_invalid|incorrect api key|no auth credentials/.test(low))
+    hint="la clave no fue aceptada (401): no es un fallo del modelo gratuito, es que la clave pegada no coincide con una clave activa. Haz esto: "+(KEY_HELP[provider]||KEY_HELP.Gemini)+". Si la acabas de crear, espera un minuto y reintenta; si sigue, crea una clave nueva y pega esa";
+  else if(/api key not valid|api_key_invalid|invalid api key|api key expired/.test(low))
     hint="la clave no es válida o caducó: genera una nueva en Google AI Studio y pégala en Configuración";
-  else if(status===403)hint="permiso denegado: puede que el nivel gratuito no esté disponible para ese proyecto o que la clave tenga restricciones; prueba otra clave/proyecto en AI Studio";
+  else if(status===403)hint=provider==="Gemini"?"permiso denegado: puede que el nivel gratuito no esté disponible para ese proyecto o que la clave tenga restricciones; prueba otra clave/proyecto en AI Studio":"permiso denegado (403): la clave existe pero no tiene acceso a ese modelo o a tu cuenta le falta saldo/permiso; elige un modelo gratuito (:free en OpenRouter) o revisa tu cuenta";
   else if(status===429||/quota|rate limit|resource_exhausted/.test(low))hint="cuota o límite de uso alcanzado: espera un poco o cambia de modelo en Configuración";
   else if(status===404||/not found|no longer available|not supported|not available/.test(low))hint="ese modelo no está disponible para tu clave: elige otro modelo de Gemini en Configuración";
   else if(status===400)hint="Google rechazó la petición (no necesariamente la clave): prueba otro modelo en Configuración y pulsa «Probar conexión» para ver el motivo exacto";
@@ -2235,8 +2242,10 @@ function aiFetch(sys,history,temp){
     var url=conf.url;
     var body={model:conf.model,messages:msgs,temperature:temp||0.7};
     if(conf.json)body.response_format={type:"json_object"};
+    var hdrs={"Content-Type":"application/json","Authorization":"Bearer "+key};
+    if(prov==="openrouter")hdrs["X-Title"]="MOTS";
     return fetch(url,{
-      method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      method:"POST",headers:hdrs,
       body:JSON.stringify(body)
     }).then(function(r){return r.text().then(function(t){
       if(!r.ok)throw aiError(aiName(),r.status,t);
@@ -3926,9 +3935,25 @@ window.BlueCompanion={
     toast("🤖 Proveedor activo: "+({openai:"OpenAI",meta:"Meta",groq:"Groq",openrouter:"OpenRouter"}[this.value]||"Gemini")+". Blue usará esa IA al conversar.");
   };
   function testKey(kind){
-    var key=cleanKey(kind==="openai"?openaiKey():kind==="meta"?metaKey():kind==="groq"?groqKey():kind==="openrouter"?openrouterKey():geminiKey());
     var st=$(kind==="openai"?"cfgOpenaiStatus":kind==="meta"?"cfgMetaStatus":kind==="groq"?"cfgGroqStatus":kind==="openrouter"?"cfgOpenrouterStatus":"cfgGeminiStatus");
-    if(!key){st.textContent="🔑 Pega y guarda tu clave primero.";return}
+    /* Si acaba de pegar una clave y aún no pulsó Guardar, se usa (y guarda) esa,
+       no una anterior que pudiera quedar en localStorage. */
+    var inpId={openai:"cfgOpenaiKey",meta:"cfgMetaKey",groq:"cfgGroqKey",openrouter:"cfgOpenrouterKey",gemini:"cfgGeminiKey"}[kind];
+    var fresh=cleanKey($(inpId).value);
+    if(fresh&&fresh.indexOf("•")!==0){
+      lsSet(LS[kind],fresh);
+      if(kind==="openrouter")settings.openrouterModel=$("cfgOpenrouterModel").value;
+      if(kind==="groq")settings.groqModel=$("cfgGroqModel").value;
+      if(kind==="meta")settings.metaModel=$("cfgMetaModel").value;
+      if(kind==="openai")settings.openaiModel=($("cfgOpenaiModel").value.trim()||"gpt-4o-mini");
+      saveSettings();
+    }
+    var key=cleanKey(kind==="openai"?openaiKey():kind==="meta"?metaKey():kind==="groq"?groqKey():kind==="openrouter"?openrouterKey():geminiKey());
+    if(!key){st.textContent="🔑 Pega tu clave primero y luego pulsa «Probar conexión» (se guarda sola al probar).";return}
+    if(kind==="openrouter"&&key.indexOf("sk-or-")!==0){
+      st.textContent="⚠️ Esa clave no parece de OpenRouter: las suyas empiezan por sk-or-. Copia la clave entera desde openrouter.ai/keys, pégala sin espacios y pulsa «Probar conexión» otra vez.";return}
+    if(kind==="groq"&&key.indexOf("gsk_")!==0){
+      st.textContent="⚠️ Esa clave no parece de Groq: las suyas empiezan por gsk_. Copia la clave entera desde console.groq.com/keys, pégala sin espacios y pulsa «Probar conexión» otra vez.";return}
     st.textContent="🔌 Probando conexión con una llamada mínima real…";
     var req;
     if(kind!=="gemini"){
@@ -3936,8 +3961,10 @@ window.BlueCompanion={
         meta:{url:"https://api.meta.ai/v1/chat/completions",model:settings.metaModel||"muse-spark-1.3",name:"Meta"},
         groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:settings.groqModel||"openai/gpt-oss-120b",name:"Groq"},
         openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:settings.openrouterModel||"openrouter/free",name:"OpenRouter"}}[kind];
+      var th={"Content-Type":"application/json","Authorization":"Bearer "+key};
+      if(kind==="openrouter")th["X-Title"]="MOTS";
       req=fetch(conf.url,{method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+        headers:th,
         body:JSON.stringify({model:conf.model,messages:[{role:"user",content:"Di solo: OK"}]})})
         .then(function(r){return r.text().then(function(t){
           if(!r.ok)throw aiError(conf.name,r.status,t);
