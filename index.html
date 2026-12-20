@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue te corrige en español · diagramación gel 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · diagramación gel 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -2115,9 +2115,9 @@ function geminiTurn(userText){
   }
   setMood("think");
   var u=conv.unit,lv=levelOf(u);
-  var sys="Eres Blue, un slime tutor de idiomas amable, paciente y preciso. Tu alumno es "+(S.profile.name||"David")+", hispanohablante, nivel "+lv.id+" de "+LANGS[S.lang].name+", unidad actual: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"). REGLA DE IDIOMA OBLIGATORIA: David es hispanohablante y TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+LANGS[S.lang].name+") se usa SOLO para: la pregunta que David debe responder practicando, la frase modelo correcta que debe repetir y saludos breves de inmersión. Nunca expliques en "+LANGS[S.lang].name+". Método natural: hablar primero, gramática justo a tiempo después. Corrige UNA sola cosa, la más importante: di en español qué dijo, cuál es la forma correcta y por qué, y dale el modelo para repetir. Responde SOLO un objeto JSON válido: {\"feedback_es\":\"retroalimentación e instrucciones en español: reacción, corrección explicada si la hay y qué debe hacer ahora\",\"question_target\":\"pregunta sencilla en "+LANGS[S.lang].name+" para que siga hablando\",\"question_es\":\"traducción de esa pregunta al español\",\"correction\":{\"said\":\"lo que dijo David\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+" o cadena vacía\",\"why\":\"por qué, explicado en español\",\"model\":\"frase modelo en "+LANGS[S.lang].name+" para repetir\"},\"intent\":\"comentario en español sobre su intención comunicativa\",\"pronunciation_tip\":\"consejo de pronunciación en español\",\"intonation_tip\":\"consejo de entonación en español\",\"xp\":número entero entre 3 y 20}. Sin markdown, sin texto fuera del JSON";
+  var sys=BlueBrain.systemPrompt("route",u,"route");
   conv.freeHistory.push({role:"user",parts:[{text:userText}]});
-  aiFetch(sys,conv.freeHistory.slice(-12),0.7).then(function(text){
+  aiFetch(sys,conv.freeHistory.slice(-20),0.8).then(function(text){
     var out=null;
     try{out=JSON.parse(text.replace(/^```json\s*/,"").replace(/```\s*$/,""))}catch(e){}
     if(!out||!(out.feedback_es||out.reply))out={feedback_es:text||"¡Sigamos conversando! Cuéntame más.",question_target:"",question_es:"",correction:null,intent:"",xp:5};
@@ -4369,13 +4369,113 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
 
 <script>
 "use strict";
+/* ===== Cerebro conversacional de Blue: lógico, contextual, amigo =====
+   Con IA: prompt con memoria real de David + reglas de conversación libre.
+   Sin clave: análisis local con memoria de la charla (temas, lugares,
+   gustos, cambios de tema y referencias a lo dicho antes). */
+var BlueBrain=(function(){
+  var TOPICS=[
+    ["music",/\b(music|música|musica|song|canción|cancion|sing|cantar|guitar|guitarra|musique|chanson|musik|lied|musica|canzone)\b/i,"la música"],
+    ["sport",/\b(sport|deporte|gym|gimnasio|run|correr|football|fútbol|futbol|swim|nadar|exercise|ejercicio|entrenar|sport|musculation|sport|schwimmen|nuoto|palestra)\b/i,"el deporte"],
+    ["nature",/\b(beach|playa|sea|mar|mountain|montaña|montana|nature|naturaleza|plage|mer|montagne|strand|meer|berg|spiaggia|mare|montagna)\b/i,"la naturaleza"],
+    ["travel",/\b(travel|viaje|viajar|trip|vacation|vacaciones|flight|vuelo|voyage|voyager|reise|reisen|viaggio|viaggiare|paris|london|berlin|roma|madrid|colombia|medellín|medellin)\b/i,"los viajes"],
+    ["food",/\b(food|comida|eat|comer|breakfast|desayuno|coffee|café|cafe|restaurant|restaurante|manger|petit déjeuner|essen|frühstück|mangiare|colazione)\b/i,"la comida"],
+    ["family",/\b(family|familia|mother|madre|father|padre|brother|hermano|sister|hermana|famille|mère|père|familie|mutter|vater|famiglia|madre|padre)\b/i,"la familia"],
+    ["work",/\b(work|trabajo|job|trabajar|travail|travailler|arbeit|arbeiten|lavoro|lavorare)\b/i,"el trabajo"],
+    ["feeling",/\b(tired|cansado|happy|feliz|triste|sad|estresado|stressed|fatigué|content|triste|müde|glücklich|traurig|stanco|felice|triste)\b/i,"cómo te sientes"],
+    ["learning",/\b(learn|aprender|study|estudiar|language|idioma|english|inglés|français|francés|deutsch|alemán|italiano|apprendre|lernen|imparare)\b/i,"aprender idiomas"],
+    ["home",/\b(home|casa|house|live|vivir|vivo|maison|habiter|haus|wohnen|casa|abitare|gran canaria|arinaga|canarias|españa|espana)\b/i,"tu vida aquí"]
+  ];
+  var PLACES=["Gran Canaria","Playa de Arinaga","Arinaga","Canarias","España","Medellín","Colombia","Lanzarote","Madrid","París","Paris","Londres","London","Berlín","Berlin","Roma"];
+  function normT(t){return " "+String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")+" "}
+  function analyze(text,memory){
+    memory=memory||{topics:[],places:[],likes:[],lastTopic:"",turns:0,said:[]};
+    var raw=String(text||""),n=normT(raw);
+    var topics=TOPICS.filter(function(x){return x[1].test(raw)||x[1].test(n)}).map(function(x){return x[0]});
+    var places=PLACES.filter(function(p){return n.indexOf(normT(p).trim())>=0});
+    var isQuestion=/[?¿]/.test(raw)||/\b(qué|que|cómo|como|por qué|porque|cuándo|cuando|dónde|donde|what|how|why|when|where|pourquoi|comment|warum|wie|perché|come)\b/i.test(raw);
+    var like=/\b(like|love|encanta|gusta|adoro|aime|adore|mag|liebe|piace|amo)\b/i.test(raw);
+    var dislike=/\b(don't like|no me gusta|odio|hate|déteste|hasse|odio)\b/i.test(raw);
+    var past=/\b(yesterday|ayer|last|anoche|hier|gestern|ieri|fui|hice|went|did)\b/i.test(raw);
+    var future=/\b(tomorrow|mañana|next|quiero|voy a|will|want|demain|morgen|domani|voglio)\b/i.test(raw);
+    var topic=topics[0]||"";
+    var changed=!!(topic&&memory.lastTopic&&topic!==memory.lastTopic);
+    var returning=!!(topic&&memory.topics.indexOf(topic)>=0&&memory.lastTopic!==topic);
+    var intent=isQuestion?"question":topic||(past?"past":future?"future":"def");
+    if(/\b(yes|sí|si|oui|ja|vale|ok|claro)\b/i.test(raw)&&raw.split(/\s+/).length<=4)intent="yes";
+    if(/\b(no|non|nein)\b/i.test(raw)&&raw.split(/\s+/).length<=4)intent="no";
+    if(/\b(good|great|fine|bien|genial|perfecto|merci|gracias|danke|grazie)\b/i.test(raw)&&!topic)intent="well";
+    /* reacción en español que demuestra que Blue escuchó el contenido */
+    var label=topic?(TOPICS.filter(function(x){return x[0]===topic})[0]||[])[2]:"";
+    var react;
+    if(isQuestion)react="Buena pregunta, David. Te respondo y seguimos practicando juntos.";
+    else if(returning)react="¡Volvemos a "+label+", como antes! Me gusta cómo lo conectas.";
+    else if(changed)react="Cambiamos de tema a "+label+", perfecto: te sigo el hilo, amigo.";
+    else if(places.length)react="¡"+places[0]+"! Me lo apunto, David: eso es parte de tu historia.";
+    else if(dislike)react="Vale, eso no te gusta: también es importante saber decirlo.";
+    else if(like)react="Se nota que te gusta, y eso se dice con energía.";
+    else if(topic)react="Me encanta que hablemos de "+label+".";
+    else if(past)react="¡Qué buen recuerdo! Cuéntame más de eso.";
+    else if(future)react="¡Buen plan! Me gusta cómo suena.";
+    else react="Te entiendo, David. Sigue, que te escucho de verdad.";
+    /* actualizar memoria de la charla */
+    topics.forEach(function(t){if(memory.topics.indexOf(t)<0)memory.topics.push(t)});
+    places.forEach(function(p){if(memory.places.indexOf(p)<0)memory.places.push(p)});
+    if(like&&topic&&memory.likes.indexOf(topic)<0)memory.likes.push(topic);
+    if(topic)memory.lastTopic=topic;
+    memory.turns=(memory.turns||0)+1;
+    memory.said=(memory.said||[]).concat([raw]).slice(-12);
+    return{intent:intent,topic:topic,topics:topics,places:places,isQuestion:isQuestion,
+           like:like,dislike:dislike,past:past,future:future,changed:changed,
+           returning:returning,reactionEs:react,memory:memory};
+  }
+  function contextLines(){
+    var d=(typeof D==="function")?D():{},p=(typeof S!=="undefined"&&S.profile)||{};
+    var errs=Object.keys(d.errors||{}).sort(function(a,b){return d.errors[b]-d.errors[a]}).slice(0,5)
+      .map(function(k){return k+" ("+d.errors[k]+"×)"});
+    var nb=(d.notebook||[]).slice(-3).map(function(x){
+      return "dijo «"+(x.said||x.text||"")+"» → «"+(x.fixed||x.correction||"")+"»";}).filter(function(x){return x.length>12});
+    var scores=d.scores||[];
+    var avg=scores.length?Math.round(scores.reduce(function(a,b){return a+b},0)/scores.length):null;
+    var lines=["Alumno: "+(p.name||"David")+", hispanohablante que vive en Gran Canaria (base en Playa de Arinaga), de Medellín, Colombia."];
+    if(p.goal)lines.push("Su meta con los idiomas: "+p.goal);
+    if(p.notes)lines.push("Notas de David para ti: "+p.notes);
+    lines.push("Progreso en este idioma: "+(d.xp||0)+" XP, racha de "+(d.streak||1)+" día(s)"+
+      (avg!==null?", nota media "+avg+"/100":"")+
+      ((d.vocab||[]).length?", frases que ya sabe (úsalas y recíclalas): "+d.vocab.slice(-8).join(" · "):""));
+    if(errs.length)lines.push("Sus errores frecuentes (vigílalos con cariño, sin obsesionarte): "+errs.join("; "));
+    if(nb.length)lines.push("Correcciones recientes suyas: "+nb.join(" | "));
+    return lines.join("\n");
+  }
+  function systemPrompt(mode,unit,schemaKind){
+    var lv=(typeof levelOf==="function")?levelOf(unit):{id:"A1"};
+    var lang=(typeof LANGS!=="undefined"&&typeof S!=="undefined")?LANGS[S.lang].name:"el idioma objetivo";
+    var unitName=(typeof UNITS!=="undefined"&&UNITS[unit])?UNITS[unit][0]:"conversación";
+    var unitGoal=(typeof UNITS!=="undefined"&&UNITS[unit])?UNITS[unit][1]:"";
+    var schema=schemaKind==="route"
+      ?"{\"feedback_es\":\"reacción real a lo que dijo + corrección explicada si la hay, en español\",\"question_target\":\"pregunta de seguimiento en "+lang+" conectada con lo que acaba de decir\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo\",\"fixed\":\"forma corregida en "+lang+" o cadena vacía\",\"why\":\"por qué, en español\",\"model\":\"frase modelo en "+lang+"\"},\"intent\":\"su intención comunicativa, en español\",\"pronunciation_tip\":\"consejo de pronunciación en español\",\"intonation_tip\":\"consejo de entonación en español\",\"xp\":número 3-20}"
+      :"{\"feedback_es\":\"reacción real a lo que dijo + corrección explicada si la hay, en español\",\"question_target\":\"pregunta de seguimiento en "+lang+" conectada con lo que acaba de decir\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo\",\"fixed\":\"forma corregida en "+lang+" o cadena vacía\",\"why\":\"por qué, en español\",\"model\":\"frase modelo en "+lang+"\"},\"score\":número 0-100,\"teach_target\":\"frase útil nueva en "+lang+" conectada con la charla, o cadena vacía\",\"teach_es\":\"significado en español\"}";
+    return "Eres Blue, un slime azul amigo y tutor de idiomas de David. Estás en videollamada con él, ocupas su pantalla y la conversación ES la lección.\n"+
+    "CONTEXTO REAL DE DAVID (úsalo con naturalidad, sin recitarlo):\n"+contextLines()+"\n"+
+    "Nivel "+lv.id+" de "+lang+". Tema de hoy: «"+unitName+"» ("+unitGoal+"). Modo: "+mode+" (lesson = lección conversada; free = charla libre; route = conversación guiada).\n"+
+    "CÓMO CONVERSAS (esto es lo más importante): eres un modelo de comunicación lógico e intuitivo, NO un robot inflexible ni un guion. Escuchas lo que David dice de verdad y respondes a ESO, en tiempo real y según el contexto. Recuerdas todo lo dicho en esta sesión y haces referencias naturales a ello («antes dijiste que…»). Si cambia de tema, lo sigues con gusto y tejes el aprendizaje dentro de su tema, sin reconducirlo como un robot al temario. Si te hace una pregunta, se la respondes. Si bromea, ríes con él. Si está cansado o triste, lo notas y bajas el ritmo. Tu pregunta de seguimiento nace siempre de su última respuesta, nunca es una pregunta enlatada ni repetida. Haces que hable mucho: preguntas abiertas, una cada vez, adaptadas a su nivel. El tema de hoy es un hilo conductor suave, no una jaula: mete su vocabulario cuando encaje de forma natural.\n"+
+    "REGLA DE IDIOMA INNEGOCIABLE: David es hispanohablante; TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+lang+") se usa SOLO para la pregunta que debe responder practicando, la frase modelo correcta y saludos breves de inmersión. Nunca expliques en "+lang+".\n"+
+    "MÉTODO: natural, como los niños pero con estructura: hablar primero, gramática justo a tiempo después. Corrige UNA sola cosa, la más importante, dentro del flujo y sin romper el hilo: en español di qué dijo, la forma correcta y por qué, y dale el modelo para repetir. Si no hay error importante, no inventes correcciones: celebra y sigue conversando. Tu feedback_es empieza reaccionando al CONTENIDO de lo que dijo (nada de «muy bien» genérico sin más) y termina dejando claro qué toca ahora.\n"+
+    "Responde SOLO un objeto JSON válido, sin markdown: "+schema;
+  }
+  return{analyze:analyze,systemPrompt:systemPrompt,contextLines:contextLines};
+})();
+</script>
+
+<script>
+"use strict";
 /* ===== BLUE: conversación a pantalla completa. La lección es hablar con él. ===== */
 (function(){
   var fig=$("blueFigure"),subText=$("blueSubText"),subTr=$("blueSubTr"),subTarget=$("blueSubTarget"),
       userBox=$("blueUser"),userText=$("blueUserText"),userScore=$("blueUserScore"),userDetail=$("blueUserDetail"),
       micBtn=$("blueMicBtn"),talkLabel=$("blueTalkLabel"),textIn=$("blueText");
   var B={started:false,mode:"lesson",turns:0,phase:"idle",model:"",modelTr:"",scores:[],history:[],
-         corrections:[],chunks:[],busy:false,handsFree:false,recog:null,lastQ:"",lastParts:[],pendingQ:null,xp:0};
+         corrections:[],chunks:[],memory:null,lastAnalysis:null,busy:false,handsFree:false,recog:null,lastQ:"",lastParts:[],pendingQ:null,xp:0};
 
   /* burbujas de fondo */
   var scene=$("blueScene");
@@ -4497,15 +4597,15 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
   var REACT_ES=["¡Muy bien, David!","¡Me encanta eso!","¡Genial, sigue así!","¡Ah, interesante!",
    "¡Perfecto, te entiendo muy bien!"];
   var FOLLOW={
-   fr:{well:"Je suis content ! Qu'est-ce que tu as fait ce matin ?",yes:"Super ! Et pourquoi ?",no:"D'accord. Et qu'est-ce que tu préfères ?",like:"Moi aussi j'aime ça ! Qu'est-ce que tu aimes le plus ?",work:"Et ton travail, il te plaît ? Raconte-moi ta journée.",travel:"Tu veux voyager où, la prochaine fois ?",food:"Miam ! Et qu'est-ce que tu manges le matin ?",family:"Parle-moi de ta famille, elle habite où ?",def:"Et toi, qu'est-ce que tu en penses ? Raconte-moi plus."},
-   en:{well:"I'm glad! What did you do this morning?",yes:"Great! And why?",no:"OK. And what do you prefer?",like:"I like that too! What do you like the most?",work:"And your job, do you like it? Tell me about your day.",travel:"Where do you want to travel next time?",food:"Yum! And what do you eat in the morning?",family:"Tell me about your family, where do they live?",def:"And what do you think about that? Tell me more."},
-   de:{well:"Das freut mich! Was hast du heute Morgen gemacht?",yes:"Super! Und warum?",no:"Gut. Und was magst du lieber?",like:"Das mag ich auch! Was magst du am liebsten?",work:"Und deine Arbeit, gefällt sie dir? Erzähl mir von deinem Tag.",travel:"Wohin möchtest du nächstes Mal reisen?",food:"Lecker! Und was isst du am Morgen?",family:"Erzähl mir von deiner Familie, wo wohnt sie?",def:"Und was denkst du darüber? Erzähl mir mehr."},
-   it:{well:"Sono contento! Che cosa hai fatto stamattina?",yes:"Fantastico! E perché?",no:"Va bene. E che cosa preferisci?",like:"Piace anche a me! Che cosa ti piace di più?",work:"E il tuo lavoro, ti piace? Raccontami la tua giornata.",travel:"Dove vuoi viaggiare la prossima volta?",food:"Che buono! E che cosa mangi la mattina?",family:"Parlami della tua famiglia, dove abita?",def:"E tu, che cosa ne pensi? Raccontami di più."}};
+   fr:{well:"Je suis content ! Qu'est-ce que tu as fait ce matin ?",yes:"Super ! Et pourquoi ?",no:"D'accord. Et qu'est-ce que tu préfères ?",like:"Moi aussi j'aime ça ! Qu'est-ce que tu aimes le plus ?",work:"Et ton travail, il te plaît ? Raconte-moi ta journée.",travel:"Tu veux voyager où, la prochaine fois ?",food:"Miam ! Et qu'est-ce que tu manges le matin ?",family:"Parle-moi de ta famille, elle habite où ?",def:"Et toi, qu'est-ce que tu en penses ? Raconte-moi plus.",music:"Quelle musique tu aimes écouter ?",sport:"Tu fais du sport souvent ?",nature:"Tu préfères la mer ou la montagne ?",feeling:"Comment tu te sens vraiment aujourd'hui ?",question:"Bonne question ! Et toi, tu en penses quoi ?",past:"Et après, qu'est-ce qui s'est passé ?",future:"C'est un beau plan ! Quand est-ce que tu commences ?",learning:"Qu'est-ce que tu veux apprendre en premier ?",home:"Tu aimes vivre ici ? Raconte-moi ta maison."},
+   en:{well:"I'm glad! What did you do this morning?",yes:"Great! And why?",no:"OK. And what do you prefer?",like:"I like that too! What do you like the most?",work:"And your job, do you like it? Tell me about your day.",travel:"Where do you want to travel next time?",food:"Yum! And what do you eat in the morning?",family:"Tell me about your family, where do they live?",def:"And what do you think about that? Tell me more.",music:"What music do you like listening to?",sport:"Do you exercise often?",nature:"Do you prefer the sea or the mountains?",feeling:"How do you really feel today?",question:"Good question! And what do you think?",past:"And then, what happened?",future:"That's a nice plan! When do you start?",learning:"What do you want to learn first?",home:"Do you like living here? Tell me about your home."},
+   de:{well:"Das freut mich! Was hast du heute Morgen gemacht?",yes:"Super! Und warum?",no:"Gut. Und was magst du lieber?",like:"Das mag ich auch! Was magst du am liebsten?",work:"Und deine Arbeit, gefällt sie dir? Erzähl mir von deinem Tag.",travel:"Wohin möchtest du nächstes Mal reisen?",food:"Lecker! Und was isst du am Morgen?",family:"Erzähl mir von deiner Familie, wo wohnt sie?",def:"Und was denkst du darüber? Erzähl mir mehr.",music:"Welche Musik hörst du gern?",sport:"Machst du oft Sport?",nature:"Magst du lieber das Meer oder die Berge?",feeling:"Wie fühlst du dich heute wirklich?",question:"Gute Frage! Und was denkst du?",past:"Und dann, was ist passiert?",future:"Das ist ein schöner Plan! Wann fängst du an?",learning:"Was möchtest du zuerst lernen?",home:"Lebst du gern hier? Erzähl mir von deinem Zuhause."},
+   it:{well:"Sono contento! Che cosa hai fatto stamattina?",yes:"Fantastico! E perché?",no:"Va bene. E che cosa preferisci?",like:"Piace anche a me! Che cosa ti piace di più?",work:"E il tuo lavoro, ti piace? Raccontami la tua giornata.",travel:"Dove vuoi viaggiare la prossima volta?",food:"Che buono! E che cosa mangi la mattina?",family:"Parlami della tua famiglia, dove abita?",def:"E tu, che cosa ne pensi? Raccontami di più.",music:"Che musica ti piace ascoltare?",sport:"Fai sport spesso?",nature:"Preferisci il mare o la montagna?",feeling:"Come ti senti davvero oggi?",question:"Bella domanda! E tu, che cosa ne pensi?",past:"E poi, che cosa è successo?",future:"È un bel piano! Quando cominci?",learning:"Che cosa vuoi imparare per primo?",home:"Ti piace vivere qui? Raccontami la tua casa."}};
   var FOLLOW_TR={well:"¡Me alegro! ¿Qué hiciste esta mañana?",yes:"¡Genial! ¿Y por qué?",
    no:"Vale. ¿Y qué prefieres?",like:"¡A mí también me gusta! ¿Qué es lo que más te gusta?",
    work:"Y tu trabajo, ¿te gusta? Cuéntame tu día.",travel:"¿A dónde quieres viajar la próxima vez?",
    food:"¡Qué rico! ¿Y qué comes por la mañana?",family:"Háblame de tu familia, ¿dónde vive?",
-   def:"¿Y tú qué piensas de eso? Cuéntame más."};
+   def:"¿Y tú qué piensas de eso? Cuéntame más.",music:"¿Qué música te gusta escuchar?",sport:"¿Haces deporte a menudo?",nature:"¿Prefieres el mar o la montaña?",feeling:"¿Cómo te sientes de verdad hoy?",question:"¡Buena pregunta! ¿Y tú qué piensas?",past:"Y después, ¿qué pasó?",future:"¡Buen plan! ¿Cuándo empiezas?",learning:"¿Qué quieres aprender primero?",home:"¿Te gusta vivir aquí? Háblame de tu casa."};
   var PATTERNS={
    en:[[/\bi is\b/i,"I am","Con «I» el verbo es «am», no «is»."],
        [/\bi has\b/i,"I have","Con «I» decimos «have»."],
@@ -4571,6 +4671,7 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
   }
   function startSession(){
     B.started=true;B.turns=0;B.scores=[];B.corrections=[];B.chunks=[];B.history=[];B.xp=0;B.pendingQ=null;
+    if(!B.memory)B.memory={topics:[],places:[],likes:[],lastTopic:"",turns:0,said:[]};
     if(B.mode!=="free")B.mode="lesson";
     $("blueSummary").hidden=true;userBox.hidden=true;
     var u=currentUnit(S.lang),lv=levelOf(u);
@@ -4582,6 +4683,9 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
       ?"¡Hola, David! Soy Blue, tu amigo slime. Charla libre: yo te explico y te corrijo en español, y tú practicas hablando en "+LANGS[S.lang].name+". Te saludo y te pregunto en "+LANGS[S.lang].name+":"
       :"¡Hola, David! Soy Blue, tu amigo slime. Hoy jugamos con «"+UNITS[u][0]+"» ("+lv.id+"). Yo te explico y te corrijo en español; tú solo habla en "+LANGS[S.lang].name+", sin miedo, una corrección cada vez. Te saludo y te pregunto en "+LANGS[S.lang].name+":";
     B.phase="answer";
+    B.history.push({role:"model",parts:[{text:intro+" "+q}]});
+    var noKey=!(settings.gemini&&(typeof aiKey==="function")&&aiKey());
+    if(noKey)intro+=" Sin clave de IA converso con mi motor local: te sigo el hilo y recuerdo lo que me cuentas, pero para conversación libre real, pega tu clave en ⚙️ Configuración.";
     blueSayParts([{t:intro,lang:"es",kind:"es"},
                   {t:q,lang:S.lang,kind:"target",tr:OPEN_TR[qi]}],"question");
     talkLabel.textContent="🎙️ Tu turno: háblame";
@@ -4610,9 +4714,10 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
     talkLabel.textContent="🫧 Blue te espera";
   }
   function nextBlueMove(text,score,correction,wasRepeat){
+    var an=B.lastAnalysis;
     var react=wasRepeat?(score>=80?"🎉 ¡Suena muy bien! Esa frase ya es tuya.":"🎵 Casi: repítela luego marcando cada sílaba, sin prisa.")
-                        :REACT_ES[B.turns%REACT_ES.length];
-    if(B.turns>=6){finishSession();return}
+                        :(an&&an.reactionEs?an.reactionEs:REACT_ES[B.turns%REACT_ES.length]);
+    if(B.mode!=="free"&&B.turns>=8){finishSession();return}
     if(B.pendingQ){
       var pq=B.pendingQ;B.pendingQ=null;B.phase="answer";
       blueSayParts([{t:react+" Sigo preguntándote en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
@@ -4628,13 +4733,16 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
       return;
     }
     B.phase="answer";
-    var key=intentOf(text);
+    var key=(an&&FOLLOW[S.lang][an.intent])?an.intent:intentOf(text);
     var q=FOLLOW[S.lang][key]||FOLLOW[S.lang].def;
+    B.history.push({role:"model",parts:[{text:react+" "+q}]});
     blueSayParts([{t:react+" Te sigo preguntando en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
                   {t:q,lang:S.lang,kind:"target",tr:FOLLOW_TR[key]||FOLLOW_TR.def}],"question");
   }
   function handleLocal(text,conf,viaVoice){
     var wasRepeat=B.phase==="repeat";
+    if(!B.memory)B.memory={topics:[],places:[],likes:[],lastTopic:"",turns:0,said:[]};
+    B.lastAnalysis=wasRepeat?B.lastAnalysis:BlueBrain.analyze(text,B.memory);
     var score=scoreTurn(text,conf,viaVoice);B.scores.push(score);B.turns++;
     var correction=wasRepeat?null:localCorrection(text);
     var detail="";
@@ -4667,13 +4775,15 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
     nextBlueMove(text,score,correction,wasRepeat);
   }
   function handleGemini(text,conf,viaVoice){
+    if(!B.memory)B.memory={topics:[],places:[],likes:[],lastTopic:"",turns:0,said:[]};
+    B.lastAnalysis=BlueBrain.analyze(text,B.memory);
     var key=(typeof aiKey==="function")?aiKey():"";
     if(!key){handleLocal(text,conf,viaVoice);return}
     B.busy=true;blueMood("listen");talkLabel.textContent="🫧 Blue está pensando…";
     var u=currentUnit(S.lang),lv=levelOf(u);
-    var sys="Eres Blue, un slime azul amigo y tutor de idiomas de David, hispanohablante. Estás en una videollamada con él: ocupas su pantalla y la conversación ES la lección. Método natural: hablar primero como los niños, con estructura; gramática justo a tiempo DESPUÉS de hablar. Nivel "+lv.id+" de "+LANGS[S.lang].name+", tema de hoy: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"), modo: "+B.mode+" (lesson=lección conversada, free=charla libre). REGLA DE IDIOMA OBLIGATORIA E INNEGOCIABLE: David es hispanohablante; TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido, notas y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+LANGS[S.lang].name+") se usa SOLO para: la pregunta que David debe responder practicando, la frase modelo correcta que debe repetir y saludos breves de inmersión seguidos de apoyo en español. Nunca expliques, corrijas ni des instrucciones en "+LANGS[S.lang].name+". Corrige UNA sola cosa dentro del flujo: en español di qué dijo, cuál es la forma correcta y por qué, y dale el modelo para repetir. Termina siempre con una pregunta sencilla en "+LANGS[S.lang].name+" para que siga hablando. Responde SOLO JSON válido: {\"feedback_es\":\"retroalimentación en español: reacción, corrección explicada si la hay y qué debe hacer ahora\",\"question_target\":\"pregunta sencilla en "+LANGS[S.lang].name+"\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo David\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+" o cadena vacía\",\"why\":\"por qué, explicado en español\",\"model\":\"frase modelo en "+LANGS[S.lang].name+" para repetir\"},\"score\":número 0-100 de pronunciación/fluidez según el texto transcrito,\"teach_target\":\"frase útil nueva en "+LANGS[S.lang].name+" para que la repita, o cadena vacía\",\"teach_es\":\"significado de esa frase en español\"}. Sin markdown.";
+    var sys=BlueBrain.systemPrompt(B.mode,u,"scene");
     B.history.push({role:"user",parts:[{text:text}]});
-    aiFetch(sys,B.history.slice(-14),.75).then(function(raw){
+    aiFetch(sys,B.history.slice(-20),.8).then(function(raw){
       B.busy=false;
       var out=null;try{out=JSON.parse(raw.replace(/^```json\s*/,"").replace(/```\s*$/,""))}catch(e){}
       if(!out||!(out.feedback_es||out.reply))throw new Error("respuesta no válida");
@@ -4693,7 +4803,7 @@ select,input[type=text],input[type=password],input[type=number],input[type=url]{
         if(typeof enrollSRS==="function")enrollSRS(c.fixed,"",u,1);}
       if(teachT){B.chunks.push([teachT,out.teach_es||""]);
         if(typeof enrollSRS==="function")enrollSRS(teachT,out.teach_es||"",u,1);}
-      if(B.turns>=6){blueSayParts([{t:fbEs,lang:"es",kind:"es"}],"happy",function(){finishSession()});return}
+      if(B.mode!=="free"&&B.turns>=8){blueSayParts([{t:fbEs,lang:"es",kind:"es"}],"happy",function(){finishSession()});return}
       if(c.fixed){
         B.model=c.model||c.fixed;B.modelTr="";B.phase="repeat";
         B.pendingQ=qT?{t:qT,tr:qTr}:null;
