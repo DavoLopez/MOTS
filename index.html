@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter · Blue 3D agua 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -5448,6 +5448,66 @@ if(r&&m){r.removeAttribute("aria-pressed");m.appendChild(r);}})();
       attributes:true,attributeFilter:["hidden"]});
   });
   startTeleprompter();
+})();
+</script>
+
+<!-- ===== Blue 3D agua (20 dic 2026): volumen gelatinoso, gotas y burbujas.
+     Solo presentación; la lógica de conversación no cambia. ===== -->
+<style>
+#blueScene{perspective:1100px}
+#blueStage{transform-style:preserve-3d;will-change:transform;transition:transform .25s ease-out}
+#blueFigure{position:relative;transform-style:preserve-3d;will-change:transform;
+  filter:drop-shadow(0 26px 28px rgba(0,60,105,.42)) drop-shadow(0 6px 10px rgba(0,90,140,.30))}
+/* sombra suave en el suelo, bajo Blue */
+#blueFigure::before{content:"";position:absolute;left:12%;right:12%;bottom:-4%;height:9%;
+  border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(3,50,85,.45),rgba(3,50,85,0) 70%);
+  filter:blur(6px);transform:translateZ(-40px);pointer-events:none}
+/* brillo especular gelatinoso sobre el cuerpo */
+#blueFigure::after{content:"";position:absolute;inset:4% 8% 30% 8%;border-radius:50%;
+  background:radial-gradient(42% 34% at 34% 20%,rgba(255,255,255,.85),rgba(255,255,255,.22) 46%,rgba(255,255,255,0) 72%);
+  mix-blend-mode:screen;pointer-events:none;transform:translateZ(30px)}
+/* gotas de agua flotando alrededor de Blue */
+.b-drop{position:absolute;border-radius:58% 42% 55% 45%/62% 58% 42% 38%;pointer-events:none;z-index:3;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.98),rgba(190,240,255,.55) 42%,rgba(90,190,240,.28) 72%,rgba(40,140,220,.18));
+  border:1.5px solid rgba(255,255,255,.65);
+  box-shadow:inset -3px -5px 8px rgba(20,110,190,.28),inset 3px 4px 7px rgba(255,255,255,.75),0 8px 16px rgba(0,70,120,.22);
+  animation:bDropFloat ease-in-out infinite alternate}
+@keyframes bDropFloat{0%{transform:translateY(6px) rotate(-4deg) scale(1,.96)}
+  55%{transform:translateY(-12px) rotate(3deg) scale(.96,1.05)}
+  100%{transform:translateY(-20px) rotate(-2deg) scale(1.03,.97)}}
+@media(prefers-reduced-motion:reduce){.b-drop{animation:none}}
+</style>
+<script>
+"use strict";
+/* Gotas/burbujas alrededor de Blue + parallax 3D leve (solo presentación). */
+(function(){
+  var stage=document.getElementById("blueStage"),fig=document.getElementById("blueFigure");
+  if(!stage||!fig)return;
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* gotas: pocas y ligeras para no perder fluidez en móvil */
+  var spots=[[6,18,22],[14,58,15],[20,30,11],[82,22,19],[88,52,13],[76,68,24],
+             [10,78,17],[90,80,15],[26,12,10],[68,10,12],[4,42,12],[94,36,10]];
+  spots.forEach(function(sp,i){
+    var d=document.createElement("span");d.className="b-drop";d.setAttribute("aria-hidden","true");
+    d.style.left=sp[0]+"%";d.style.top=sp[1]+"%";
+    d.style.width=sp[2]+"px";d.style.height=Math.round(sp[2]*1.18)+"px";
+    d.style.animationDuration=(2.6+(i%5)*.55)+"s";
+    d.style.animationDelay=(-i*.37)+"s";
+    d.style.opacity=(.55+(i%4)*.11).toFixed(2);
+    stage.appendChild(d);
+  });
+  if(reduce)return;
+  /* parallax leve: Blue se inclina en 3D siguiendo el dedo/ratón */
+  var raf=null,tx=0,ty=0;
+  document.addEventListener("pointermove",function(ev){
+    tx=(ev.clientX/window.innerWidth-.5)*7;
+    ty=(ev.clientY/window.innerHeight-.5)*-5;
+    if(raf)return;
+    raf=requestAnimationFrame(function(){
+      raf=null;
+      stage.style.transform="rotateY("+tx.toFixed(2)+"deg) rotateX("+ty.toFixed(2)+"deg)";
+    });
+  },{passive:true});
 })();
 </script>
 </body>
