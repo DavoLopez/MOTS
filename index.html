@@ -255,9 +255,147 @@ canvas#pitchCanvas{width:100%;height:150px;background:var(--card2);border:1px so
 .mission-box{background:linear-gradient(150deg,rgba(55,200,217,.14),rgba(127,227,195,.16));border:1.5px solid var(--line);border-radius:18px;padding:16px;line-height:1.55}
 textarea.method-input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);resize:vertical;min-height:54px;font-size:16px;margin-top:12px}
 @media(max-width:560px){.method-step{flex-basis:calc(50% - 8px)}.chunk-grid{grid-template-columns:1fr}}
+
+/* ===== Goutte al frente: bienvenida + compañera flotante ===== */
+body.goutte-welcome-open{overflow:hidden}
+body.goutte-companion-on .wrap{padding-bottom:210px}
+.goutte-welcome{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top,0px)) 12px max(14px,env(safe-area-inset-bottom,0px));overflow-y:auto;
+  background:radial-gradient(720px 460px at 50% 8%,rgba(127,227,195,.5),transparent 62%),radial-gradient(560px 420px at 88% 92%,rgba(255,184,77,.32),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg2) 88%,transparent));backdrop-filter:blur(7px)}
+.goutte-welcome[hidden],.goutte-float[hidden]{display:none!important}
+.goutte-welcome.is-leaving{opacity:0;transition:opacity .25s ease}
+.gw-card{width:min(580px,100%);max-height:100%;text-align:center;position:relative;padding:6px 4px 2px}
+.gw-bubble{position:relative;z-index:3;background:var(--card);border:2px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:17px 20px 15px;text-align:left}
+.gw-bubble::after{content:"";position:absolute;left:50%;bottom:-12px;width:22px;height:22px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.gw-who{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--teal-d)}
+.gw-bubble p{margin:6px 0 0;line-height:1.45}
+#gwHello{font-size:clamp(21px,5.4vw,27px);font-weight:800;line-height:1.25}
+#gwSub{color:var(--muted);font-size:15.5px}
+.gw-choices{display:grid;gap:9px;margin-top:15px}
+.gw-choices[hidden]{display:none}
+.gw-choices .btn{width:100%;font-size:16px;padding:14px 16px}
+.goutte-figure{border:0;background:transparent;padding:0;display:block;line-height:0;-webkit-tap-highlight-color:transparent}
+.goutte-figure svg{width:100%;height:auto;display:block;overflow:visible}
+.gw-figure{width:min(285px,62vw);margin:16px auto 2px;transform-origin:50% 94%;animation:goutteFloat 3.1s ease-in-out infinite;cursor:pointer;border-radius:50%}
+.gw-title{margin:2px 0 4px;font-size:clamp(25px,6vw,34px);line-height:1.12}
+.gw-note{margin:10px auto 0;color:var(--muted);line-height:1.5;max-width:44ch;font-size:14.5px}
+.gw-start{margin-top:14px;font-size:19px;padding:16px 30px;border-radius:18px;box-shadow:0 12px 28px rgba(14,124,134,.32)}
+.gw-skip{display:block;margin:10px auto 0;border:0;background:transparent;color:var(--teal-d);font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:8px 12px}
+@keyframes goutteFloat{0%,100%{transform:translateY(0) scale(1,1)}32%{transform:translateY(-13px) scale(.965,1.045)}58%{transform:translateY(-4px) scale(1.02,.985)}76%{transform:translateY(2px) scale(1.045,.945)}}
+@keyframes goutteSpeak{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-5px) scale(1.055,.925)}62%{transform:translateY(-9px) scale(.965,1.06)}}
+@keyframes goutteCelebrate{0%{transform:translateY(0) scale(1.08,.87)}35%{transform:translateY(-34px) scale(.92,1.12)}65%{transform:translateY(0) scale(1.1,.85)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes goutteListen{0%,100%{transform:rotate(-2.5deg) scale(1,1)}50%{transform:rotate(2.5deg) scale(1.02,.98)}}
+.goutte-figure.speaking{animation:goutteSpeak .42s ease-in-out infinite!important}
+.goutte-figure.celebrate{animation:goutteCelebrate .8s ease-in-out 2!important}
+.goutte-figure.listening{animation:goutteListen 1.1s ease-in-out infinite!important}
+.goutte-figure.thinking{animation:goutteListen 1.4s ease-in-out infinite!important}
+.goutte-figure .g-eye{transform-box:fill-box;transform-origin:center;transition:transform .12s ease}
+.goutte-figure.blinking .g-eye,.goutte-figure.eyes-closed .g-eye{transform:scaleY(.08)}
+.goutte-figure.happy-eyes .g-eye{transform:scaleY(.2)}
+.goutte-figure .g-gaze{transition:transform .18s ease-out}
+.goutte-float{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:55;width:min(336px,calc(100vw - 20px));display:flex;align-items:flex-end;gap:4px}
+.gf-figure,.gf-head{touch-action:none}
+.gf-card{flex:1;min-width:0;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);border:2px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:12px 14px 13px;position:relative}
+.gf-card::after{content:"";position:absolute;right:-9px;bottom:34px;width:16px;height:16px;background:var(--card);border-top:2px solid var(--line);border-right:2px solid var(--line);transform:rotate(45deg)}
+.gf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--teal-d);cursor:move}
+.gf-head button{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:5px 11px;font-size:12.5px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--ink)}
+#gfText{margin:7px 0 0;line-height:1.45;font-size:14.5px}
+.gf-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.gf-actions .btn{flex:1 1 auto}
+.gf-figure{width:82px;flex:none;transform-origin:50% 94%;animation:goutteFloat 3.4s ease-in-out infinite;cursor:grab;border-radius:26px;position:relative}
+.gf-figure:active{cursor:grabbing}
+.gf-name{display:block;line-height:1.15;margin-top:-4px;font-size:12px;font-weight:800;color:var(--teal-d);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 8px;text-align:center;white-space:nowrap}
+.goutte-float.is-minimized{width:auto}
+.goutte-float.is-minimized .gf-card{display:none}
+.goutte-float.is-minimized .gf-figure{width:68px}
+.goutte-float.is-dragging{transition:none}
+.goutte-float.is-dragging .gf-figure{animation:none}
+@media(max-width:560px){
+  .gw-figure{width:min(235px,58vw);margin-top:13px}
+  .gw-bubble{padding:15px 16px 13px}
+  .gw-start{width:100%;font-size:18px}
+  .goutte-float{right:10px;width:min(322px,calc(100vw - 20px))}
+  .gf-figure{width:70px}
+  #gfText{font-size:14px}
+  body.goutte-companion-on .wrap{padding-bottom:235px}
+}
+@media(prefers-reduced-motion:reduce){
+  .gw-figure,.gf-figure,.goutte-figure.speaking,.goutte-figure.celebrate,.goutte-figure.listening,.goutte-figure.thinking{animation:none!important}
+  .goutte-welcome.is-leaving{transition:none}
+  .goutte-figure .g-eye,.goutte-figure .g-gaze{transition:none}
+}
 </style>
 </head>
 <body>
+<!-- Goutte al frente: bienvenida guiada (el saludo hablado se desbloquea con el primer toque) -->
+<div class="goutte-welcome" id="goutteWelcome" role="dialog" aria-modal="true" aria-labelledby="gwTitle">
+  <div class="gw-card">
+    <div class="gw-bubble" aria-live="polite">
+      <div class="gw-who">Goutte · tu amiga de aprendizaje</div>
+      <p id="gwHello">¡Hola, David! Soy Goutte. 🫧</p>
+      <p id="gwSub">Estoy aquí contigo, flotando a tu lado. No busques por dónde ir: tócame, te saludo en voz alta y te llevo paso a paso.</p>
+      <div class="gw-choices" id="gwChoices" hidden>
+        <button class="btn" type="button" data-gw-action="mission">🎬 Seguir mi misión de hoy</button>
+        <button class="btn ghost" type="button" data-gw-action="talk">💬 Conversar con Goutte</button>
+        <button class="btn ghost" type="button" data-gw-action="route">🗺️ Ver mi ruta</button>
+      </div>
+    </div>
+    <button class="goutte-figure gw-figure" id="gwSlime" type="button" aria-label="Tocar a Goutte para que te salude en voz alta">
+      <svg viewBox="0 0 240 200" role="img" aria-label="Goutte, tu slime amiga, flotando frente a ti">
+        <ellipse cx="120" cy="188" rx="72" ry="9" fill="#0a5c66" opacity=".16"/>
+        <path d="M120 12 C170 12 207 65 207 122 C207 163 172 185 120 185 C68 185 33 163 33 122 C33 65 70 12 120 12 Z" fill="#45cdbd"/>
+        <path d="M52 150 C78 176 162 176 188 150 C180 172 154 185 120 185 C86 185 60 172 52 150 Z" fill="#1fa8c9" opacity=".55"/>
+        <ellipse cx="80" cy="56" rx="28" ry="15" fill="#fff" opacity=".55" transform="rotate(-24 80 56)"/>
+        <circle cx="64" cy="96" r="7" fill="#fff" opacity=".35"/><circle cx="182" cy="140" r="9" fill="#fff" opacity=".25"/><circle cx="190" cy="80" r="5" fill="#fff" opacity=".4"/>
+        <ellipse class="g-cheek" cx="70" cy="130" rx="18" ry="11" fill="#ff9d8a" opacity=".45"/>
+        <ellipse class="g-cheek" cx="170" cy="130" rx="18" ry="11" fill="#ff9d8a" opacity=".45"/>
+        <g class="g-brow"><path d="M75 92 Q90 84 105 91" stroke="#0b4a44" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        <g class="g-brow"><path d="M135 91 Q150 84 165 92" stroke="#0b4a44" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        <g class="g-gaze"><g class="g-eye"><ellipse cx="90" cy="113" rx="9" ry="13" fill="#0b3d35"/><circle cx="93" cy="108" r="3.4" fill="#fff"/></g></g>
+        <g class="g-gaze"><g class="g-eye"><ellipse cx="150" cy="113" rx="9" ry="13" fill="#0b3d35"/><circle cx="153" cy="108" r="3.4" fill="#fff"/></g></g>
+        <path class="g-mouth" d="M104 139 Q120 153 136 139" stroke="#0b3d35" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <ellipse class="g-mouth-open" cx="120" cy="145" rx="10" ry="7" fill="#0b3d35" opacity="0"/>
+        <g class="g-sparkles" opacity="0" fill="#ffb84d"><path d="M28 58 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5 Z"/><path d="M208 42 l3 7.5 7.5 3 -7.5 3 -3 7.5 -3 -7.5 -7.5 -3 7.5 -3 Z"/></g>
+        <text class="g-qmark" x="194" y="54" font-size="36" font-weight="800" fill="#ff7a66" opacity="0">?</text>
+      </svg>
+    </button>
+    <h2 class="gw-title" id="gwTitle">Estoy aquí contigo, David</h2>
+    <button class="btn gw-start" id="gwStart" type="button">🫧 Empezar con Goutte</button>
+    <button class="gw-skip" id="gwSkip" type="button">Entrar sin voz y explorar por mi cuenta</button>
+    <p class="gw-note" id="gwNote">Al tocarme o pulsar «Empezar con Goutte» te saludo en español y en el idioma de tu curso, con mi boca siguiendo cada sonido. Después me quedo flotando contigo en todas las pantallas.</p>
+  </div>
+</div>
+<!-- Goutte compañera flotante: siempre presente tras la bienvenida, arrastrable y minimizable -->
+<div class="goutte-float" id="goutteFloat" hidden aria-label="Goutte, tu compañera flotante">
+  <div class="gf-card">
+    <div class="gf-head" id="gfHead"><span>🫧 Goutte te guía</span><button id="gfMin" type="button" aria-label="Minimizar a Goutte a una burbuja">– Minimizar</button></div>
+    <p id="gfText" aria-live="polite">Estoy aquí contigo, David. Te propongo el siguiente paso y te llevo.</p>
+    <div class="gf-actions">
+      <button class="btn small" id="gfPrimary" type="button">🎬 Seguir mi misión de hoy</button>
+      <button class="btn small ghost" id="gfSecondary" type="button">💬 Conversar</button>
+    </div>
+  </div>
+  <button class="goutte-figure gf-figure" id="gfSlime" type="button" aria-label="Goutte: tocar para conversar con ella; arrastrar para moverla de sitio">
+    <svg viewBox="0 0 240 200" aria-hidden="true">
+      <ellipse cx="120" cy="188" rx="72" ry="9" fill="#0a5c66" opacity=".16"/>
+      <path d="M120 12 C170 12 207 65 207 122 C207 163 172 185 120 185 C68 185 33 163 33 122 C33 65 70 12 120 12 Z" fill="#45cdbd"/>
+      <path d="M52 150 C78 176 162 176 188 150 C180 172 154 185 120 185 C86 185 60 172 52 150 Z" fill="#1fa8c9" opacity=".55"/>
+      <ellipse cx="80" cy="56" rx="28" ry="15" fill="#fff" opacity=".55" transform="rotate(-24 80 56)"/>
+      <circle cx="64" cy="96" r="7" fill="#fff" opacity=".35"/><circle cx="182" cy="140" r="9" fill="#fff" opacity=".25"/><circle cx="190" cy="80" r="5" fill="#fff" opacity=".4"/>
+      <ellipse class="g-cheek" cx="70" cy="130" rx="18" ry="11" fill="#ff9d8a" opacity=".45"/>
+      <ellipse class="g-cheek" cx="170" cy="130" rx="18" ry="11" fill="#ff9d8a" opacity=".45"/>
+      <g class="g-brow"><path d="M75 92 Q90 84 105 91" stroke="#0b4a44" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g class="g-brow"><path d="M135 91 Q150 84 165 92" stroke="#0b4a44" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g class="g-gaze"><g class="g-eye"><ellipse cx="90" cy="113" rx="9" ry="13" fill="#0b3d35"/><circle cx="93" cy="108" r="3.4" fill="#fff"/></g></g>
+      <g class="g-gaze"><g class="g-eye"><ellipse cx="150" cy="113" rx="9" ry="13" fill="#0b3d35"/><circle cx="153" cy="108" r="3.4" fill="#fff"/></g></g>
+      <path class="g-mouth" d="M104 139 Q120 153 136 139" stroke="#0b3d35" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      <ellipse class="g-mouth-open" cx="120" cy="145" rx="10" ry="7" fill="#0b3d35" opacity="0"/>
+      <g class="g-sparkles" opacity="0" fill="#ffb84d"><path d="M28 58 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5 Z"/><path d="M208 42 l3 7.5 7.5 3 -7.5 3 -3 7.5 -3 -7.5 -7.5 -3 7.5 -3 Z"/></g>
+      <text class="g-qmark" x="194" y="54" font-size="36" font-weight="800" fill="#ff7a66" opacity="0">?</text>
+    </svg>
+    <span class="gf-name" id="gfName">Goutte · conversar</span>
+  </button>
+</div>
+<noscript><style>.goutte-welcome,.goutte-float{display:none!important}</style></noscript>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -1125,19 +1263,20 @@ function loadVoices(){
 }
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function pickVoice(lang){
-  var prefix=LANGS[lang].voice.slice(0,2);
-  if(settings.voice){var chosen=voices.filter(function(v){return v.name===settings.voice})[0];if(chosen)return chosen}
-  var cands=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().replace("_","-")===LANGS[lang].voice.toLowerCase()});
+  var voiceCode=(LANGS[lang]||{voice:"es-ES"}).voice; /* "es" = saludo de Goutte en español */
+  var prefix=voiceCode.slice(0,2);
+  if(settings.voice&&LANGS[lang]){var chosen=voices.filter(function(v){return v.name===settings.voice})[0];if(chosen)return chosen}
+  var cands=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().replace("_","-")===voiceCode.toLowerCase()});
   if(!cands.length)cands=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(prefix)===0});
   cands.sort(function(a,b){return (b.default?1:0)-(a.default?1:0)});
   return cands[0]||null;
 }
 var speakTimer=null;
 function speak(text,lang){
-  if(!("speechSynthesis" in window)||!text)return;
+  if(!("speechSynthesis" in window)||!text)return null;
   try{speechSynthesis.cancel()}catch(e){}
   var u=new SpeechSynthesisUtterance(text);
-  u.lang=LANGS[lang||S.lang].voice;u.rate=settings.rate||0.9;u.pitch=1.12;
+  u.lang=(LANGS[lang||S.lang]||{voice:"es-ES"}).voice;u.rate=settings.rate||0.9;u.pitch=1.12;
   var v=pickVoice(lang||S.lang);if(v)u.voice=v;
   var w=$("slimeWrap");var idx=0;var boundarySeen=false;
   function startAnim(){
@@ -1157,6 +1296,7 @@ function speak(text,lang){
   speechSynthesis.speak(u);
   /* respaldo si onstart no llega (algunos navegadores) */
   setTimeout(function(){if(speechSynthesis.speaking&&!w.classList.contains("speaking"))startAnim()},350);
+  return u; /* permite encadenar el saludo bilingüe de la bienvenida */
 }
 </script>
 <script>
@@ -2829,6 +2969,448 @@ $("shadowBtn").onclick=function(){
 ensureMethodState();
 renderAll();
 save(false);
+</script>
+<script>
+"use strict";
+/* ===== Goutte al frente: bienvenida hablada + compañera flotante =====
+   Capa aditiva: envuelve setMood/speak/renderAll/save/switchTab/
+   switchLanguage/applyMicUI/showFeedback sin cambiar su lógica. La
+   bienvenida y la flotante reutilizan los visemas (visemeFor/MOUTHS),
+   el estado real (unidad, misión, can-do, SRS vencido, racha) y las
+   actividades existentes (historia, conversación, misión, SRS, ruta). */
+var goutteWelcomeEl=$("goutteWelcome"),goutteFloatEl=$("goutteFloat");
+var goutteFigures=[$("gwSlime"),$("gfSlime")];
+var goutteReducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var welcomeOpen=true,greetTimer=null,figureSpeaking=false,figureSpeakTimer=null;
+var companionOverrideUntil=0,companionRefreshTimer=null;
+var companionActions={primary:null,secondary:null};
+var floatState={minimized:false,x:null,y:null};
+try{var _fs=JSON.parse(lsGet("mots_goutte_float")||"null");if(_fs&&typeof _fs==="object")floatState=_fs}catch(e){}
+var autoMinimized=false,dragMovedAt=0;
+
+function figureMouth(name){
+  var m=MOUTHS[name]||MOUTHS.smile;
+  goutteFigures.forEach(function(fig){
+    if(!fig)return;
+    var mouth=fig.querySelector(".g-mouth"),open=fig.querySelector(".g-mouth-open");
+    if(mouth)mouth.setAttribute("d",m.d);
+    if(open){
+      open.setAttribute("opacity",(m.open||name==="round")?"1":"0");
+      if(m.rx){open.setAttribute("rx",m.rx);open.setAttribute("ry",m.ry);open.setAttribute("cy",name==="round"?146:145)}
+    }
+  });
+}
+function syncFigureMood(m){
+  goutteFigures.forEach(function(fig){
+    if(!fig)return;
+    fig.classList.remove("listening","thinking","happy-eyes");
+    fig.classList.toggle("eyes-closed",!!settings.micMuted);
+    var sparkles=fig.querySelector(".g-sparkles"),qmark=fig.querySelector(".g-qmark");
+    var browY=(m==="question"&&!settings.micMuted)?-9:(m==="correct")?3:0;
+    Array.prototype.forEach.call(fig.querySelectorAll(".g-brow"),function(b){b.setAttribute("transform","translate(0 "+browY+")")});
+    if(qmark)qmark.setAttribute("opacity",(m==="question"&&!settings.micMuted)?"1":"0");
+    if(sparkles)sparkles.setAttribute("opacity",(m==="happy"&&!settings.micMuted)?"1":"0");
+    var cheek=settings.micMuted?".3":(m==="happy"?".85":(m==="correct"?".65":".45"));
+    Array.prototype.forEach.call(fig.querySelectorAll(".g-cheek"),function(c){c.setAttribute("opacity",cheek)});
+    if(settings.micMuted){fig.classList.remove("celebrate");return}
+    if(m==="listen")fig.classList.add("listening");
+    if(m==="think")fig.classList.add("thinking");
+    if(m==="happy"){
+      fig.classList.add("happy-eyes");
+      fig.classList.remove("celebrate");void fig.offsetWidth;fig.classList.add("celebrate");
+    }
+  });
+  if(settings.micMuted)figureMouth("closed");
+  else if(!figureSpeaking)figureMouth(m==="question"?"round":(m==="correct"?"soft":"smile"));
+}
+/* Visemas también en la bienvenida y en la flotante, al ritmo de speak() */
+function animateFigureMouths(text){
+  clearInterval(figureSpeakTimer);
+  figureSpeaking=true;
+  goutteFigures.forEach(function(fig){if(fig)fig.classList.add("speaking")});
+  var idx=0,started=Date.now();
+  figureSpeakTimer=setInterval(function(){
+    if(idx<text.length){figureMouth(visemeFor(text[idx]));idx++;return}
+    var stillTalking=("speechSynthesis" in window)&&speechSynthesis.speaking;
+    if(!stillTalking||Date.now()-started>text.length*240+3000){
+      clearInterval(figureSpeakTimer);figureSpeaking=false;
+      goutteFigures.forEach(function(fig){if(fig)fig.classList.remove("speaking")});
+      syncFigureMood(mood);
+    }
+  },105);
+}
+var _speakGoutte=speak;
+speak=function(text,lang){
+  var u=_speakGoutte(text,lang);
+  if(text)animateFigureMouths(text);
+  return u;
+};
+
+/* ---------- Siguiente paso según el estado real ---------- */
+function scrollToCard(id){
+  setTimeout(function(){
+    var el=$(id);
+    if(el)el.scrollIntoView({behavior:goutteReducedMotion?"auto":"smooth",block:"start"});
+  },90);
+}
+function goTalk(){switchTab("panel-conv");scrollToCard("guidedCard")}
+function goRoute(){switchTab("panel-ruta");window.scrollTo({top:0,behavior:goutteReducedMotion?"auto":"smooth"})}
+function goSRS(){switchTab("panel-conv");renderSRS();scrollToCard("srsCard")}
+function goSession(){
+  var u=currentUnit(S.lang);
+  switchTab("panel-conv");
+  if(conv.unit!==u)startUnit(u);
+  scrollToCard("storyCard");
+}
+function goMission(){
+  var u=currentUnit(S.lang);
+  switchTab("panel-conv");
+  if(conv.unit!==u)startUnit(u,true);
+  startMission();scrollToCard("missionCard");
+}
+function goCanDo(){
+  var u=currentUnit(S.lang);
+  switchTab("panel-conv");
+  if(conv.unit!==u)startUnit(u,true);
+  startCanDo();scrollToCard("missionCard");
+}
+function goMissionToday(){
+  var u=currentUnit(S.lang),d=D();
+  ensureMethodState();
+  if(unitPct(S.lang,u)>=75&&!(d.missions[u]&&d.missions[u].done))goMission();
+  else goSession();
+}
+function goutteNextStep(){
+  ensureMethodState();
+  var lang=S.lang,u=currentUnit(lang),d=D(),due=dueItems(lang).length;
+  var missionDone=!!(d.missions[u]&&d.missions[u].done);
+  var canDoDone=!!(d.canDo[u]&&d.canDo[u].passed);
+  var streak=d.streak+(d.streak===1?" día":" días");
+  if(due>0)return{
+    text:"¿Empezamos repasando, David? Tienes "+due+(due===1?" frase vencida":" frases vencidas")+" en "+LANGS[lang].name+" y una racha de "+streak+". Te llevo y las hacemos juntos, sin prisa.",
+    primaryLabel:"🔁 Repasar con Goutte",primaryAction:goSRS,
+    secondaryLabel:"🎬 Mi misión de hoy",secondaryAction:goMissionToday};
+  if(missionDone&&!canDoDone)return{
+    text:"¡Ya hiciste la misión de la unidad "+(u+1)+", David! ¿Seguimos con tu evaluación can-do hablando? Yo sostengo el diálogo contigo: «"+CANDO[u]+"»",
+    primaryLabel:"🎯 Evaluación can-do con Goutte",primaryAction:goCanDo,
+    secondaryLabel:"💬 Conversar",secondaryAction:goTalk};
+  if(canDoDone&&u>=23)return{
+    text:"¡Ruta A1 → C1 superada hablando, David! 🏆 ¿Conversamos de lo que quieras o miramos tu ruta completa?",
+    primaryLabel:"💬 Conversar con Goutte",primaryAction:goTalk,
+    secondaryLabel:"🗺️ Ver mi ruta",secondaryAction:goRoute};
+  if(unitPct(lang,u)>=75&&!missionDone)return{
+    text:"¿Seguimos con tu misión de hoy, David? Es «"+MISSIONS[u][0]+"» (unidad "+(u+1)+" · "+levelOf(u).id+"). Yo hago el otro papel y tú hablas.",
+    primaryLabel:"🎬 Empezar la misión con Goutte",primaryAction:goMission,
+    secondaryLabel:"💬 Conversar antes",secondaryAction:goTalk};
+  if(unitPct(lang,u)>0||(d.lesson&&d.lesson.messages&&d.lesson.messages.length))return{
+    text:"¿Seguimos con tu misión de hoy, David? Vas por la unidad "+(u+1)+" · "+levelOf(u).id+" «"+UNITS[u][0]+"» en "+LANGS[lang].name+", con racha de "+streak+". Yo te llevo: historia, frases y a hablar.",
+    primaryLabel:"🎬 Seguir mi misión de hoy",primaryAction:goMissionToday,
+    secondaryLabel:"💬 Conversar",secondaryAction:goTalk};
+  return{
+    text:"¡Hola, David! Hoy empezamos la unidad "+(u+1)+" · "+levelOf(u).id+" «"+UNITS[u][0]+"» en "+LANGS[lang].name+". No busques por dónde ir: sígueme y hablamos paso a paso.",
+    primaryLabel:"🎬 Empezar mi misión de hoy",primaryAction:goMissionToday,
+    secondaryLabel:"🗺️ Ver mi ruta",secondaryAction:goRoute};
+}
+function setCompanion(step,text){
+  $("gfText").textContent=text||step.text;
+  $("gfPrimary").textContent=step.primaryLabel;
+  $("gfSecondary").textContent=step.secondaryLabel;
+  companionActions.primary=step.primaryAction;
+  companionActions.secondary=step.secondaryAction;
+}
+function companionSay(text,holdMs){
+  if(welcomeOpen||goutteFloatEl.hidden)return;
+  var step=goutteNextStep();
+  setCompanion(step,text);
+  companionOverrideUntil=Date.now()+(holdMs||14000);
+  clearTimeout(companionRefreshTimer);
+  companionRefreshTimer=setTimeout(function(){updateCompanion(true)},(holdMs||14000)+60);
+}
+function updateCompanion(force){
+  if(welcomeOpen){updateWelcomeText();return}
+  if(!force&&Date.now()<companionOverrideUntil)return;
+  companionOverrideUntil=0;
+  setCompanion(goutteNextStep());
+}
+$("gfPrimary").onclick=function(){
+  var fn=companionActions.primary;
+  if(fn)fn();
+  setTimeout(function(){updateCompanion(false)},120);
+};
+$("gfSecondary").onclick=function(){
+  var fn=companionActions.secondary;
+  if(fn)fn();
+  setTimeout(function(){updateCompanion(false)},120);
+};
+
+/* ---------- Bienvenida: Goutte grande al frente, saludando ---------- */
+function updateWelcomeText(){
+  var lang=LANGS[S.lang],u=currentUnit(S.lang),due=0;
+  try{due=dueItems(S.lang).length}catch(e){}
+  $("gwHello").textContent="¡Hola, David! Soy Goutte. "+lang.hello;
+  $("gwSub").textContent="Estoy aquí contigo, flotando a tu lado. Hoy en "+lang.name+": unidad "+(u+1)+" · "+levelOf(u).id+" «"+UNITS[u][0]+"»"+
+    (due?(", y "+due+(due===1?" repaso vencido":" repasos vencidos")+" que hacemos primero"):"")+
+    ". Racha: "+D().streak+(D().streak===1?" día":" días")+". No busques por dónde ir: tócame, te saludo y te llevo paso a paso.";
+}
+function revealWelcomeChoices(){
+  $("gwChoices").hidden=false;
+  $("gwStart").textContent="🔊 Escuchar mi saludo otra vez";
+  $("gwSkip").textContent="Entrar y explorar por mi cuenta";
+  $("gwNote").textContent="¿Por dónde empezamos, David? Elige y te llevo. Después me quedo flotando contigo en todas las pantallas: tócame para conversar, arrástrame si te tapo algo o minimízame a una burbuja.";
+}
+function greetAloud(){
+  revealWelcomeChoices();
+  try{sessionStorage.setItem("mots_goutte_greeted","1")}catch(e){}
+  setMood("happy");
+  var es="¡Hola, David! Soy Goutte, tu amiga de aprendizaje. Sígueme y hablamos paso a paso.";
+  var target=LANGS[S.lang].hello,secondDone=false;
+  function second(){
+    if(secondDone||!welcomeOpen)return;
+    secondDone=true;clearTimeout(greetTimer);
+    setBubble(target,LANGS[S.lang].helloTr,S.lang);
+    speak(target,S.lang);
+  }
+  clearTimeout(greetTimer);
+  var u=speak(es,"es");
+  if(u&&u.addEventListener){u.addEventListener("end",second);u.addEventListener("error",second)}
+  greetTimer=setTimeout(second,u?Math.max(3400,es.length*82):1900);
+}
+function applyFloatState(){
+  goutteFloatEl.classList.toggle("is-minimized",!!floatState.minimized);
+  $("gfName").textContent=floatState.minimized?"Goutte · guía":"Goutte · conversar";
+  $("gfSlime").setAttribute("aria-label",floatState.minimized
+    ?"Goutte minimizada: tocar para abrir su guía; arrastrar para moverla de sitio"
+    :"Goutte: tocar para conversar con ella; arrastrar para moverla de sitio");
+  if(typeof floatState.x==="number"&&typeof floatState.y==="number"){
+    goutteFloatEl.style.left=floatState.x+"px";
+    goutteFloatEl.style.top=floatState.y+"px";
+    goutteFloatEl.style.right="auto";
+    goutteFloatEl.style.bottom="auto";
+    clampFloatPosition();
+  }else{
+    goutteFloatEl.style.left="";goutteFloatEl.style.top="";
+    goutteFloatEl.style.right="";goutteFloatEl.style.bottom="";
+  }
+}
+function saveFloatState(){
+  try{lsSet("mots_goutte_float",JSON.stringify(floatState))}catch(e){}
+}
+function clampFloatPosition(){
+  if(goutteFloatEl.hidden||typeof floatState.x!=="number")return;
+  var w=goutteFloatEl.offsetWidth,h=goutteFloatEl.offsetHeight;
+  floatState.x=Math.max(6,Math.min(floatState.x,window.innerWidth-w-6));
+  floatState.y=Math.max(6,Math.min(floatState.y,window.innerHeight-h-6));
+  goutteFloatEl.style.left=floatState.x+"px";
+  goutteFloatEl.style.top=floatState.y+"px";
+}
+function dismissWelcome(){
+  if(!welcomeOpen)return;
+  welcomeOpen=false;
+  clearTimeout(greetTimer);
+  document.body.classList.remove("goutte-welcome-open");
+  document.body.classList.add("goutte-companion-on");
+  goutteWelcomeEl.classList.add("is-leaving");
+  setTimeout(function(){goutteWelcomeEl.hidden=true},goutteReducedMotion?0:260);
+  goutteFloatEl.hidden=false;
+  applyFloatState();
+  updateCompanion(true);
+  syncFigureMood(mood);
+}
+$("gwStart").onclick=greetAloud;
+$("gwSlime").onclick=greetAloud;
+$("gwSkip").onclick=function(){dismissWelcome()};
+goutteWelcomeEl.addEventListener("click",function(ev){
+  if(ev.target===goutteWelcomeEl)greetAloud(); /* tocar el espacio alrededor también la despierta */
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-gw-action]"),function(btn){
+  btn.onclick=function(){
+    var action=btn.getAttribute("data-gw-action");
+    dismissWelcome();
+    if(action==="mission")goMissionToday();
+    else if(action==="talk")goTalk();
+    else goRoute();
+    setTimeout(function(){updateCompanion(false)},120);
+  };
+});
+goutteWelcomeEl.addEventListener("keydown",function(ev){
+  if(!welcomeOpen)return;
+  if(ev.key==="Escape"){dismissWelcome();return}
+  if(ev.key!=="Tab")return;
+  var focusables=Array.prototype.filter.call(
+    goutteWelcomeEl.querySelectorAll("button:not([hidden])"),
+    function(el){return el.offsetParent!==null});
+  if(!focusables.length)return;
+  var first=focusables[0],last=focusables[focusables.length-1];
+  if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}
+  else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
+});
+
+/* ---------- Flotante: arrastrar, minimizar, tocar para conversar ---------- */
+$("gfMin").onclick=function(){
+  floatState.minimized=true;autoMinimized=false;
+  applyFloatState();saveFloatState();
+};
+$("gfSlime").onclick=function(){
+  if(Date.now()-dragMovedAt<250)return; /* fue un arrastre, no un toque */
+  if(floatState.minimized){
+    floatState.minimized=false;applyFloatState();saveFloatState();updateCompanion(true);
+  }else goTalk();
+};
+(function makeDraggable(){
+  var drag=null;
+  function onDown(ev){
+    if(ev.target.closest&&ev.target.closest("#gfMin"))return;
+    var rect=goutteFloatEl.getBoundingClientRect();
+    drag={id:ev.pointerId,startX:ev.clientX,startY:ev.clientY,left:rect.left,top:rect.top,moved:false,handle:ev.currentTarget};
+    try{ev.currentTarget.setPointerCapture(ev.pointerId)}catch(e){}
+  }
+  function onMove(ev){
+    if(!drag||ev.pointerId!==drag.id)return;
+    var dx=ev.clientX-drag.startX,dy=ev.clientY-drag.startY;
+    if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+    drag.moved=true;
+    goutteFloatEl.classList.add("is-dragging");
+    floatState.x=drag.left+dx;floatState.y=drag.top+dy;
+    goutteFloatEl.style.right="auto";goutteFloatEl.style.bottom="auto";
+    clampFloatPosition();
+    ev.preventDefault();
+  }
+  function onUp(ev){
+    if(!drag||ev.pointerId!==drag.id)return;
+    if(drag.moved){dragMovedAt=Date.now();saveFloatState()}
+    goutteFloatEl.classList.remove("is-dragging");
+    drag=null;
+  }
+  [$("gfSlime"),$("gfHead")].forEach(function(handle){
+    handle.addEventListener("pointerdown",onDown);
+    handle.addEventListener("pointermove",onMove);
+    handle.addEventListener("pointerup",onUp);
+    handle.addEventListener("pointercancel",onUp);
+  });
+  window.addEventListener("resize",function(){clampFloatPosition()});
+})();
+/* Al escribir, Goutte se hace burbuja para no tapar el teclado ni Enviar */
+document.addEventListener("focusin",function(ev){
+  if(welcomeOpen||goutteFloatEl.hidden||floatState.minimized)return;
+  if(ev.target.matches&&ev.target.matches("input,textarea,select")){
+    autoMinimized=true;
+    goutteFloatEl.classList.add("is-minimized");
+    $("gfName").textContent="Goutte · guía";
+  }
+});
+document.addEventListener("focusout",function(ev){
+  if(!autoMinimized)return;
+  if(ev.target.matches&&ev.target.matches("input,textarea,select")){
+    autoMinimized=false;
+    setTimeout(function(){if(!autoMinimized)applyFloatState()},180);
+  }
+});
+
+/* ---------- Mirada que sigue el toque/puntero y parpadeo ---------- */
+if(!goutteReducedMotion){
+  var gazeQueued=false;
+  document.addEventListener("pointermove",function(ev){
+    if(gazeQueued)return;
+    gazeQueued=true;
+    requestAnimationFrame(function(){
+      gazeQueued=false;
+      goutteFigures.forEach(function(fig){
+        if(!fig||fig.offsetParent===null)return;
+        var r=fig.getBoundingClientRect();
+        if(!r.width)return;
+        var dx=(ev.clientX-(r.left+r.width/2))/Math.max(120,r.width);
+        var dy=(ev.clientY-(r.top+r.height/2))/Math.max(120,r.height);
+        dx=Math.max(-1,Math.min(1,dx));dy=Math.max(-1,Math.min(1,dy));
+        Array.prototype.forEach.call(fig.querySelectorAll(".g-gaze"),function(g){
+          g.style.transform="translate("+(dx*5).toFixed(1)+"px,"+(dy*3.5).toFixed(1)+"px)";
+        });
+      });
+    });
+  },{passive:true});
+  setInterval(function(){
+    if(settings.micMuted||mood==="happy")return;
+    goutteFigures.forEach(function(fig){if(fig)fig.classList.add("blinking")});
+    setTimeout(function(){
+      goutteFigures.forEach(function(fig){if(fig)fig.classList.remove("blinking")});
+    },150);
+  },3600);
+}
+
+/* ---------- Reacciones y guía: envolturas sobre lo existente ---------- */
+var _setMoodGoutte=setMood;
+setMood=function(m){
+  _setMoodGoutte(m);
+  syncFigureMood(m);
+  if(welcomeOpen||goutteFloatEl.hidden||settings.micMuted)return;
+  if(m==="happy")companionSay("¡Eso es, David! 🌟 Así suena tu "+LANGS[S.lang].name+". ¿Seguimos? Te propongo el siguiente paso aquí abajo.");
+  else if(m==="correct")companionSay("Sin miedo, David: así se aprende. 🌱 Una sola cosa a pulir y seguimos juntos, paso a paso.");
+};
+var _showFeedbackGoutte=showFeedback;
+showFeedback=function(ev,answer){
+  _showFeedbackGoutte(ev,answer);
+  if(ev.score>=70)companionSay("¡Brillante, David! "+ev.score+"/100. 🌟 Cuando quieras, seguimos con la siguiente frase.");
+  else if(ev.score>=45)companionSay("¡Muy bien encaminado, David! "+ev.score+"/100. 💪 Pulimos una sola cosa: "+(ev.oneThing||"repite el modelo en voz alta una vez."));
+  else companionSay("Sin miedo, David: "+ev.score+"/100 es un comienzo, no un examen. 🌱 Escucha el modelo, repítelo encima de mi voz y reinténtalo conmigo.");
+};
+var _switchLanguageGoutte=switchLanguage;
+switchLanguage=function(lang){
+  var from=S.lang;
+  var hadLesson=!!(D(lang).lesson&&D(lang).lesson.messages&&D(lang).lesson.messages.length);
+  _switchLanguageGoutte(lang);
+  if(S.lang===from)return;
+  updateWelcomeText();
+  if(welcomeOpen)return;
+  var step=goutteNextStep();
+  setCompanion(step,LANGS[lang].hello+" Ahora practicamos "+LANGS[lang].name+" juntos, David. "+step.text);
+  companionOverrideUntil=Date.now()+14000;
+  clearTimeout(companionRefreshTimer);
+  companionRefreshTimer=setTimeout(function(){updateCompanion(true)},14060);
+  syncFigureMood(mood);
+  /* si retomó una lección, el saludo en el nuevo idioma lo da esta capa */
+  if(settings.autoSpeak&&hadLesson)speak(LANGS[lang].hello,lang);
+};
+var _applyMicUIGoutte=applyMicUI;
+applyMicUI=function(){
+  _applyMicUIGoutte();
+  syncFigureMood(mood);
+  if(welcomeOpen||goutteFloatEl.hidden)return;
+  if(settings.micMuted)companionSay("Ojitos cerrados, David: micrófono silenciado. 🔇 No te escucho nada; puedes escribirme o reactivarlo cuando quieras.");
+  else companionSay("Ojitos abiertos. 🎙️ Te escucho solo cuando pulses «Hablar». ¿Seguimos con tu misión de hoy?");
+};
+var _renderAllGoutte=renderAll;
+renderAll=function(){_renderAllGoutte();updateCompanion(false)};
+var _saveGoutte=save;
+save=function(push){_saveGoutte(push);updateCompanion(false)};
+var _switchTabGoutte=switchTab;
+switchTab=function(panelId){_switchTabGoutte(panelId);updateCompanion(false)};
+
+/* Tono de guía también en los botones principales existentes */
+$("continueBtn").textContent="🫧 Goutte: seguir mi misión de hoy";
+$("continueBtn").onclick=function(){goMissionToday()};
+$("rutaContinue").textContent="🫧 Goutte, llévame a mi unidad actual";
+$("rutaContinue").onclick=function(){goMissionToday()};
+$("moodText").textContent="Estoy aquí contigo: me estiro cuando pregunto, me inclino cuando te escucho, reboto cuando aciertas y mi boca sigue cada sonido. Tras la bienvenida me quedo flotando a tu lado en todas las pantallas.";
+
+/* ---------- Arranque de la bienvenida ---------- */
+document.body.classList.add("goutte-welcome-open");
+updateWelcomeText();
+syncFigureMood(mood);
+try{$("gwStart").focus({preventScroll:true})}catch(e){}
+var goutteAlreadyInteracted=false;
+try{
+  goutteAlreadyInteracted=!!(window.navigator&&navigator.userActivation&&navigator.userActivation.hasBeenActive)||
+    sessionStorage.getItem("mots_goutte_greeted")==="1";
+}catch(e){}
+if(goutteAlreadyInteracted)greetAloud(); /* ya hubo gesto: saluda al entrar */
+window.GoutteCompanion={
+  greetAloud:greetAloud,
+  dismissWelcome:dismissWelcome,
+  updateCompanion:updateCompanion,
+  nextStep:goutteNextStep,
+  goMissionToday:goMissionToday,
+  goTalk:goTalk,
+  goRoute:goRoute
+};
 </script>
 </body>
 </html>
