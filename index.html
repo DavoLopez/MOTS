@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter fijo · micrófono arreglado · Blue 3D agua · clave OpenRouter 401 explicado · modelos :free de chat 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter fijo · micrófono arreglado · Blue 3D agua · clave OpenRouter 401 explicado · modelos :free de chat · manos libres de verdad 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -910,6 +910,12 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       <div class="cfg-row">
         <button class="btn small ghost" id="cfgMicToggle" type="button">🎙️ Micrófono activo</button>
       </div>
+      <label class="cfg-check"><input type="checkbox" id="cfgHandsFree"> 🙌 Conversación manos libres: Blue te escucha solo tras hablar, detecta tu silencio y responde, sin pinchar botones</label>
+      <div class="cfg-slider">
+        <label for="cfgSilence">Silencio para darte por terminado</label><output id="cfgSilenceOut">1,5 s</output>
+        <input type="range" id="cfgSilence" min="0.8" max="3" step="0.1" value="1.5">
+      </div>
+      <label class="cfg-check"><input type="checkbox" id="cfgBargeIn"> ✋ Poder interrumpir a Blue hablando encima (se calla y te escucha)</label>
       <label class="field" for="cfgWelcomeMode">Bienvenida hablada de Blue</label>
       <select id="cfgWelcomeMode">
         <option value="always">🫧 Cada vez que entro</option>
@@ -1189,7 +1195,7 @@ try{
     }
   }
 }catch(e){}
-var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1,aiProvider:"gemini",openaiModel:"gpt-4o-mini",metaModel:"muse-spark-1.3",groqModel:"openai/gpt-oss-120b",openrouterModel:"openrouter/free",geminiModel:"gemini-3.5-flash-lite"};
+var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1,aiProvider:"gemini",openaiModel:"gpt-4o-mini",metaModel:"muse-spark-1.3",groqModel:"openai/gpt-oss-120b",openrouterModel:"openrouter/free",geminiModel:"gemini-3.5-flash-lite",handsFree:true,silenceMs:1500,bargeIn:true};
 try{var sr=lsGet(LS.settings);if(sr)settings=Object.assign(settings,JSON.parse(sr))}catch(e){}
 function saveSettings(){lsSet(LS.settings,JSON.stringify(settings))}
 function touchStreak(lang){
@@ -3875,6 +3881,10 @@ window.BlueCompanion={
     $("cfgOptGemini").checked=!!settings.gemini;
     $("cfgShowTr").checked=settings.showTr!==false;
     $("cfgMicDefault").value=settings.micDefault||"remember";
+    $("cfgHandsFree").checked=settings.handsFree!==false;
+    $("cfgBargeIn").checked=settings.bargeIn!==false;
+    $("cfgSilence").value=String((settings.silenceMs||1500)/1000);
+    $("cfgSilenceOut").textContent=fmt((settings.silenceMs||1500)/1000,1).replace(".",",")+" s";
     $("cfgWelcomeMode").value=settings.welcomeMode||"always";
     $("cfgTextScale").value=String(settings.textScale||1);
     $("cfgTextScaleOut").textContent=Math.round(parseFloat($("cfgTextScale").value)*100)+"%";
@@ -4112,6 +4122,19 @@ window.BlueCompanion={
   $("cfgMicToggle").onclick=function(){
     $("micMuteBtn").click();
     micToggleLabel();
+  };
+  function notifyHandsFree(){try{window.dispatchEvent(new CustomEvent("mots-handsfree"))}catch(e){}}
+  $("cfgHandsFree").onchange=function(){
+    settings.handsFree=this.checked;saveSettings();notifyHandsFree();
+    toast(this.checked?"🙌 Manos libres: habla con Blue sin pinchar botones.":"🙌 Manos libres desactivado: toca Responder para hablar.");
+  };
+  $("cfgBargeIn").onchange=function(){
+    settings.bargeIn=this.checked;saveSettings();notifyHandsFree();
+    toast(this.checked?"✋ Puedes interrumpir a Blue hablando encima.":"✋ Blue terminará de hablar antes de escucharte.");
+  };
+  $("cfgSilence").oninput=function(){
+    settings.silenceMs=Math.round(parseFloat(this.value)*1000);saveSettings();
+    $("cfgSilenceOut").textContent=fmt(parseFloat(this.value),1).replace(".",",")+" s";
   };
   $("cfgWelcomeMode").onchange=function(){
     settings.welcomeMode=this.value;saveSettings();
@@ -4755,7 +4778,7 @@ var BlueBrain=(function(){
       userBox=$("blueUser"),userText=$("blueUserText"),userScore=$("blueUserScore"),userDetail=$("blueUserDetail"),
       micBtn=$("blueMicBtn"),talkLabel=$("blueTalkLabel"),textIn=$("blueText");
   var B={started:false,mode:"lesson",turns:0,phase:"idle",model:"",modelTr:"",scores:[],history:[],
-         corrections:[],chunks:[],usedQ:{},usedReact:{},memory:null,lastAnalysis:null,busy:false,handsFree:false,recog:null,lastQ:"",lastParts:[],pendingQ:null,xp:0};
+         corrections:[],chunks:[],usedQ:{},usedReact:{},memory:null,lastAnalysis:null,busy:false,handsFree:settings.handsFree!==false,recog:null,bargeRecog:null,convState:"idle",paused:false,micBlocked:false,errStreak:0,listenTimer:null,lastQ:"",lastParts:[],pendingQ:null,xp:0};
 
   /* burbujas de fondo */
   var scene=$("blueScene");
@@ -4837,6 +4860,9 @@ var BlueBrain=(function(){
      correcto de pronunciación. parts: [{t,lang,kind:"es"|"target",tr,spoken,rateMul}] */
   function blueSayParts(parts,mood,onend){
     blueMood(mood||"question");
+    if(B.recog&&typeof stopBlueRecog==="function")stopBlueRecog(); /* Blue habla: cierra la escucha, manda el vigilante */
+    if(typeof setConvState==="function")setConvState("speaking","🫧 Blue habla…");
+    if(typeof startBargeIn==="function")startBargeIn();
     parts=(parts||[]).filter(function(x){return x&&x.t});
     B.lastParts=parts;
     var es=parts.filter(function(x){return x.kind!=="target"});
@@ -4856,8 +4882,17 @@ var BlueBrain=(function(){
     (function next(){
       if(seq!==B.saySeq)return; /* Blue ya está diciendo otra cosa */
       if(i>=parts.length){
-        if(B.phase==="answer"||B.phase==="suggest"){blueMood("listen");talkLabel.textContent="🎙️ Tu turno: háblame";
-          if((B.handsFree||B.listenAfterGreeting)&&!settings.micMuted){B.listenAfterGreeting=false;setTimeout(startBlueRecog,450);}}
+        if(typeof stopBargeIn==="function")stopBargeIn();
+        if(B.phase==="answer"||B.phase==="suggest"){blueMood("listen");
+          if(B.handsFree&&!settings.micMuted&&!B.paused&&!B.micBlocked){
+            B.listenAfterGreeting=false;
+            setConvState("listening","👂 Te escucho… habla cuando quieras");
+            scheduleListen(400);
+          }else if(B.listenAfterGreeting&&!settings.micMuted){
+            B.listenAfterGreeting=false;talkLabel.textContent="🎙️ Tu turno: háblame";
+            setTimeout(function(){startBlueRecog()},450);
+          }else setConvState("idle","🎙️ Tu turno: háblame");}
+        else setConvState("idle");
         if(onend)onend();return;
       }
       var part=parts[i++];
@@ -5161,7 +5196,7 @@ var BlueBrain=(function(){
     B.lastAnalysis=BlueBrain.analyze(text,B.memory);
     var key=(typeof aiKey==="function")?aiKey():"";
     if(!key){handleLocal(text,conf,viaVoice);return}
-    B.busy=true;blueMood("listen");talkLabel.textContent="🫧 Blue está pensando…";
+    B.busy=true;blueMood("listen");setConvState("thinking","🤔 Pensando…");
     var u=currentUnit(S.lang),lv=levelOf(u);
     var sys=BlueBrain.systemPrompt(B.mode,u,"scene");
     B.history.push({role:"user",parts:[{text:text}]});
@@ -5219,7 +5254,7 @@ var BlueBrain=(function(){
     if(B.busy){textIn.value=text;talkLabel.textContent="🫧 Blue está pensando… tu respuesta quedó escrita, pulsa Enviar en un segundo";
       toast("🫧 Blue está pensando: tu respuesta no se perdió, quedó en el cuadro de texto.");return}
     if(!B.started){startSession();return}
-    textIn.value="";userBox.hidden=true;
+    textIn.value="";userBox.hidden=true;setConvState("thinking","🤔 Pensando…");
     if(B.phase==="suggest"){
       /* ¿dijo la forma sugerida o prefirió seguir la conversación? Ambas valen. */
       var sim=(typeof similarity==="function"&&B.model)?similarity(text,B.model):0;
@@ -5239,85 +5274,238 @@ var BlueBrain=(function(){
      hay final, el botón solo se enciende cuando el micrófono abre de
      verdad y todo fallo se explica en pantalla, en español. */
   var BSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  /* ===== Conversación manos libres de verdad (20 dic 2026) =====
+     Tras el primer toque que exige el navegador, el bucle es continuo:
+     Blue habla → abre el micrófono solo → David habla → silencio
+     (configurable) → se envía solo → Blue responde → escucha de nuevo.
+     Barge-in: mientras Blue habla, un reconocimiento vigilante escucha;
+     si oye palabras que NO son eco de la voz de Blue, Blue se calla y
+     pasa a escuchar. En Android el reconocimiento y la voz comparten
+     audio, así que el filtro anti-eco es imprescindible y aun así la
+     interrupción puede tardar un instante en detectarse. */
   function micStatus(msg,detail){
     talkLabel.textContent=msg;
     if(detail){userBox.hidden=false;userText.textContent=detail;userScore.textContent="🎤";
       userDetail.innerHTML="Pulsa <b>🎙️ Responder</b> arriba (o el micrófono grande) para reintentarlo, o escríbeme tu respuesta abajo.";
       userDetail.hidden=false;}
   }
-  function stopBlueRecog(){if(B.recog){var r=B.recog;B.recog=null;
-      if(r.__watchdog)clearTimeout(r.__watchdog);if(r.__maxTimer)clearTimeout(r.__maxTimer);
+  function setConvState(state,label){
+    B.convState=state;
+    if(label)talkLabel.textContent=label;
+    micBtn.classList.toggle("rec",state==="listening");
+    micBtn.textContent=state==="listening"?"⏹️":"🎙️";
+    try{document.body.dataset.blueState=state}catch(e){}
+  }
+  function handsFreeOn(){
+    return B.handsFree&&!settings.micMuted&&B.started&&!B.paused&&!B.micBlocked&&
+           (B.phase==="answer"||B.phase==="suggest");
+  }
+  function scheduleListen(delay){
+    clearTimeout(B.listenTimer);
+    if(!handsFreeOn()||B.busy||B.convState==="speaking")return;
+    B.listenTimer=setTimeout(function(){startBlueRecog(true)},delay==null?400:delay);
+  }
+  function normWords(t){
+    return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-z0-9ñ ]/g," ").split(/\s+/).filter(Boolean);
+  }
+  function isEcho(text){
+    var set={};
+    normWords((B.lastParts||[]).map(function(x){return x.spoken||x.t}).join(" "))
+      .forEach(function(w){set[w]=1});
+    var ws=normWords(text).filter(function(w){return w.length>2});
+    if(ws.length<2)return true; /* demasiado poco: podría ser eco */
+    var hit=ws.filter(function(w){return set[w]}).length;
+    return hit/ws.length>=0.6;
+  }
+  function collectText(ev){
+    var finalT="",interim="",conf=null;
+    for(var i=0;i<ev.results.length;i++){
+      var alt=ev.results[i][0];
+      for(var a=1;a<ev.results[i].length;a++)
+        if((ev.results[i][a].confidence||0)>(alt.confidence||0))alt=ev.results[i][a];
+      if(ev.results[i].isFinal){finalT+=alt.transcript+" ";conf=alt.confidence}
+      else interim+=alt.transcript;
+    }
+    return{text:(finalT+interim).trim(),conf:conf};
+  }
+  function stopBargeIn(){
+    if(B.bargeRecog){var r=B.bargeRecog;B.bargeRecog=null;try{r.abort()}catch(e){}}
+  }
+  function startBargeIn(){
+    if(!B.handsFree||settings.bargeIn===false||settings.micMuted||B.paused||B.micBlocked||
+       !BSR||B.recog||B.bargeRecog||settings.autoSpeak===false)return;
+    var r=new BSR();B.bargeRecog=r;
+    r.lang=LANGS[S.lang].voice;r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    r.onresult=function(ev){
+      if(B.bargeRecog!==r)return;
+      var t=collectText(ev).text;
+      if(t&&normWords(t).length>=2&&!isEcho(t)){
+        /* David interrumpe: Blue se calla y escucha, sin perder lo dicho */
+        B.bargeRecog=null;try{r.abort()}catch(e){}
+        B.saySeq=(B.saySeq||0)+1;
+        try{speechSynthesis.cancel()}catch(e){}
+        fig.classList.remove("speaking");setBlueMouth("smile",0);
+        blueMood("listen");
+        setConvState("listening","👂 Te escucho… sigue, David");
+        setTimeout(function(){startBlueRecog(true,t)},180);
+      }
+    };
+    r.onerror=function(){}; /* vigilante silencioso: nunca rompe la charla */
+    r.onend=function(){if(B.bargeRecog===r)B.bargeRecog=null};
+    setTimeout(function(){
+      if(B.bargeRecog===r&&B.convState==="speaking"){
+        try{r.start()}catch(e){if(B.bargeRecog===r)B.bargeRecog=null}
+      }else if(B.bargeRecog===r)B.bargeRecog=null;
+    },350);
+  }
+  function stopBlueRecog(){
+    clearTimeout(B.listenTimer);stopBargeIn();
+    if(B.recog){var r=B.recog;B.recog=null;r.__intentional=true; /* su onend no debe reabrir nada */
+      if(r.__watchdog)clearTimeout(r.__watchdog);
+      if(r.__maxTimer)clearTimeout(r.__maxTimer);
+      if(r.__silence)clearTimeout(r.__silence);
       try{r.abort()}catch(e){}}
-    micBtn.classList.remove("rec");micBtn.textContent="🎙️";}
+    if(B.convState==="listening")setConvState("idle");
+    micBtn.classList.remove("rec");micBtn.textContent="🎙️";
+  }
   window.__blueStopRecog=stopBlueRecog;
-  function startBlueRecog(){
-    if(settings.micMuted){micStatus("🔇 Silenciado: no te escucho",
-      "🔇 El micrófono está silenciado en la barra superior. Actívalo y pulsa Responder.");blueMood("muted");return}
+  function startBlueRecog(auto,seed){
+    if(settings.micMuted){
+      if(!auto){micStatus("🔇 Silenciado: no te escucho",
+        "🔇 El micrófono está silenciado en la barra superior. Actívalo y pulsa Responder.");blueMood("muted");}
+      return;
+    }
     if(!B.started){B.listenAfterGreeting=true;startSession();
       talkLabel.textContent="🫧 Blue te saluda… al terminar te escucho";return}
-    if(!BSR){micStatus("🎤 Este navegador no permite micrófono",
-      "🎤 Este navegador no ofrece reconocimiento de voz. Prueba en Chrome o escríbeme tu respuesta.");textIn.focus();return}
-    if(B.recog){try{B.recog.stop()}catch(e){}return} /* segundo toque: parar y enviar lo oído */
-    /* callar a Blue del todo: invalidar su cadena de voz antes de cancelar */
-    B.saySeq=(B.saySeq||0)+1;
-    try{speechSynthesis.cancel()}catch(e){}
+    if(!BSR){
+      if(!auto){micStatus("🎤 Este navegador no permite micrófono",
+        "🎤 Este navegador no ofrece reconocimiento de voz. Prueba en Chrome o escríbeme tu respuesta.");textIn.focus();}
+      return;
+    }
+    if(B.recog){ /* segundo toque manual: parar y enviar lo oído */
+      if(!auto){B.recog.__sendOnEnd=true;try{B.recog.stop()}catch(e){}}
+      return;
+    }
+    if(auto&&!handsFreeOn())return;
+    if(!auto)B.micBlocked=false; /* toque manual: reintentar aunque hubiera bloqueo */
+    B.paused=false;
+    stopBargeIn();
+    if(!auto||seed){ /* callar a Blue del todo antes de escuchar */
+      B.saySeq=(B.saySeq||0)+1;
+      try{speechSynthesis.cancel()}catch(e){}
+      fig.classList.remove("speaking");
+    }
     var r=new BSR();B.recog=r;
-    r.lang=LANGS[S.lang].voice;r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
-    var bestText="",bestConf=null,errored=false,opened=false;
-    micStatus("🎤 Abriendo el micrófono…");
+    r.lang=LANGS[S.lang].voice;r.interimResults=true;
+    r.continuous=!!B.handsFree;r.maxAlternatives=3;
+    var bestText=(seed||"").trim(),bestConf=null,errored=false,opened=false,
+        submitted=false,noSpeech=false,watchdogFired=false;
+    setConvState("listening",seed?"👂 Te escucho… sigue, David":"🎤 Abriendo el micrófono…");
     blueMood("listen");
-    r.onstart=function(){opened=true;micBtn.classList.add("rec");micBtn.textContent="⏹️";
-      talkLabel.textContent="👂 Escuchando… habla ahora en "+LANGS[S.lang].name;};
+    function armSilence(){
+      if(r.__silence)clearTimeout(r.__silence);
+      if(!bestText)return;
+      r.__silence=setTimeout(finishTurn,Math.max(700,settings.silenceMs||1500));
+    }
+    function finishTurn(){
+      if(submitted||!bestText)return;
+      submitted=true;
+      if(r.__silence)clearTimeout(r.__silence);
+      if(r.__watchdog)clearTimeout(r.__watchdog);
+      if(r.__maxTimer)clearTimeout(r.__maxTimer);
+      if(B.recog===r)B.recog=null;
+      try{r.abort()}catch(e){}
+      B.errStreak=0;
+      setConvState("thinking","🤔 Pensando…");
+      submitBlue(bestText,(typeof bestConf==="number"&&bestConf>0)?bestConf:.85,true);
+    }
+    r.__finishTurn=finishTurn;
+    r.onstart=function(){opened=true;setConvState("listening",
+      bestText?"👂 Te oigo: «"+bestText+"»":"👂 Te escucho… habla cuando quieras");};
     r.onaudiostart=function(){if(!opened)r.onstart()};
     r.onspeechstart=function(){talkLabel.textContent="👂 Te oigo… sigue hablando";};
-    r.onresult=function(ev){var finalT="",interim="";
-      for(var i=0;i<ev.results.length;i++){
-        var alt=ev.results[i][0];
-        for(var a=1;a<ev.results[i].length;a++)
-          if((ev.results[i][a].confidence||0)>(alt.confidence||0))alt=ev.results[i][a];
-        if(ev.results[i].isFinal){finalT+=alt.transcript;bestConf=alt.confidence}
-        else interim+=alt.transcript;}
-      bestText=(finalT+interim).trim();
-      if(bestText){userBox.hidden=false;userText.textContent="🎤 «"+bestText+"»";
+    r.onresult=function(ev){
+      var got=collectText(ev);
+      if(got.conf!=null)bestConf=got.conf;
+      var merged=got.text;
+      if(seed&&merged&&merged.toLowerCase().indexOf(seed.toLowerCase().slice(0,12))<0)
+        merged=(seed+" "+merged).trim();
+      if(merged&&merged!==bestText){
+        bestText=merged;B.errStreak=0;
+        userBox.hidden=false;userText.textContent="🎤 «"+bestText+"»";
         userScore.textContent="…";userDetail.hidden=true;
-        talkLabel.textContent="👂 Te oigo: «"+bestText+"»";}
+        talkLabel.textContent="👂 Te oigo: «"+bestText+"»";
+      }
+      if(bestText)armSilence(); /* cada palabra nueva reinicia el silencio */
     };
     r.onerror=function(ev){
       if(ev.error==="aborted")return;
+      if(ev.error==="no-speech"){noSpeech=true;return} /* en manos libres se reabre solo */
       errored=true;
-      var msgs={"not-allowed":"🎤 Micrófono bloqueado: el navegador no dio permiso. Toca el candado de la barra de direcciones, permite el micrófono para esta página y pulsa Responder otra vez.",
-        "service-not-allowed":"🎤 El servicio de voz está bloqueado en este navegador. Prueba en Chrome o escríbeme tu respuesta.",
-        "audio-capture":"🎤 No encontré micrófono disponible. Revisa que ninguna otra app lo esté usando y reinténtalo.",
-        "no-speech":"🎤 No oí ninguna voz. Acércate al micrófono, pulsa Responder y habla en cuanto se encienda.",
-        "network":"🎤 El reconocimiento de voz necesita internet y falló la conexión. Revisa tu red o escríbeme."};
-      micStatus("🎤 No pude escucharte",msgs[ev.error]||("🎤 No te oí bien ("+ev.error+"). Pulsa Responder e inténtalo otra vez."));
-      blueMood("correct");
+      if(ev.error==="not-allowed"||ev.error==="service-not-allowed"||ev.error==="audio-capture"){
+        B.micBlocked=true;submitted=true; /* sin bucle ni envío pendiente: hasta que David toque Responder */
+        if(r.__silence)clearTimeout(r.__silence);
+        var msgs={"not-allowed":"🎤 Micrófono bloqueado: el navegador no dio permiso. Toca el candado de la barra de direcciones, permite el micrófono para esta página y pulsa Responder otra vez.",
+          "service-not-allowed":"🎤 El servicio de voz está bloqueado en este navegador. Prueba en Chrome o escríbeme tu respuesta.",
+          "audio-capture":"🎤 No encontré micrófono disponible. Revisa que ninguna otra app lo esté usando y pulsa Responder."};
+        micStatus("🎤 No pude escucharte",msgs[ev.error]);blueMood("correct");
+        setConvState("idle","🎤 Micrófono bloqueado: pulsa Responder tras dar permiso");
+        return;
+      }
+      B.errStreak=(B.errStreak||0)+1; /* red y demás: reintentos con pausa, con tope */
     };
     r.onend=function(){
-      if(r.__watchdog)clearTimeout(r.__watchdog);if(r.__maxTimer)clearTimeout(r.__maxTimer);
+      if(r.__intentional)return;
+      if(r.__watchdog)clearTimeout(r.__watchdog);
+      if(r.__maxTimer)clearTimeout(r.__maxTimer);
+      if(r.__silence)clearTimeout(r.__silence);
       if(B.recog===r)B.recog=null;
-      micBtn.classList.remove("rec");micBtn.textContent="🎙️";
-      if(bestText){talkLabel.textContent="🎙️ Te entendí, Blue te responde…";
-        submitBlue(bestText,(typeof bestConf==="number"&&bestConf>0)?bestConf:.85,true);}
-      else if(!errored){micStatus("🎙️ Tu turno: háblame",
-        "🎤 No llegó ninguna palabra. Pulsa Responder, espera a que se encienda «Escuchando…» y habla cerca del micrófono.");blueMood("question");}
+      if(submitted)return;
+      if(bestText){finishTurn();return}
+      if(B.micBlocked)return;
+      if(handsFreeOn()&&!B.busy){
+        if(errored&&B.errStreak>3){
+          micStatus("🎤 No pude escucharte",
+            "🎤 El reconocimiento falló varias veces seguidas (¿sin internet?). Revisa tu conexión y pulsa Responder para reintentar, o escríbeme.");
+          blueMood("question");setConvState("idle","🎤 Pulsa Responder para reintentar");
+          return;
+        }
+        /* nadie habló todavía o falló la red: reabrir con pausa, sin molestar */
+        setConvState("listening","👂 Te escucho… habla cuando quieras");
+        scheduleListen(noSpeech?550:Math.min(4000,600*Math.pow(2,B.errStreak||0)));
+        return;
+      }
+      if(!errored&&!auto){
+        micStatus("🎙️ Tu turno: háblame",
+          "🎤 No llegó ninguna palabra. Pulsa Responder, espera a que se encienda «Te escucho…» y habla cerca del micrófono.");
+        blueMood("question");setConvState("idle","🎙️ Tu turno: háblame");
+      }else if(B.convState==="listening")setConvState("idle");
     };
     r.__watchdog=setTimeout(function(){
-      if(!opened&&B.recog===r){errored=true;try{r.abort()}catch(e){}
-        micStatus("🎤 El micrófono no abrió",
-          "🎤 El micrófono no llegó a abrirse. Puede estar ocupado por otra app o bloqueado: ciérrala, permite el micrófono y pulsa Responder otra vez.");}
-    },5000);
-    r.__maxTimer=setTimeout(function(){if(B.recog===r){try{r.stop()}catch(e){}}},25000);
+      if(!opened&&B.recog===r){watchdogFired=true;B.errStreak=(B.errStreak||0)+1;
+        try{r.abort()}catch(e){}}
+    },6000);
+    r.__maxTimer=setTimeout(function(){
+      if(B.recog!==r)return;
+      if(bestText)finishTurn();else try{r.stop()}catch(e){}
+    },60000);
+    if(seed){userBox.hidden=false;userText.textContent="🎤 «"+bestText+"»";
+      userScore.textContent="…";userDetail.hidden=true;armSilence();}
     /* pequeña pausa tras callar a Blue: Android libera la sesión de audio */
     setTimeout(function(){
       if(B.recog!==r)return;
-      try{r.start()}catch(e){errored=true;if(B.recog===r)B.recog=null;
-        micBtn.classList.remove("rec");micBtn.textContent="🎙️";
+      try{r.start()}catch(e){
+        B.errStreak=(B.errStreak||0)+1;
+        if(B.recog===r)B.recog=null;
+        if(handsFreeOn()&&B.errStreak<=3){scheduleListen(900);return}
         micStatus("🎤 No pude abrir el micrófono",
-          "🎤 No pude abrir el micrófono ("+(e&&e.name?e.name:"error")+"). Espera un segundo y pulsa Responder otra vez, o escríbeme.");}
+          "🎤 No pude abrir el micrófono ("+(e&&e.name?e.name:"error")+"). Espera un segundo y pulsa Responder otra vez, o escríbeme.");
+        setConvState("idle","🎤 Pulsa Responder para reintentar");
+      }
     },220);
   }
-  micBtn.onclick=startBlueRecog;
+  micBtn.onclick=function(){startBlueRecog()};
   fig.onclick=function(){
     if(!B.started){startSession();return}
     if(B.lastParts&&B.lastParts.length)blueSayParts(B.lastParts.map(function(x){
@@ -5336,11 +5524,33 @@ var BlueBrain=(function(){
     blueSayParts([{t:"Pista en español: responde con tus palabras, sin buscar la frase perfecta. Puedes arrancar así en "+LANGS[S.lang].name+" y seguir a tu manera:",lang:"es",kind:"es"},
                   {t:st,lang:S.lang,kind:"target",rateMul:.85}],"happy");
   };
+  function syncHandsFreeBtn(){
+    $("blueHandsFree").setAttribute("aria-pressed",B.handsFree?"true":"false");
+    $("blueHandsFree").title=B.handsFree
+      ?"Manos libres activo: Blue te escucha solo. Toca para pausar la conversación"
+      :"Toca para conversar manos libres, sin pinchar botones";
+  }
   $("blueHandsFree").onclick=function(){
-    B.handsFree=!B.handsFree;this.setAttribute("aria-pressed",B.handsFree?"true":"false");
-    toast(B.handsFree?"🙌 Manos libres: Blue te escuchará tras cada pregunta.":"🙌 Manos libres desactivado: toca el micrófono para hablar.");
-    if(B.handsFree&&B.started&&!settings.micMuted)startBlueRecog();
+    B.handsFree=!B.handsFree;settings.handsFree=B.handsFree;saveSettings();syncHandsFreeBtn();
+    if(B.handsFree){
+      B.paused=false;B.micBlocked=false;
+      toast("🙌 Manos libres: habla con Blue sin pinchar botones. Él sabe cuándo escucharte.");
+      if(B.started&&!settings.micMuted&&B.convState!=="speaking"&&!B.busy)scheduleListen(250);
+      else if(!B.started)startSession();
+    }else{
+      B.paused=true;stopBlueRecog();
+      setConvState("idle","⏸️ Conversación en pausa: toca Responder o Manos libres");
+      toast("⏸️ Manos libres en pausa: toca Responder para hablar o reactívalo cuando quieras.");
+    }
   };
+  syncHandsFreeBtn();
+  window.addEventListener("mots-handsfree",function(){
+    B.handsFree=settings.handsFree!==false;syncHandsFreeBtn();
+    if(B.handsFree){B.paused=false;
+      if(B.started&&B.convState!=="speaking"&&!B.busy)scheduleListen(300);}
+    else{B.paused=true;stopBlueRecog();
+      if(B.convState==="listening")setConvState("idle","⏸️ Conversación en pausa");}
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-blue-mode]"),function(b){
     b.onclick=function(){
       Array.prototype.forEach.call(document.querySelectorAll("[data-blue-mode]"),function(x){x.setAttribute("aria-pressed","false")});
@@ -5381,12 +5591,14 @@ var BlueBrain=(function(){
   }
   $("blueMicMute").onclick=function(){
     var old=$("micMuteBtn");if(old)old.click();else{settings.micMuted=!settings.micMuted;saveSettings();}
-    setTimeout(syncMuteBtn,60);
+    setTimeout(function(){syncMuteBtn();
+      if(!settings.micMuted&&B.handsFree&&B.started&&!B.busy&&B.convState!=="speaking"){
+        B.paused=false;scheduleListen(300);}},60);
   };
   setInterval(syncMuteBtn,1500);syncMuteBtn();
   $("blueCfgBtn").onclick=function(){if(window.MOTSConfig)MOTSConfig.open()};
   function openRoute(){
-    stopBlueRecog();try{speechSynthesis.cancel()}catch(e){}
+    B.paused=true;stopBlueRecog();try{speechSynthesis.cancel()}catch(e){}
     document.body.classList.add("route-open");$("backToBlue").hidden=false;
     if(typeof switchTab==="function")switchTab("panel-ruta");
     window.scrollTo(0,0);
@@ -5395,6 +5607,8 @@ var BlueBrain=(function(){
   $("bsRoute").onclick=openRoute;
   $("backToBlue").onclick=function(){
     document.body.classList.remove("route-open");$("backToBlue").hidden=true;syncBlueLangs();
+    B.paused=false;
+    if(B.handsFree&&B.started&&!B.busy&&B.convState!=="speaking")scheduleListen(400);
   };
   $("bsMore").onclick=function(){$("blueSummary").hidden=true;B.turns=0;B.phase="answer";
     blueSayParts([{t:"Seguimos conversando, amigo. Te pregunto en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
@@ -5409,7 +5623,7 @@ var BlueBrain=(function(){
   subText.textContent="¡Hola, David! Soy Blue, tu amigo slime. Te explico y te corrijo siempre en español; practicas hablando en "+LANGS[S.lang].name+".";
   subTarget.innerHTML="🎯 En "+esc(LANGS[S.lang].name)+": «"+esc(LANGS[S.lang].hello)+"»";subTarget.hidden=false;
   subTr.textContent="Tócame o pulsa el micrófono: te hago una pregunta en "+LANGS[S.lang].name+" y conversamos. Así aprendes, hablando conmigo.";
-  window.MOTSBlue={start:startSession,submit:submitBlue,state:B,startRecog:startBlueRecog,stopRecog:stopBlueRecog};
+  window.MOTSBlue={start:startSession,submit:submitBlue,state:B,startRecog:startBlueRecog,stopRecog:stopBlueRecog,scheduleListen:scheduleListen,setConvState:setConvState};
 })();
 </script>
 
