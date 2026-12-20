@@ -256,7 +256,7 @@ canvas#pitchCanvas{width:100%;height:150px;background:var(--card2);border:1px so
 textarea.method-input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);resize:vertical;min-height:54px;font-size:16px;margin-top:12px}
 @media(max-width:560px){.method-step{flex-basis:calc(50% - 8px)}.chunk-grid{grid-template-columns:1fr}}
 
-/* ===== Goutte al frente: bienvenida + compañera flotante ===== */
+/* ===== Blue al frente: bienvenida + compañero flotante ===== */
 body.goutte-welcome-open{overflow:hidden}
 body.goutte-companion-on .wrap{padding-bottom:210px}
 .goutte-welcome{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top,0px)) 12px max(14px,env(safe-area-inset-bottom,0px));overflow-y:auto;
@@ -326,21 +326,21 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
 </style>
 </head>
 <body>
-<!-- Goutte al frente: bienvenida guiada (el saludo hablado se desbloquea con el primer toque) -->
+<!-- Blue al frente: bienvenida guiada (el saludo hablado se desbloquea con el primer toque) -->
 <div class="goutte-welcome" id="goutteWelcome" role="dialog" aria-modal="true" aria-labelledby="gwTitle">
   <div class="gw-card">
     <div class="gw-bubble" aria-live="polite">
-      <div class="gw-who">Goutte · tu amiga de aprendizaje</div>
-      <p id="gwHello">¡Hola, David! Soy Goutte. 🫧</p>
+      <div class="gw-who">Blue · tu amigo de aprendizaje</div>
+      <p id="gwHello">¡Hola, David! Soy Blue. 🫧</p>
       <p id="gwSub">Estoy aquí contigo, flotando a tu lado. No busques por dónde ir: tócame, te saludo en voz alta y te llevo paso a paso.</p>
       <div class="gw-choices" id="gwChoices" hidden>
         <button class="btn" type="button" data-gw-action="mission">🎬 Seguir mi misión de hoy</button>
-        <button class="btn ghost" type="button" data-gw-action="talk">💬 Conversar con Goutte</button>
+        <button class="btn ghost" type="button" data-gw-action="talk">💬 Conversar con Blue</button>
         <button class="btn ghost" type="button" data-gw-action="route">🗺️ Ver mi ruta</button>
       </div>
     </div>
-    <button class="goutte-figure gw-figure" id="gwSlime" type="button" aria-label="Tocar a Goutte para que te salude en voz alta">
-      <svg viewBox="0 0 240 200" role="img" aria-label="Goutte, tu slime amiga, flotando frente a ti">
+    <button class="goutte-figure gw-figure" id="gwSlime" type="button" aria-label="Tocar a Blue para que te salude en voz alta">
+      <svg viewBox="0 0 240 200" role="img" aria-label="Blue, tu slime amiga, flotando frente a ti">
         <ellipse cx="120" cy="188" rx="72" ry="9" fill="#0a5c66" opacity=".16"/>
         <path d="M120 12 C170 12 207 65 207 122 C207 163 172 185 120 185 C68 185 33 163 33 122 C33 65 70 12 120 12 Z" fill="#45cdbd"/>
         <path d="M52 150 C78 176 162 176 188 150 C180 172 154 185 120 185 C86 185 60 172 52 150 Z" fill="#1fa8c9" opacity=".55"/>
@@ -359,23 +359,23 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       </svg>
     </button>
     <h2 class="gw-title" id="gwTitle">Estoy aquí contigo, David</h2>
-    <button class="btn gw-start" id="gwStart" type="button">🫧 Empezar con Goutte</button>
+    <button class="btn gw-start" id="gwStart" type="button">🫧 Empezar con Blue</button>
     <button class="gw-skip" id="gwSkip" type="button">Entrar sin voz y explorar por mi cuenta</button>
     <button class="gw-config" id="gwCfgBtn" type="button">⚙️ Configuración</button>
-    <p class="gw-note" id="gwNote">Al tocarme o pulsar «Empezar con Goutte» te saludo en español y en el idioma de tu curso, con mi boca siguiendo cada sonido. Después me quedo flotando contigo en todas las pantallas.</p>
+    <p class="gw-note" id="gwNote">Al tocarme o pulsar «Empezar con Blue» te saludo en español y en el idioma de tu curso, con mi boca siguiendo cada sonido. Después me quedo flotando contigo en todas las pantallas.</p>
   </div>
 </div>
-<!-- Goutte compañera flotante: siempre presente tras la bienvenida, arrastrable y minimizable -->
-<div class="goutte-float" id="goutteFloat" hidden aria-label="Goutte, tu compañera flotante">
+<!-- Blue compañero flotante: siempre presente tras la bienvenida, arrastrable y minimizable -->
+<div class="goutte-float" id="goutteFloat" hidden aria-label="Blue, tu compañero flotante">
   <div class="gf-card">
-    <div class="gf-head" id="gfHead"><span>🫧 Goutte te guía</span><button id="gfMin" type="button" aria-label="Minimizar a Goutte a una burbuja">– Minimizar</button></div>
+    <div class="gf-head" id="gfHead"><span>🫧 Blue te guía</span><button id="gfMin" type="button" aria-label="Minimizar a Blue a una burbuja">– Minimizar</button></div>
     <p id="gfText" aria-live="polite">Estoy aquí contigo, David. Te propongo el siguiente paso y te llevo.</p>
     <div class="gf-actions">
       <button class="btn small" id="gfPrimary" type="button">🎬 Seguir mi misión de hoy</button>
       <button class="btn small ghost" id="gfSecondary" type="button">💬 Conversar</button>
     </div>
   </div>
-  <button class="goutte-figure gf-figure" id="gfSlime" type="button" aria-label="Goutte: tocar para conversar con ella; arrastrar para moverla de sitio">
+  <button class="goutte-figure gf-figure" id="gfSlime" type="button" aria-label="Blue: tocar para conversar con él; arrastrar para moverla de sitio">
     <svg viewBox="0 0 240 200" aria-hidden="true">
       <ellipse cx="120" cy="188" rx="72" ry="9" fill="#0a5c66" opacity=".16"/>
       <path d="M120 12 C170 12 207 65 207 122 C207 163 172 185 120 185 C68 185 33 163 33 122 C33 65 70 12 120 12 Z" fill="#45cdbd"/>
@@ -393,11 +393,11 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       <g class="g-sparkles" opacity="0" fill="#ffb84d"><path d="M28 58 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5 Z"/><path d="M208 42 l3 7.5 7.5 3 -7.5 3 -3 7.5 -3 -7.5 -7.5 -3 7.5 -3 Z"/></g>
       <text class="g-qmark" x="194" y="54" font-size="36" font-weight="800" fill="#ff7a66" opacity="0">?</text>
     </svg>
-    <span class="gf-name" id="gfName">Goutte · conversar</span>
+    <span class="gf-name" id="gfName">Blue · conversar</span>
   </button>
 </div>
 <noscript><style>.goutte-welcome,.goutte-float{display:none!important}
-/* ===== Configuración ⚙️: botón siempre visible + panel superior (no tapa a Goutte) ===== */
+/* ===== Configuración ⚙️: botón siempre visible + panel superior (no tapa a Blue) ===== */
 .cfgbtn{border:1.5px solid var(--teal);background:var(--teal);color:#fff;border-radius:999px;padding:9px 16px;font-weight:800;display:inline-flex;gap:8px;align-items:center;min-height:44px;box-shadow:0 6px 16px rgba(14,124,134,.28)}
 .cfgbtn:hover{background:var(--teal-d)}
 .gw-config{display:block;margin:10px auto 0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:800}
@@ -448,9 +448,9 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   <section class="hero">
     <div class="stage">
       <div class="bubble" aria-live="polite">
-        <div class="who">Goutte · tu slime tutora</div>
-        <p id="bubbleText">Bonjour, David ! Je suis Goutte.</p>
-        <div class="tr" id="bubbleTr">Hola, David. Soy Goutte. Elige tu idioma, mira tu ruta y conversamos paso a paso.</div>
+        <div class="who">Blue · tu slime tutor</div>
+        <p id="bubbleText">Bonjour, David ! Je suis Blue.</p>
+        <div class="tr" id="bubbleTr">Hola, David. Soy Blue. Elige tu idioma, mira tu ruta y conversamos paso a paso.</div>
         <div class="row">
           <button class="iconbtn" id="bubbleListen" type="button">🔊 Escuchar</button>
           <button class="iconbtn" id="bubbleTrBtn" type="button">🇪🇸 Mostrar / ocultar traducción</button>
@@ -458,7 +458,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       </div>
       <div class="slime-zone">
         <div id="slimeWrap" aria-hidden="true">
-          <svg viewBox="0 0 240 200" role="img" aria-label="Goutte, la slime tutora azul">
+          <svg viewBox="0 0 240 200" role="img" aria-label="Blue, el slime tutor azul">
             <defs>
               <radialGradient id="bodyG" cx="38%" cy="26%" r="88%">
                 <stop offset="0%" stop-color="#c9f7ec"/><stop offset="42%" stop-color="#63dcbb"/><stop offset="100%" stop-color="#1fa8c9"/>
@@ -490,7 +490,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
           </svg>
         </div>
         <div class="mood">
-          <div class="name">Goutte</div>
+          <div class="name">Blue</div>
           <p id="moodText">Se estira cuando pregunta, se inclina cuando te escucha, rebota cuando aciertas y su boca sigue cada sonido de su voz.</p>
         </div>
       </div>
@@ -552,7 +552,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       <p class="muted" id="convSub" style="margin-top:0"></p>
       <div class="stepdots" id="stepDots" aria-label="Pasos del diálogo"></div>
       <div class="switchrow">
-        <label><input type="checkbox" id="optAutoSpeak" checked> Goutte habla en voz alta</label>
+        <label><input type="checkbox" id="optAutoSpeak" checked> Blue habla en voz alta</label>
         <label><input type="checkbox" id="optShowTr" checked> Ver traducción al español</label>
         <label><input type="checkbox" id="optGemini"> Conversación libre con IA (Gemini)</label>
       </div>
@@ -563,7 +563,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
         <button class="micbtn" id="micBtn" type="button">🎤 Hablar</button>
         <button class="btn" id="sendBtn" type="button">Enviar ➤</button>
       </div>
-      <p class="hintline" id="micHint">🎤 <b>Hablar</b> usa el micrófono (funciona en Chrome, también en Android). Si tu navegador no lo permite, escribe tu respuesta: Goutte te corrige igual de bien.</p>
+      <p class="hintline" id="micHint">🎤 <b>Hablar</b> usa el micrófono (funciona en Chrome, también en Android). Si tu navegador no lo permite, escribe tu respuesta: Blue te corrige igual de bien.</p>
       <div class="btnrow" style="margin-top:10px">
         <button class="btn small ghost" id="hintBtn" type="button">💡 Dame una pista</button>
         <button class="btn small ghost" id="modelBtn" type="button">👀 Ver frase modelo</button>
@@ -573,8 +573,8 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
 
     <div class="grid2" style="margin-top:16px">
       <div class="card">
-        <h3>4 · Shadowing: repite encima de Goutte</h3>
-        <p class="muted" style="margin-top:0">Imita el ritmo y la entonación como un eco: escucha y repite <b>encima</b> de la voz de Goutte (con auriculares suena mejor), o repite justo después. Goutte puntúa claridad, ritmo y parecido con el modelo.</p>
+        <h3>4 · Shadowing: repite encima de Blue</h3>
+        <p class="muted" style="margin-top:0">Imita el ritmo y la entonación como un eco: escucha y repite <b>encima</b> de la voz de Blue (con auriculares suena mejor), o repite justo después. Blue puntúa claridad, ritmo y parecido con el modelo.</p>
         <div class="model" id="repeatPhrase" style="font-size:18px;font-weight:700"></div>
         <p class="muted" id="repeatTr" style="margin:8px 0 0"></p>
         <div class="btnrow" style="margin-top:14px">
@@ -640,7 +640,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       </div>
       <div class="card">
         <h3>🧩 Patrones que se repiten</h3>
-        <p class="muted" style="margin-top:0">Goutte cuenta los patrones que más se repiten para que los trabajemos juntos. Sin dramas: equivocarse es el camino.</p>
+        <p class="muted" style="margin-top:0">Blue cuenta los patrones que más se repiten para que los trabajemos juntos. Sin dramas: equivocarse es el camino.</p>
         <div id="errorList"></div>
         <h3 style="margin-top:22px">📚 Diccionario personal</h3>
         <p class="muted" style="margin:0" id="vocabCount"></p>
@@ -704,7 +704,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       <div>
         <div class="card">
           <h3>🤖 Cerebro IA con Gemini (opcional)</h3>
-          <p class="muted" style="margin-top:0">Sin clave, Goutte conversa con su tutor guiado por unidades: diálogo paso a paso, corrección por palabras clave y patrones comunes. Con <b>tu clave gratuita de Gemini</b>, la conversación se vuelve libre: Goutte responde, corrige tu gramática e intención y sigue el hilo a tu nivel.</p>
+          <p class="muted" style="margin-top:0">Sin clave, Blue conversa con su tutor guiado por unidades: diálogo paso a paso, corrección por palabras clave y patrones comunes. Con <b>tu clave gratuita de Gemini</b>, la conversación se vuelve libre: Blue responde, corrige tu gramática e intención y sigue el hilo a tu nivel.</p>
           <label class="field" for="geminiKey">Tu clave API de Gemini</label>
           <input type="password" id="geminiKey" placeholder="Pega aquí tu clave (AIza…)" autocomplete="off">
           <p class="field-note">Se guarda solo en este navegador (localStorage) y nunca se exporta en la memoria txt.</p>
@@ -727,7 +727,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
 
         <div class="card" style="margin-top:16px">
           <h3>🔊 Voz y perfil</h3>
-          <label class="field" for="voiceRate">Velocidad de la voz de Goutte</label>
+          <label class="field" for="voiceRate">Velocidad de la voz de Blue</label>
           <select id="voiceRate">
             <option value="0.75">🐢 Lenta y clara (0,75×)</option>
             <option value="0.9" selected>🫧 Tranquila (0,9×)</option>
@@ -743,7 +743,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
           <input type="text" id="profileName" value="David" autocomplete="name">
           <label class="field" for="profileGoal">Tu meta con los idiomas</label>
           <input type="text" id="profileGoal" placeholder="Ej. Conversar con clientes y viajar sin miedo">
-          <label class="field" for="profileNotes">Notas para Goutte</label>
+          <label class="field" for="profileNotes">Notas para Blue</label>
           <textarea id="profileNotes" rows="3" style="width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--card)" placeholder="Ej. Me cuesta la pronunciación de la R. Prefiero frases cortas."></textarea>
           <div class="btnrow" style="margin-top:12px">
             <button class="btn small" id="profileSave" type="button">💾 Guardar perfil</button>
@@ -756,19 +756,19 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · configuración ⚙️</b> — Hecha para David, con Goutte la slime tutora 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue a pantalla completa 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
 </div>
-<!-- Configuración ⚙️: panel superior, Goutte sigue visible flotando abajo -->
+<!-- Configuración ⚙️: panel superior, Blue sigue visible flotando abajo -->
 <div class="cfg-overlay" id="cfgOverlay" hidden>
   <div class="cfg-panel" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
     <div class="cfg-head">
       <h2 id="cfgTitle">⚙️ Configuración</h2>
       <button class="cfg-close" id="cfgCloseBtn" type="button">✕ Cerrar</button>
     </div>
-    <p class="muted" style="margin:0">Todo se guarda al instante en este navegador y se aplica sin recargar. Goutte sigue flotando abajo, acompañándote. 🫧</p>
+    <p class="muted" style="margin:0">Todo se guarda al instante en este navegador y se aplica sin recargar. Blue sigue flotando abajo, acompañándote. 🫧</p>
 
     <div class="cfg-sec">
       <h3>🤖 Clave API de Gemini (conversación libre con IA)</h3>
@@ -777,7 +777,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
         <input type="password" id="cfgGeminiKey" placeholder="Pega aquí tu clave" autocomplete="off" spellcheck="false">
         <button class="iconbtn" id="cfgGeminiShow" type="button" aria-pressed="false">👁 Mostrar</button>
       </div>
-      <p class="field-note">🔒 La clave se guarda <b>solo en este navegador</b> (localStorage). Nunca sale de aquí, nunca va en tu memoria .txt ni en el repositorio de GitHub. Sin clave, Goutte conversa con su tutor guiado.</p>
+      <p class="field-note">🔒 La clave se guarda <b>solo en este navegador</b> (localStorage). Nunca sale de aquí, nunca va en tu memoria .txt ni en el repositorio de GitHub. Sin clave, Blue conversa con su tutor guiado.</p>
       <div class="cfg-row">
         <button class="btn small" id="cfgGeminiSave" type="button">💾 Guardar clave</button>
         <button class="btn small ghost cfg-danger" id="cfgGeminiClear" type="button">🗑 Borrar clave</button>
@@ -787,7 +787,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
     </div>
 
     <div class="cfg-sec">
-      <h3>🔊 Voz de Goutte</h3>
+      <h3>🔊 Voz de Blue</h3>
       <label class="field" for="cfgVoiceSel">Voz para el idioma de tu curso (<span id="cfgVoiceLang">francés</span>)</label>
       <select id="cfgVoiceSel"><option value="">Automática (la mejor disponible)</option></select>
       <div class="cfg-slider">
@@ -805,7 +805,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       <div class="cfg-row">
         <button class="btn small" id="cfgVoiceTest" type="button">🔊 Probar voz</button>
       </div>
-      <label class="cfg-check"><input type="checkbox" id="cfgAutoSpeak"> Goutte habla en voz alta automáticamente</label>
+      <label class="cfg-check"><input type="checkbox" id="cfgAutoSpeak"> Blue habla en voz alta automáticamente</label>
     </div>
 
     <div class="cfg-sec">
@@ -819,7 +819,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       <div class="cfg-row">
         <button class="btn small ghost" id="cfgMicToggle" type="button">🎙️ Micrófono activo</button>
       </div>
-      <label class="field" for="cfgWelcomeMode">Bienvenida hablada de Goutte</label>
+      <label class="field" for="cfgWelcomeMode">Bienvenida hablada de Blue</label>
       <select id="cfgWelcomeMode">
         <option value="always">🫧 Cada vez que entro</option>
         <option value="daily">🌅 Solo una vez al día</option>
@@ -911,10 +911,10 @@ var UNITS=[
  ["El idioma como casa","Conversar de todo, con tu propia voz y estilo.","Todo junto: tu idiolecto"]
 ];
 var LANGS={
- fr:{flag:"🇫🇷",name:"Francés",code:"FR",voice:"fr-FR",hello:"Bonjour, David ! Je suis Goutte.",helloTr:"Hola, David. Soy Goutte. Empezamos en francés, como manda el nombre MOTS.",test:"Bonjour ! Je suis Goutte, ta tutrice. On apprend ensemble, pas à pas."},
- en:{flag:"🇬🇧",name:"Inglés",code:"EN",voice:"en-GB",hello:"Hello, David! I'm Goutte.",helloTr:"Hola, David. Soy Goutte. Practicamos inglés paso a paso.",test:"Hello! I'm Goutte, your tutor. We learn together, step by step."},
- de:{flag:"🇩🇪",name:"Alemán",code:"DE",voice:"de-DE",hello:"Hallo, David! Ich bin Goutte.",helloTr:"Hola, David. Soy Goutte. Practicamos alemán paso a paso.",test:"Hallo! Ich bin Goutte, deine Tutorin. Wir lernen zusammen, Schritt für Schritt."},
- it:{flag:"🇮🇹",name:"Italiano",code:"IT",voice:"it-IT",hello:"Ciao, David! Sono Goutte.",helloTr:"Hola, David. Soy Goutte. Practicamos italiano paso a paso.",test:"Ciao! Sono Goutte, la tua tutor. Impariamo insieme, passo dopo passo."}
+ fr:{flag:"🇫🇷",name:"Francés",code:"FR",voice:"fr-FR",hello:"Bonjour, David ! Je suis Blue.",helloTr:"Hola, David. Soy Blue. Empezamos en francés, como manda el nombre MOTS.",test:"Bonjour ! Je suis Blue, ton ami. On apprend ensemble, pas à pas."},
+ en:{flag:"🇬🇧",name:"Inglés",code:"EN",voice:"en-GB",hello:"Hello, David! I'm Blue.",helloTr:"Hola, David. Soy Blue. Practicamos inglés paso a paso.",test:"Hello! I'm Blue, your tutor. We learn together, step by step."},
+ de:{flag:"🇩🇪",name:"Alemán",code:"DE",voice:"de-DE",hello:"Hallo, David! Ich bin Blue.",helloTr:"Hola, David. Soy Blue. Practicamos alemán paso a paso.",test:"Hallo! Ich bin Blue, dein Freund. Wir lernen zusammen, Schritt für Schritt."},
+ it:{flag:"🇮🇹",name:"Italiano",code:"IT",voice:"it-IT",hello:"Ciao, David! Sono Blue.",helloTr:"Hola, David. Soy Blue. Practicamos italiano paso a paso.",test:"Ciao! Sono Blue, il tuo amico. Impariamo insieme, passo dopo passo."}
 
 };
 
@@ -944,7 +944,7 @@ fr:[
 [["Les mots sont des ponts entre les âmes.","Las palabras son puentes entre las almas."],["Comme on dit, petit à petit, l'oiseau fait son nid.","Como se dice, poco a poco se llega lejos."],["Sa voix avait la douceur d'une brise marine.","Su voz tenía la dulzura de una brisa marina."],["La poésie transforme le quotidien en lumière.","La poesía transforma lo cotidiano en luz."]],
 [["Son humour repose sur des jeux de mots intraduisibles.","Su humor se basa en juegos de palabras intraducibles."],["Cette tradition remonte à plusieurs siècles.","Esta tradición se remonta a varios siglos."],["Il faut connaître l'histoire pour saisir la blague.","Hay que conocer la historia para captar el chiste."],["La culture se vit autant qu'elle s'apprend.","La cultura se vive tanto como se aprende."]],
 [["Le mot exact fait toute la différence.","La palabra exacta marca toda la diferencia."],["Il a pris une décision mûrement réfléchie.","Tomó una decisión muy meditada."],["Cette nuance échappe souvent aux débutants.","Este matiz suele escapar a los principiantes."],["La précision est une forme de politesse.","La precisión es una forma de cortesía."]],
-[["Parler une langue, c'est habiter un autre monde.","Hablar un idioma es habitar otro mundo."],["Je me sens enfin chez moi dans cette langue.","Por fin me siento en casa en este idioma."],["Chaque conversation est une petite victoire.","Cada conversación es una pequeña victoria."],["Merci, Goutte, pour ce beau voyage ensemble.","Gracias, Goutte, por este bonito viaje juntos."]]
+[["Parler une langue, c'est habiter un autre monde.","Hablar un idioma es habitar otro mundo."],["Je me sens enfin chez moi dans cette langue.","Por fin me siento en casa en este idioma."],["Chaque conversation est une petite victoire.","Cada conversación es una pequeña victoria."],["Merci, Blue, pour ce beau voyage ensemble.","Gracias, Blue, por este bonito viaje juntos."]]
 ],
 en:[
 [["Hello, my name is David.","Hola, me llamo David."],["I come from Spain and I live in Gran Canaria.","Vengo de España y vivo en Gran Canaria."],["Nice to meet you.","Encantado de conocerle."],["See you soon, have a nice day!","Hasta pronto, ¡que tenga un buen día!"]],
@@ -970,7 +970,7 @@ en:[
 [["Words are bridges between souls.","Las palabras son puentes entre las almas."],["As they say, little by little, the bird builds its nest.","Como se dice, poco a poco se llega lejos."],["Her voice had the softness of a sea breeze.","Su voz tenía la dulzura de una brisa marina."],["Poetry transforms everyday life into light.","La poesía transforma lo cotidiano en luz."]],
 [["His humour relies on untranslatable wordplay.","Su humor se basa en juegos de palabras intraducibles."],["This tradition goes back several centuries.","Esta tradición se remonta a varios siglos."],["You need to know the history to get the joke.","Hay que conocer la historia para captar el chiste."],["Culture is lived as much as it is learned.","La cultura se vive tanto como se aprende."]],
 [["The exact word makes all the difference.","La palabra exacta marca toda la diferencia."],["He made a carefully considered decision.","Tomó una decisión muy meditada."],["This nuance often escapes beginners.","Este matiz suele escapar a los principiantes."],["Precision is a form of politeness.","La precisión es una forma de cortesía."]],
-[["Speaking a language is living in another world.","Hablar un idioma es habitar otro mundo."],["I finally feel at home in this language.","Por fin me siento en casa en este idioma."],["Every conversation is a small victory.","Cada conversación es una pequeña victoria."],["Thank you, Goutte, for this beautiful journey together.","Gracias, Goutte, por este bonito viaje juntos."]]
+[["Speaking a language is living in another world.","Hablar un idioma es habitar otro mundo."],["I finally feel at home in this language.","Por fin me siento en casa en este idioma."],["Every conversation is a small victory.","Cada conversación es una pequeña victoria."],["Thank you, Blue, for this beautiful journey together.","Gracias, Blue, por este bonito viaje juntos."]]
 ],
 de:[
 [["Hallo, ich heiße David.","Hola, me llamo David."],["Ich komme aus Spanien und wohne auf Gran Canaria.","Vengo de España y vivo en Gran Canaria."],["Freut mich, Sie kennenzulernen.","Encantado de conocerle."],["Bis bald, einen schönen Tag!","Hasta pronto, ¡que tenga un buen día!"]],
@@ -1011,7 +1011,7 @@ PHRASES.de.push(
 [["Worte sind Brücken zwischen Seelen.","Las palabras son puentes entre las almas."],["Wie man sagt: Steter Tropfen höhlt den Stein.","Como se dice, poco a poco se llega lejos."],["Ihre Stimme hatte die Sanftheit einer Meeresbrise.","Su voz tenía la dulzura de una brisa marina."],["Poesie verwandelt den Alltag in Licht.","La poesía transforma lo cotidiano en luz."]],
 [["Sein Humor beruht auf unübersetzbaren Wortspielen.","Su humor se basa en juegos de palabras intraducibles."],["Diese Tradition reicht mehrere Jahrhunderte zurück.","Esta tradición se remonta a varios siglos."],["Man muss die Geschichte kennen, um den Witz zu verstehen.","Hay que conocer la historia para captar el chiste."],["Kultur wird gelebt, so viel wie sie gelernt wird.","La cultura se vive tanto como se aprende."]],
 [["Das genaue Wort macht den ganzen Unterschied.","La palabra exacta marca toda la diferencia."],["Er traf eine sorgfältig überlegte Entscheidung.","Tomó una decisión muy meditada."],["Diese Nuance entgeht Anfängern oft.","Este matiz suele escapar a los principiantes."],["Präzision ist eine Form der Höflichkeit.","La precisión es una forma de cortesía."]],
-[["Eine Sprache zu sprechen heißt, in einer anderen Welt zu leben.","Hablar un idioma es habitar otro mundo."],["Endlich fühle ich mich in dieser Sprache zu Hause.","Por fin me siento en casa en este idioma."],["Jedes Gespräch ist ein kleiner Sieg.","Cada conversación es una pequeña victoria."],["Danke, Goutte, für diese schöne gemeinsame Reise.","Gracias, Goutte, por este bonito viaje juntos."]]
+[["Eine Sprache zu sprechen heißt, in einer anderen Welt zu leben.","Hablar un idioma es habitar otro mundo."],["Endlich fühle ich mich in dieser Sprache zu Hause.","Por fin me siento en casa en este idioma."],["Jedes Gespräch ist ein kleiner Sieg.","Cada conversación es una pequeña victoria."],["Danke, Blue, für diese schöne gemeinsame Reise.","Gracias, Blue, por este bonito viaje juntos."]]
 );
 PHRASES.it.push(
 [["Ieri sono andato in spiaggia con amici.","Ayer fui a la playa con amigos."],["Quando ero bambino, vivevo in Colombia.","Cuando era niño, vivía en Colombia."],["Abbiamo mangiato in un piccolo ristorante.","Comimos en un restaurante pequeño."],["È stata una giornata meravigliosa.","Fue un día magnífico."]],
@@ -1029,7 +1029,7 @@ PHRASES.it.push(
 [["Le parole sono ponti tra le anime.","Las palabras son puentes entre las almas."],["Come si dice, poco a poco si arriva lontano.","Como se dice, poco a poco se llega lejos."],["La sua voce aveva la dolcezza di una brezza marina.","Su voz tenía la dulzura de una brisa marina."],["La poesia trasforma il quotidiano in luce.","La poesía transforma lo cotidiano en luz."]],
 [["Il suo umorismo si basa su giochi di parole intraducibili.","Su humor se basa en juegos de palabras intraducibles."],["Questa tradizione risale a diversi secoli fa.","Esta tradición se remonta a varios siglos."],["Bisogna conoscere la storia per capire la battuta.","Hay que conocer la historia para captar el chiste."],["La cultura si vive tanto quanto si impara.","La cultura se vive tanto como se aprende."]],
 [["La parola esatta fa tutta la differenza.","La palabra exacta marca toda la diferencia."],["Ha preso una decisione molto ponderata.","Tomó una decisión muy meditada."],["Questa sfumatura sfugge spesso ai principianti.","Este matiz suele escapar a los principiantes."],["La precisione è una forma di cortesia.","La precisión es una forma de cortesía."]],
-[["Parlare una lingua è abitare un altro mondo.","Hablar un idioma es habitar otro mundo."],["Finalmente mi sento a casa in questa lingua.","Por fin me siento en casa en este idioma."],["Ogni conversazione è una piccola vittoria.","Cada conversación es una pequeña victoria."],["Grazie, Goutte, per questo bel viaggio insieme.","Gracias, Goutte, por este bonito viaje juntos."]]
+[["Parlare una lingua è abitare un altro mondo.","Hablar un idioma es habitar otro mundo."],["Finalmente mi sento a casa in questa lingua.","Por fin me siento en casa en este idioma."],["Ogni conversazione è una piccola vittoria.","Cada conversación es una pequeña victoria."],["Grazie, Blue, per questo bel viaggio insieme.","Gracias, Blue, por este bonito viaje juntos."]]
 );
 
 /* Marcos genéricos de respaldo */
@@ -1165,7 +1165,7 @@ function serializeMemory(){
   });
   if(!anyVoc)L.push("— todavía vacío —");
   L.push("");L.push("[NOTAS]");
-  L.push(S.profile.notes||"Sin notas por ahora. Goutte te acompaña paso a paso 🫧");
+  L.push(S.profile.notes||"Sin notas por ahora. Blue te acompaña paso a paso 🫧");
   L.push("");L.push("Guardado en Drive: 03) ACADÈMICOS / 11) IDIOMAS / MOTS_memoria.txt");
   return L.join("\n");
 }
@@ -1312,7 +1312,7 @@ function pullFromDrive(manual){
 }
 window.addEventListener("online",function(){if(bridgeUrl())pullFromDrive(false)});
 
-/* ---------- Goutte: expresiones, parpadeo y visemas ---------- */
+/* ---------- Blue: expresiones, parpadeo y visemas ---------- */
 var mood="normal";
 function setMood(m){
   mood=m;var w=$("slimeWrap");
@@ -1395,7 +1395,7 @@ function loadVoices(){
 }
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function pickVoice(lang){
-  var voiceCode=(LANGS[lang]||{voice:"es-ES"}).voice; /* "es" = saludo de Goutte en español */
+  var voiceCode=(LANGS[lang]||{voice:"es-ES"}).voice; /* "es" = saludo de Blue en español */
   var prefix=voiceCode.slice(0,2);
   if(settings.voice&&LANGS[lang]){var chosen=voices.filter(function(v){return v.name===settings.voice})[0];if(chosen)return chosen}
   var cands=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().replace("_","-")===voiceCode.toLowerCase()});
@@ -1516,7 +1516,7 @@ function renderProgress(){
   $("pUnits").textContent=doneCount(S.lang)+"/24";
   var a=avgScore();$("pAvg").textContent=a==null?"—":a;
   var last=D().scores.slice(-14);
-  $("scoreChart").innerHTML=last.length?last.map(function(s){return '<i style="height:'+Math.max(6,s)+'%" title="'+s+'"><span>'+s+"</span></i>"}).join(""):'<p class="muted" style="margin:0">Aún no hay notas: conversa con Goutte y tu gráfico nacerá aquí 🌱</p>';
+  $("scoreChart").innerHTML=last.length?last.map(function(s){return '<i style="height:'+Math.max(6,s)+'%" title="'+s+'"><span>'+s+"</span></i>"}).join(""):'<p class="muted" style="margin:0">Aún no hay notas: conversa con Blue y tu gráfico nacerá aquí 🌱</p>';
   $("chartNote").textContent=last.length?"Cada barra es una respuesta evaluada (0–100). La constancia gana a la perfección.":"";
   var errs=Object.keys(D().errors).sort(function(x,y){return D().errors[y]-D().errors[x]});
   $("errorList").innerHTML=errs.length?errs.slice(0,8).map(function(k){
@@ -1571,7 +1571,7 @@ function addMsg(who,text,tr,lang,noRecord){
   if(!noRecord&&conv.messages)conv.messages.push({who:who,text:text,tr:tr||""});
   var div=document.createElement("div");
   div.className="msg "+(who==="me"?"me":"tutor");
-  div.innerHTML='<div class="who">'+(who==="me"?"Tú":"🫧 Goutte")+"</div><div>"+esc(text)+"</div>"+
+  div.innerHTML='<div class="who">'+(who==="me"?"Tú":"🫧 Blue")+"</div><div>"+esc(text)+"</div>"+
     (tr&&settings.showTr?'<div class="tr">'+esc(tr)+"</div>":"")+
     (who!=="me"?'<div class="tools"><button type="button" class="iconbtn">🔊 Escuchar</button></div>':"");
   if(who!=="me"){
@@ -1600,7 +1600,7 @@ function startUnit(u,silent){
   D().current=u;
   flash.idx=0;flash.flipped=false;repeat.idx=0;
   $("convTitle").textContent="Conversación guiada · "+levelOf(u).id+" · Unidad "+(u+1)+": "+UNITS[u][0];
-  $("convSub").textContent=UNITS[u][1]+" Habla desde ya en "+LANGS[S.lang].name+" (o escribe si no puedes usar el micrófono): Goutte corrige UNA sola cosa cada vez, con cariño, para que no te bloquees.";
+  $("convSub").textContent=UNITS[u][1]+" Habla desde ya en "+LANGS[S.lang].name+" (o escribe si no puedes usar el micrófono): Blue corrige UNA sola cosa cada vez, con cariño, para que no te bloquees.";
   $("chat").innerHTML="";$("feedback").className="feedback";$("feedback").innerHTML="";
   var intro={fr:"Commençons l'unité "+(u+1)+" : "+UNITS[u][0]+". Je te donne la phrase en espagnol, tu la dis en français.",
     en:"Let's start unit "+(u+1)+": "+UNITS[u][0]+". I give you the phrase in Spanish, you say it in English.",
@@ -1718,10 +1718,10 @@ function finishUnit(){
     addMsg("tutor","¡Última práctica sostenida, David! 🏆","Te queda la misión final y la evaluación can-do de la unidad 24 para cerrar la ruta A1 → C1 hablando, como debe ser.",lang);
     setMood("happy");
   }else{
-    addMsg("tutor","Casi lo tenemos. Nota media: "+avg+".","Con 55 o más pasas a la misión y al can-do. Repasa las frases hechas, haz shadowing encima de Goutte y reintenta el diálogo: ya estás cerca.",lang);
+    addMsg("tutor","Casi lo tenemos. Nota media: "+avg+".","Con 55 o más pasas a la misión y al can-do. Repasa las frases hechas, haz shadowing encima de Blue y reintenta el diálogo: ya estás cerca.",lang);
     setMood("correct");
     var fb2=$("feedback");
-    fb2.innerHTML="<h4>🌱 Unidad al 75% · nota media "+avg+"</h4><p class=\"muted\">Un repaso más y llegas a la misión y al can-do. Goutte cree en ti.</p>"+
+    fb2.innerHTML="<h4>🌱 Unidad al 75% · nota media "+avg+"</h4><p class=\"muted\">Un repaso más y llegas a la misión y al can-do. Blue cree en ti.</p>"+
       '<div class="btnrow"><button class="btn small" id="fbAgain" type="button">↺ Reintentar la unidad</button></div>';
     fb2.className="feedback on";
     $("fbAgain").onclick=function(){startUnit(conv.unit)};
@@ -1811,7 +1811,7 @@ $("micBtn").onclick=function(){
     toast("🎤 Te he entendido: «"+text+"». Pulsa Enviar o corrige el texto.");
   },$("micBtn"));
 };
-if(!SR)$("micHint").innerHTML="🎤 Este navegador no ofrece reconocimiento de voz (en Chrome, también Android, sí funciona). Sin problema: <b>escribe tu respuesta</b> y Goutte te corrige igual. La voz de Goutte sí suena con 🔊 Escuchar.";
+if(!SR)$("micHint").innerHTML="🎤 Este navegador no ofrece reconocimiento de voz (en Chrome, también Android, sí funciona). Sin problema: <b>escribe tu respuesta</b> y Blue te corrige igual. La voz de Blue sí suena con 🔊 Escuchar.";
 
 /* ---------- Repite conmigo ---------- */
 var repeat={idx:0};
@@ -1941,7 +1941,7 @@ $("pitchBtn").onclick=function(){
 $("pitchModelBtn").onclick=function(){
   var ph=phrasesFor(S.lang,conv.unit)[repeat.idx%4][0];
   speak(ph,S.lang);
-  toast("🎵 Escucha la melodía de Goutte y luego grábate imitándola.");
+  toast("🎵 Escucha la melodía de Blue y luego grábate imitándola.");
 };
 
 /* ---------- Frases clave / tarjetas ---------- */
@@ -2039,7 +2039,7 @@ function geminiTurn(userText){
   }
   setMood("think");
   var u=conv.unit,lv=levelOf(u);
-  var sys="Eres Goutte, una slime tutora de idiomas amable, paciente y precisa. Sigues el método natural MOTS: hablar primero como los niños, con estructura; entrada comprensible a su nivel, frases hechas útiles de su vida real (clientes en Worten, viajes, presentarse), shadowing y gramática justo a tiempo DESPUÉS de hablar, nunca antes. Corriges UNA sola cosa cada vez, la más importante, con cariño. Tu alumno es "+(S.profile.name||"David")+", hispanohablante, nivel "+lv.id+" de "+LANGS[S.lang].name+", unidad actual: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"). Mantén una conversación lógica y natural en "+LANGS[S.lang].name+", con frases acordes a su nivel, y termina siempre con una pregunta sencilla para que siga hablando. Corrige con cariño su gramática, la pronunciación escrita y su intención comunicativa. Responde SOLO con un objeto JSON válido con estos campos: {\"reply\":\"tu respuesta en "+LANGS[S.lang].name+" terminando en pregunta\",\"reply_es\":\"traducción breve al español\",\"correction\":{\"said\":\"lo que dijo el alumno\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+"\",\"why\":\"explicación breve y amable en español\",\"model\":\"frase modelo para repetir\"},\"intent\":\"comentario breve en español sobre su intención comunicativa\",\"pronunciation_tip\":\"consejo breve de pronunciación en español\",\"intonation_tip\":\"consejo breve de entonación en español\",\"xp\":número entero entre 3 y 20 según su acierto}. Sin markdown, sin texto fuera del JSON.";
+  var sys="Eres Blue, una slime tutora de idiomas amable, paciente y precisa. Sigues el método natural MOTS: hablar primero como los niños, con estructura; entrada comprensible a su nivel, frases hechas útiles de su vida real (clientes en Worten, viajes, presentarse), shadowing y gramática justo a tiempo DESPUÉS de hablar, nunca antes. Corriges UNA sola cosa cada vez, la más importante, con cariño. Tu alumno es "+(S.profile.name||"David")+", hispanohablante, nivel "+lv.id+" de "+LANGS[S.lang].name+", unidad actual: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"). Mantén una conversación lógica y natural en "+LANGS[S.lang].name+", con frases acordes a su nivel, y termina siempre con una pregunta sencilla para que siga hablando. Corrige con cariño su gramática, la pronunciación escrita y su intención comunicativa. Responde SOLO con un objeto JSON válido con estos campos: {\"reply\":\"tu respuesta en "+LANGS[S.lang].name+" terminando en pregunta\",\"reply_es\":\"traducción breve al español\",\"correction\":{\"said\":\"lo que dijo el alumno\",\"fixed\":\"su frase corregida en "+LANGS[S.lang].name+"\",\"why\":\"explicación breve y amable en español\",\"model\":\"frase modelo para repetir\"},\"intent\":\"comentario breve en español sobre su intención comunicativa\",\"pronunciation_tip\":\"consejo breve de pronunciación en español\",\"intonation_tip\":\"consejo breve de entonación en español\",\"xp\":número entero entre 3 y 20 según su acierto}. Sin markdown, sin texto fuera del JSON.";
   conv.freeHistory.push({role:"user",parts:[{text:userText}]});
   var body={systemInstruction:{parts:[{text:sys}]},contents:conv.freeHistory.slice(-12),
     generationConfig:{temperature:0.7,responseMimeType:"application/json"}};
@@ -2064,7 +2064,7 @@ function geminiTurn(userText){
     addXP(xp,"conversación con IA");
     var c=out.correction||{};
     if(c.why){var lab="IA: "+String(c.why).slice(0,60);D().errors[lab]=(D().errors[lab]||0)+1}
-    if(typeof recordNotebook==="function"&&c.fixed)recordNotebook(c.said||userText,c.fixed,c.why||"Corrección de Goutte (IA)",conv.unit);
+    if(typeof recordNotebook==="function"&&c.fixed)recordNotebook(c.said||userText,c.fixed,c.why||"Corrección de Blue (IA)",conv.unit);
     if(typeof enrollSRS==="function"&&c.fixed)enrollSRS(c.fixed,"",conv.unit,1);
     var fb=$("feedback");
     fb.innerHTML="<h4>🫧 Una sola cosa a pulir (método natural)</h4>"+
@@ -2222,7 +2222,7 @@ $("bridgeClear").onclick=function(){
 function renderGeminiStatus(){
   $("geminiStatus").textContent=geminiKey()
     ?"✅ Clave guardada en este navegador. Activa «Conversación libre con IA» en Conversar cuando quieras hablar sin guion."
-    :"Sin clave: Goutte usa su tutor guiado por unidades, que ya corrige y evalúa. La clave es opcional y gratuita.";
+    :"Sin clave: Blue usa su tutor guiado por unidades, que ya corrige y evalúa. La clave es opcional y gratuita.";
   $("geminiKey").value=geminiKey()?"••••••••••••••••":"";
 }
 $("geminiSave").onclick=function(){
@@ -2252,7 +2252,7 @@ $("optShowTr").onchange=function(){
 $("optGemini").onchange=function(){
   settings.gemini=this.checked;saveSettings();
   if(this.checked&&!geminiKey())toast("🤖 Pega tu clave gratuita de Gemini en Ajustes para activar la IA. Sin clave sigo con el tutor guiado.");
-  else if(this.checked)toast("🤖 Conversación libre con IA activada. Escríbele o háblale a Goutte.");
+  else if(this.checked)toast("🤖 Conversación libre con IA activada. Escríbele o háblale a Blue.");
   else toast("🫧 Tutor guiado por unidades activado.");
 };
 $("bubbleListen").onclick=function(){speak(bubbleCurrent.text,bubbleCurrent.lang)};
@@ -2275,7 +2275,7 @@ $("resetBtn").onclick=function(){
   var lang=S.lang;S=defaultState();S.lang=lang;resetArmed=false;
   this.textContent="↺ Empezar de cero";
   lsSet(LS.queue,null);save(false);buildLangs();startUnit(0,true);renderAll();
-  toast("🌱 Empezamos de cero, David. Goutte sigue aquí contigo.");
+  toast("🌱 Empezamos de cero, David. Blue sigue aquí contigo.");
 };
 
 /* ---------- Micrófono: silenciar / activar (siempre accesible) ---------- */
@@ -2295,10 +2295,10 @@ $("micMuteBtn").onclick=function(){
     var mb=$("micBtn");mb.classList.remove("rec");mb.textContent="🎤 Hablar";
     var rb=$("repeatMic");rb.classList.remove("rec");rb.textContent="🎤 Repetir ahora";
     setMood(mood);
-    toast("🔇 Micrófono silenciado. MOTS no escucha nada ni interrumpe; Goutte cierra los ojitos.");
+    toast("🔇 Micrófono silenciado. MOTS no escucha nada ni interrumpe; Blue cierra los ojitos.");
   }else{
     setMood("normal");
-    toast("🎙️ Micrófono activo. Goutte escuchará solo cuando pulses Hablar.");
+    toast("🎙️ Micrófono activo. Blue escuchará solo cuando pulses Hablar.");
   }
 };
 
@@ -2324,7 +2324,7 @@ if(bridgeUrl()){
    1 Entrada comprensible · 2 Chunks · 3 Hablar ya · 4 Shadowing · 5 SRS
    6 Gramática justo a tiempo · 7 Misiones · 8 Cuaderno + diccionario · 9 Can-do */
 var SCENES=[
-["👋🫧☀️","Goutte llega a Gran Canaria"],["🏠👨‍👩‍👧🌊","La casa junto al mar"],["⏰☕🏃","Un día con David"],["☕🥐🛒","En el café del barrio"],["🚆✈️🧭","Perdidos… y encontrados"],["🏘️🌴🤝","Vecinos nuevos"],["🤒💊🫧","Goutte cuida a David"],["💼📺🙋","Un cliente en la tienda"],
+["👋🫧☀️","Blue llega a Gran Canaria"],["🏠👨‍👩‍👧🌊","La casa junto al mar"],["⏰☕🏃","Un día con David"],["☕🥐🛒","En el café del barrio"],["🚆✈️🧭","Perdidos… y encontrados"],["🏘️🌴🤝","Vecinos nuevos"],["🤒💊🫧","Blue cuida a David"],["💼📺🙋","Un cliente en la tienda"],
 ["📸🏖️🌅","Aquel verano"],["💬❤️🎵","Lo que de verdad me gusta"],["🧾🤝🛠️","Un problema, una solución"],["🌦️🌊🌿","El viento de la isla"],["🗣️⚖️💡","Debate en la sobremesa"],["🎬🎧📰","La película que nos tocó"],["🤝💼📈","La entrevista"],["💭✈️🏡","Si pudiera…"],
 ["😏🎭🫧","La sonrisa que decía otra cosa"],["🤝⚖️✍️","El acuerdo"],["📚🔎🧠","Leer entre líneas"],["🎤💼📊","Presentar el proyecto"],["📖🌉✨","Palabras puente"],["😂🎭🏛️","El chiste intraducible"],["🎯🗣️💎","La palabra exacta"],["🏡🫧🏆","El idioma como casa"]];
 var MISSIONS=[
@@ -2481,9 +2481,9 @@ function renderMethodRuta(){
   ensureMethodState();
   var lang=S.lang,cur=currentUnit(lang),due=dueItems(lang).length,nd=nextDue(lang);
   var steps=[
-    ["1 · Escuchar","Historias cortas y diálogos a tu nivel que Goutte actúa, con apoyo visual y subtítulos opcionales."],
+    ["1 · Escuchar","Historias cortas y diálogos a tu nivel que Blue actúa, con apoyo visual y subtítulos opcionales."],
     ["2 · Frases hechas","Chunks útiles desde el día uno para tu vida real: clientes en Worten, viajes, presentarte. Nada de palabras sueltas."],
-    ["3 · Hablar ya","Conversación guiada desde la primera sesión. Goutte corrige UNA cosa cada vez, con cariño."],
+    ["3 · Hablar ya","Conversación guiada desde la primera sesión. Blue corrige UNA cosa cada vez, con cariño."],
     ["4 · Shadowing","Repetir encima de su voz imitando ritmo y entonación, con puntuación."],
     ["5 · Repaso espaciado","Cada frase vuelve en intervalos crecientes (1, 3, 7, 14, 30 días…). La memoria txt guarda qué toca y cuándo."],
     ["6 · Gramática justo a tiempo","Microlecciones de 2 minutos después de hablar, ligadas a tus errores reales y a la unidad. Nunca antes."],
@@ -2502,7 +2502,7 @@ function renderMethodRuta(){
     }).join("")+"</div>"+
     '<h3 style="font-size:19px">📅 Tu sesión de hoy en '+esc(LANGS[lang].name)+"</h3>"+
     '<div class="today-plan">'+
-    '<div class="plan-item"><b>🔁 Repaso espaciado</b><p>'+(due?("<b>"+due+" frase"+(due===1?"":"s")+"</b> te espera"+(due===1?"":"n")+" hoy. Primero repasamos, luego avanzamos."):("Nada vencido hoy. "+(nd?("Próximo repaso: <b>"+esc(nd)+"</b>."):"Aprende una frase y Goutte la programará.")))+'</p><div class="btnrow" style="margin-top:8px"><button class="btn small" type="button" id="todaySrs">Repasar ahora</button></div></div>'+
+    '<div class="plan-item"><b>🔁 Repaso espaciado</b><p>'+(due?("<b>"+due+" frase"+(due===1?"":"s")+"</b> te espera"+(due===1?"":"n")+" hoy. Primero repasamos, luego avanzamos."):("Nada vencido hoy. "+(nd?("Próximo repaso: <b>"+esc(nd)+"</b>."):"Aprende una frase y Blue la programará.")))+'</p><div class="btnrow" style="margin-top:8px"><button class="btn small" type="button" id="todaySrs">Repasar ahora</button></div></div>'+
     '<div class="plan-item"><b>🎬 Historia + conversación</b><p>Unidad '+(cur+1)+" · "+levelOf(cur).id+" «"+esc(UNITS[cur][0])+"»: "+esc(SCENES[cur][1])+". Escucha, habla y haz shadowing.</p>"+'<div class="btnrow" style="margin-top:8px"><button class="btn small" type="button" id="todaySession">Empezar la sesión</button></div></div>'+
     '<div class="plan-item"><b>🎯 Misión y can-do</b><p>Misión: <b>'+esc(MISSIONS[cur][0])+"</b>.<br>"+esc(CANDO[cur])+"</p>"+'<div class="btnrow" style="margin-top:8px"><button class="btn small ghost" type="button" id="todayMission">Ver la misión</button></div></div>'+
     '<div class="plan-item"><b>🧭 Dónde vas</b><p>Marcador can-do: <b>'+esc(markerLabel(lang))+"</b>.<br>Destino: <b>C1 · unidad 24</b>, conversar de todo con tu propia voz.</p></div>"+
@@ -2560,8 +2560,8 @@ var story={idx:0,timers:[]};
 function storyLines(){
   var lang=S.lang,phs=phrasesFor(lang,conv.unit),t=STORY_TXT[lang];
   var lines=[{text:t.intro,tr:t.introTr,scene:SCENES[conv.unit][0],who:"Narradora"}];
-  phs.forEach(function(p,i){lines.push({text:p[0],tr:p[1],scene:SCENES[conv.unit][0],who:i%2?"David (tú, en la historia)":"Goutte actúa"})});
-  lines.push({text:t.end,tr:t.endTr,scene:"🫧✨🏆",who:"Goutte"});
+  phs.forEach(function(p,i){lines.push({text:p[0],tr:p[1],scene:SCENES[conv.unit][0],who:i%2?"David (tú, en la historia)":"Blue actúa"})});
+  lines.push({text:t.end,tr:t.endTr,scene:"🫧✨🏆",who:"Blue"});
   return lines;
 }
 function stopStory(){story.timers.forEach(function(t){clearTimeout(t)});story.timers=[]}
@@ -2571,7 +2571,7 @@ function renderStory(){
   var lines=storyLines(),i=Math.min(story.idx,lines.length-1),line=lines[i];
   var done=!!D().storiesDone[conv.unit];
   box.innerHTML="<h3>1 · Escuchar primero: historia a tu nivel</h3>"+
-    '<p class="muted" style="margin-top:0">Entrada comprensible: Goutte actúa «<b>'+esc(SCENES[conv.unit][1])+"</b>» (unidad "+(conv.unit+1)+") con apoyo visual. Entiende el conjunto sin traducir palabra por palabra; los subtítulos son opcionales."+(done?" <b>✓ Historia escuchada.</b>":"")+"</p>"+
+    '<p class="muted" style="margin-top:0">Entrada comprensible: Blue actúa «<b>'+esc(SCENES[conv.unit][1])+"</b>» (unidad "+(conv.unit+1)+") con apoyo visual. Entiende el conjunto sin traducir palabra por palabra; los subtítulos son opcionales."+(done?" <b>✓ Historia escuchada.</b>":"")+"</p>"+
     '<div class="story-scene" aria-hidden="true">'+esc(line.scene)+"</div>"+
     '<p class="story-line">«'+esc(line.text)+'»</p>'+
     (settings.showTr?'<p class="story-sub"><b>'+esc(line.who)+":</b> "+esc(line.tr)+"</p>":'<p class="story-sub"><b>'+esc(line.who)+"</b> · subtítulos ocultos: escucha y mira la escena 👀</p>")+
@@ -2579,7 +2579,7 @@ function renderStory(){
     '<div class="btnrow" style="justify-content:center">'+
     '<button class="btn small ghost" type="button" id="storyPrev" '+(i===0?"disabled":"")+">← Anterior</button>"+
     '<button class="btn small" type="button" id="storyListen">🔊 Escuchar esta línea</button>'+
-    '<button class="btn small coral" type="button" id="storyPlay">▶ Goutte actúa la historia</button>'+
+    '<button class="btn small coral" type="button" id="storyPlay">▶ Blue actúa la historia</button>'+
     '<button class="btn small ghost" type="button" id="storySubs">'+(settings.showTr?"🙈 Ocultar subtítulos":"👀 Mostrar subtítulos")+"</button>"+
     '<button class="btn small ghost" type="button" id="storyNext" '+(i>=lines.length-1?"disabled":"")+">Siguiente →</button></div>";
   $("storyPrev").onclick=function(){stopStory();story.idx=Math.max(0,story.idx-1);renderStory()};
@@ -2603,7 +2603,7 @@ function renderStory(){
       story.timers.push(t);
       delay+=Math.max(2400,l.text.length*95/(settings.rate||0.9));
     });
-    toast("🎬 Goutte actúa la historia. Solo escucha y mira: así empiezan los niños.");
+    toast("🎬 Blue actúa la historia. Solo escucha y mira: así empiezan los niños.");
   };
 }
 function finishStory(){
@@ -2652,7 +2652,7 @@ function missionGoals(mode){
   return mode==="cando"?phs:[phs[0],phs[2],phs[3]];
 }
 function startMission(){mission={mode:"mission",step:0,scores:[],feedback:""};renderMissionCard();
-  addMsg("tutor",MISSIONS[conv.unit][0]+": "+MISSIONS[conv.unit][1],"Misión de vida real. Goutte hace el otro papel; tú respondes hablando.",S.lang);setMood("question")}
+  addMsg("tutor",MISSIONS[conv.unit][0]+": "+MISSIONS[conv.unit][1],"Misión de vida real. Blue hace el otro papel; tú respondes hablando.",S.lang);setMood("question")}
 function startCanDo(){mission={mode:"cando",step:0,scores:[],feedback:""};renderMissionCard();
   addMsg("tutor","Evaluación can-do: sostén el diálogo sin mirar el modelo.","Si tu media es 55 o más, superas la unidad hablando. Sin examen escrito.",S.lang);setMood("question")}
 function renderMissionCard(){
@@ -2674,7 +2674,7 @@ function renderMissionCard(){
     html+='<div style="margin-top:16px"><div class="stepdots">'+goals.map(function(_,i){
         return '<i class="'+(i<mission.step?"done":i===mission.step?"on":"")+'"></i>'}).join("")+"</div>"+
       "<p class=\"muted\" style=\"margin:0\"><b>"+(mission.mode==="cando"?"🎯 Can-do":"🎬 Misión")+" · turno "+(mission.step+1)+" de "+goals.length+".</b> "+
-      (mission.mode==="cando"?"Sin modelo: di en "+esc(LANGS[S.lang].name)+" algo que signifique:":"Goutte espera que digas en "+esc(LANGS[S.lang].name)+":")+"</p>"+
+      (mission.mode==="cando"?"Sin modelo: di en "+esc(LANGS[S.lang].name)+" algo que signifique:":"Blue espera que digas en "+esc(LANGS[S.lang].name)+":")+"</p>"+
       '<p class="placement-q">«'+esc(g[1])+'»</p>'+
       '<textarea class="method-input" id="missionInput" rows="2" placeholder="Habla con el micrófono o escribe tu respuesta…" aria-label="Tu respuesta de la misión"></textarea>'+
       '<div class="btnrow" style="margin-top:10px"><button class="btn small coral" type="button" id="missionMic">🎤 Hablar</button>'+
@@ -2765,7 +2765,7 @@ function renderGrammar(){
     '<div class="grid2"><div class="plan-item"><b>🧩 La regla en una frase</b><p><b>'+esc(UNITS[u][2])+"</b>.<br>Ejemplo que ya sabes decir: «"+esc(ph[0])+"» <span class=\"muted\">("+esc(ph[1])+")</span></p></div>"+
     '<div class="plan-item"><b>📓 Desde tu cuaderno</b><p>'+
     (err?('Dijiste <span class="said">'+esc(err.said)+'</span> → mejor <span class="fixed">'+esc(err.fixed)+"</span>.<br>"+esc(err.why))
-        :"Aún no hay errores en esta unidad: conversa primero y Goutte traerá aquí tu frase real para pulirla.")+
+        :"Aún no hay errores en esta unidad: conversa primero y Blue traerá aquí tu frase real para pulirla.")+
     "</p></div></div>"+
     '<div class="btnrow" style="margin-top:14px;align-items:center"><button class="btn small ghost" type="button" id="grammarTimerBtn">⏱️ Empezar los 2 minutos</button>'+
     '<span class="micro-timer" id="grammarClock">'+Math.floor(grammarSecs/60)+":"+String(grammarSecs%60).padStart(2,"0")+"</span>"+
@@ -2813,7 +2813,7 @@ function renderSRS(){
   var html="<h3>7 · Repaso espaciado de hoy (SRS)</h3>"+
     '<p class="muted" style="margin-top:0">Cada frase y cada error de tu cuaderno vuelve en intervalos crecientes: hoy, mañana, 3, 7, 14, 30 días… Tu <b>MOTS_memoria.txt</b> guarda qué toca repasar y cuándo, por idioma. '+
     (total?("<b>"+due.length+" para hoy</b> de "+total+" en tu memoria"+(nd&&!due.length?(" · próximo: <b>"+esc(nd)+"</b>"):"")+".")
-          :"Aún no hay frases programadas: aprende un chunk o escucha la historia y Goutte las programará.")+"</p>";
+          :"Aún no hay frases programadas: aprende un chunk o escucha la historia y Blue las programará.")+"</p>";
   if(due.length){
     var it=due[0];
     html+='<div class="srs-card"><div class="cat" style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-d)">Di en '+esc(LANGS[S.lang].name)+" · caja "+(it.box+1)+" · unidad "+(it.unit+1)+"</div>"+
@@ -2857,7 +2857,7 @@ function renderSRS(){
     toast("🔁 Frases de la unidad programadas para hoy y en intervalos crecientes.");
   };
   $("srsAddErrors").onclick=function(){
-    if(!D().notebook.length){toast("📓 Tu cuaderno está vacío todavía: conversa y Goutte anotará lo que pulir.");return}
+    if(!D().notebook.length){toast("📓 Tu cuaderno está vacío todavía: conversa y Blue anotará lo que pulir.");return}
     D().notebook.forEach(function(e){enrollSRS(e.fixed,"",e.unit,0,e.why||"Corrige tu frase")});
     srsUi.revealed=false;save();renderSRS();renderSessionFlow();
     toast("📓 Tu cuaderno vuelve hoy en el repaso. Cada error, una frase que se queda.");
@@ -2899,7 +2899,7 @@ function renderMethodProgress(){
       return '<div class="notebook-row"><span class="said">'+esc(e.said)+'</span> → <span class="fixed">'+esc(e.fixed)+"</span>"+
         '<br><span class="muted">'+esc(e.why)+" · unidad "+(e.unit+1)+" · "+esc(e.date)+(e.count>1?" · "+e.count+"×":"")+"</span> "+
         '<button class="iconbtn" type="button" data-note-listen="'+esc(e.fixed)+'">🔊</button></div>';
-    }).join(""):'<p class="muted">Todavía vacío. Conversa con Goutte: cada corrección amable quedará aquí.</p>')+
+    }).join(""):'<p class="muted">Todavía vacío. Conversa con Blue: cada corrección amable quedará aquí.</p>')+
     "</div>"+
     '<div class="card"><h3>📚 Diccionario personal</h3>'+
     '<p class="muted" style="margin-top:0">'+d.dictionary.length+" frases tuyas en "+esc(LANGS[lang].name)+", guardadas en la memoria y programadas en el SRS. Añade las que oigas en tu vida real:</p>"+
@@ -3063,7 +3063,7 @@ showFeedback=function(ev,answer){
   _showFeedback(ev,answer);
   ensureMethodState();
   if(ev.score<90&&(ev.notes.length||ev.miss.length))
-    recordNotebook(answer,ev.model,ev.oneThing||"Corrección de Goutte",conv.unit);
+    recordNotebook(answer,ev.model,ev.oneThing||"Corrección de Blue",conv.unit);
   enrollSRS(ev.model,ev.modelTr,conv.unit,ev.score>=70?1:0);
   addDictionary(ev.model,ev.modelTr,conv.unit);
 };
@@ -3079,7 +3079,7 @@ $("shadowBtn").onclick=function(){
   var ph=phrasesFor(S.lang,conv.unit)[repeat.idx%4];
   setBubble(ph[0],ph[1],S.lang);
   speak(ph[0],S.lang);
-  toast("🎧 Repite ENCIMA de Goutte, imitando su ritmo. Con auriculares, mejor.");
+  toast("🎧 Repite ENCIMA de Blue, imitando su ritmo. Con auriculares, mejor.");
   setTimeout(function(){
     recognize(function(text,conf){
       var sim=similarity(text,ph[0]);
@@ -3104,7 +3104,7 @@ save(false);
 </script>
 <script>
 "use strict";
-/* ===== Goutte al frente: bienvenida hablada + compañera flotante =====
+/* ===== Blue al frente: bienvenida hablada + compañero flotante =====
    Capa aditiva: envuelve setMood/speak/renderAll/save/switchTab/
    switchLanguage/applyMicUI/showFeedback sin cambiar su lógica. La
    bienvenida y la flotante reutilizan los visemas (visemeFor/MOUTHS),
@@ -3171,9 +3171,9 @@ function animateFigureMouths(text){
     }
   },105);
 }
-var _speakGoutte=speak;
+var _speakBlue=speak;
 speak=function(text,lang){
-  var u=_speakGoutte(text,lang);
+  var u=_speakBlue(text,lang);
   if(text)animateFigureMouths(text);
   return u;
 };
@@ -3220,19 +3220,19 @@ function goutteNextStep(){
   var streak=d.streak+(d.streak===1?" día":" días");
   if(due>0)return{
     text:"¿Empezamos repasando, David? Tienes "+due+(due===1?" frase vencida":" frases vencidas")+" en "+LANGS[lang].name+" y una racha de "+streak+". Te llevo y las hacemos juntos, sin prisa.",
-    primaryLabel:"🔁 Repasar con Goutte",primaryAction:goSRS,
+    primaryLabel:"🔁 Repasar con Blue",primaryAction:goSRS,
     secondaryLabel:"🎬 Mi misión de hoy",secondaryAction:goMissionToday};
   if(missionDone&&!canDoDone)return{
     text:"¡Ya hiciste la misión de la unidad "+(u+1)+", David! ¿Seguimos con tu evaluación can-do hablando? Yo sostengo el diálogo contigo: «"+CANDO[u]+"»",
-    primaryLabel:"🎯 Evaluación can-do con Goutte",primaryAction:goCanDo,
+    primaryLabel:"🎯 Evaluación can-do con Blue",primaryAction:goCanDo,
     secondaryLabel:"💬 Conversar",secondaryAction:goTalk};
   if(canDoDone&&u>=23)return{
     text:"¡Ruta A1 → C1 superada hablando, David! 🏆 ¿Conversamos de lo que quieras o miramos tu ruta completa?",
-    primaryLabel:"💬 Conversar con Goutte",primaryAction:goTalk,
+    primaryLabel:"💬 Conversar con Blue",primaryAction:goTalk,
     secondaryLabel:"🗺️ Ver mi ruta",secondaryAction:goRoute};
   if(unitPct(lang,u)>=75&&!missionDone)return{
     text:"¿Seguimos con tu misión de hoy, David? Es «"+MISSIONS[u][0]+"» (unidad "+(u+1)+" · "+levelOf(u).id+"). Yo hago el otro papel y tú hablas.",
-    primaryLabel:"🎬 Empezar la misión con Goutte",primaryAction:goMission,
+    primaryLabel:"🎬 Empezar la misión con Blue",primaryAction:goMission,
     secondaryLabel:"💬 Conversar antes",secondaryAction:goTalk};
   if(unitPct(lang,u)>0||(d.lesson&&d.lesson.messages&&d.lesson.messages.length))return{
     text:"¿Seguimos con tu misión de hoy, David? Vas por la unidad "+(u+1)+" · "+levelOf(u).id+" «"+UNITS[u][0]+"» en "+LANGS[lang].name+", con racha de "+streak+". Yo te llevo: historia, frases y a hablar.",
@@ -3275,11 +3275,11 @@ $("gfSecondary").onclick=function(){
   setTimeout(function(){updateCompanion(false)},120);
 };
 
-/* ---------- Bienvenida: Goutte grande al frente, saludando ---------- */
+/* ---------- Bienvenida: Blue grande al frente, saludando ---------- */
 function updateWelcomeText(){
   var lang=LANGS[S.lang],u=currentUnit(S.lang),due=0;
   try{due=dueItems(S.lang).length}catch(e){}
-  $("gwHello").textContent="¡Hola, David! Soy Goutte. "+lang.hello;
+  $("gwHello").textContent="¡Hola, David! Soy Blue. "+lang.hello;
   $("gwSub").textContent="Estoy aquí contigo, flotando a tu lado. Hoy en "+lang.name+": unidad "+(u+1)+" · "+levelOf(u).id+" «"+UNITS[u][0]+"»"+
     (due?(", y "+due+(due===1?" repaso vencido":" repasos vencidos")+" que hacemos primero"):"")+
     ". Racha: "+D().streak+(D().streak===1?" día":" días")+". No busques por dónde ir: tócame, te saludo y te llevo paso a paso.";
@@ -3294,7 +3294,7 @@ function greetAloud(){
   revealWelcomeChoices();
   try{sessionStorage.setItem("mots_goutte_greeted","1")}catch(e){}
   setMood("happy");
-  var es="¡Hola, David! Soy Goutte, tu amiga de aprendizaje. Sígueme y hablamos paso a paso.";
+  var es="¡Hola, David! Soy Blue, tu amigo de aprendizaje. Sígueme y hablamos paso a paso.";
   var target=LANGS[S.lang].hello,secondDone=false;
   function second(){
     if(secondDone||!welcomeOpen)return;
@@ -3309,10 +3309,10 @@ function greetAloud(){
 }
 function applyFloatState(){
   goutteFloatEl.classList.toggle("is-minimized",!!floatState.minimized);
-  $("gfName").textContent=floatState.minimized?"Goutte · guía":"Goutte · conversar";
+  $("gfName").textContent=floatState.minimized?"Blue · guía":"Blue · conversar";
   $("gfSlime").setAttribute("aria-label",floatState.minimized
-    ?"Goutte minimizada: tocar para abrir su guía; arrastrar para moverla de sitio"
-    :"Goutte: tocar para conversar con ella; arrastrar para moverla de sitio");
+    ?"Blue minimizada: tocar para abrir su guía; arrastrar para moverla de sitio"
+    :"Blue: tocar para conversar con él; arrastrar para moverla de sitio");
   if(typeof floatState.x==="number"&&typeof floatState.y==="number"){
     goutteFloatEl.style.left=floatState.x+"px";
     goutteFloatEl.style.top=floatState.y+"px";
@@ -3421,13 +3421,13 @@ $("gfSlime").onclick=function(){
   });
   window.addEventListener("resize",function(){clampFloatPosition()});
 })();
-/* Al escribir, Goutte se hace burbuja para no tapar el teclado ni Enviar */
+/* Al escribir, Blue se hace burbuja para no tapar el teclado ni Enviar */
 document.addEventListener("focusin",function(ev){
   if(welcomeOpen||goutteFloatEl.hidden||floatState.minimized)return;
   if(ev.target.matches&&ev.target.matches("input,textarea,select")){
     autoMinimized=true;
     goutteFloatEl.classList.add("is-minimized");
-    $("gfName").textContent="Goutte · guía";
+    $("gfName").textContent="Blue · guía";
   }
 });
 document.addEventListener("focusout",function(ev){
@@ -3469,26 +3469,26 @@ if(!goutteReducedMotion){
 }
 
 /* ---------- Reacciones y guía: envolturas sobre lo existente ---------- */
-var _setMoodGoutte=setMood;
+var _setMoodBlue=setMood;
 setMood=function(m){
-  _setMoodGoutte(m);
+  _setMoodBlue(m);
   syncFigureMood(m);
   if(welcomeOpen||goutteFloatEl.hidden||settings.micMuted)return;
   if(m==="happy")companionSay("¡Eso es, David! 🌟 Así suena tu "+LANGS[S.lang].name+". ¿Seguimos? Te propongo el siguiente paso aquí abajo.");
   else if(m==="correct")companionSay("Sin miedo, David: así se aprende. 🌱 Una sola cosa a pulir y seguimos juntos, paso a paso.");
 };
-var _showFeedbackGoutte=showFeedback;
+var _showFeedbackBlue=showFeedback;
 showFeedback=function(ev,answer){
-  _showFeedbackGoutte(ev,answer);
+  _showFeedbackBlue(ev,answer);
   if(ev.score>=70)companionSay("¡Brillante, David! "+ev.score+"/100. 🌟 Cuando quieras, seguimos con la siguiente frase.");
   else if(ev.score>=45)companionSay("¡Muy bien encaminado, David! "+ev.score+"/100. 💪 Pulimos una sola cosa: "+(ev.oneThing||"repite el modelo en voz alta una vez."));
   else companionSay("Sin miedo, David: "+ev.score+"/100 es un comienzo, no un examen. 🌱 Escucha el modelo, repítelo encima de mi voz y reinténtalo conmigo.");
 };
-var _switchLanguageGoutte=switchLanguage;
+var _switchLanguageBlue=switchLanguage;
 switchLanguage=function(lang){
   var from=S.lang;
   var hadLesson=!!(D(lang).lesson&&D(lang).lesson.messages&&D(lang).lesson.messages.length);
-  _switchLanguageGoutte(lang);
+  _switchLanguageBlue(lang);
   if(S.lang===from)return;
   updateWelcomeText();
   if(welcomeOpen)return;
@@ -3501,25 +3501,25 @@ switchLanguage=function(lang){
   /* si retomó una lección, el saludo en el nuevo idioma lo da esta capa */
   if(settings.autoSpeak&&hadLesson)speak(LANGS[lang].hello,lang);
 };
-var _applyMicUIGoutte=applyMicUI;
+var _applyMicUIBlue=applyMicUI;
 applyMicUI=function(){
-  _applyMicUIGoutte();
+  _applyMicUIBlue();
   syncFigureMood(mood);
   if(welcomeOpen||goutteFloatEl.hidden)return;
   if(settings.micMuted)companionSay("Ojitos cerrados, David: micrófono silenciado. 🔇 No te escucho nada; puedes escribirme o reactivarlo cuando quieras.");
   else companionSay("Ojitos abiertos. 🎙️ Te escucho solo cuando pulses «Hablar». ¿Seguimos con tu misión de hoy?");
 };
-var _renderAllGoutte=renderAll;
-renderAll=function(){_renderAllGoutte();updateCompanion(false)};
-var _saveGoutte=save;
-save=function(push){_saveGoutte(push);updateCompanion(false)};
-var _switchTabGoutte=switchTab;
-switchTab=function(panelId){_switchTabGoutte(panelId);updateCompanion(false)};
+var _renderAllBlue=renderAll;
+renderAll=function(){_renderAllBlue();updateCompanion(false)};
+var _saveBlue=save;
+save=function(push){_saveBlue(push);updateCompanion(false)};
+var _switchTabBlue=switchTab;
+switchTab=function(panelId){_switchTabBlue(panelId);updateCompanion(false)};
 
 /* Tono de guía también en los botones principales existentes */
-$("continueBtn").textContent="🫧 Goutte: seguir mi misión de hoy";
+$("continueBtn").textContent="🫧 Blue: seguir mi misión de hoy";
 $("continueBtn").onclick=function(){goMissionToday()};
-$("rutaContinue").textContent="🫧 Goutte, llévame a mi unidad actual";
+$("rutaContinue").textContent="🫧 Blue, llévame a mi unidad actual";
 $("rutaContinue").onclick=function(){goMissionToday()};
 $("moodText").textContent="Estoy aquí contigo: me estiro cuando pregunto, me inclino cuando te escucho, reboto cuando aciertas y mi boca sigue cada sonido. Tras la bienvenida me quedo flotando a tu lado en todas las pantallas.";
 
@@ -3534,7 +3534,7 @@ try{
     sessionStorage.getItem("mots_goutte_greeted")==="1";
 }catch(e){}
 if(goutteAlreadyInteracted)greetAloud(); /* ya hubo gesto: saluda al entrar */
-window.GoutteCompanion={
+window.BlueCompanion={
   greetAloud:greetAloud,
   dismissWelcome:dismissWelcome,
   updateCompanion:updateCompanion,
@@ -3588,7 +3588,7 @@ window.GoutteCompanion={
     var has=!!geminiKey();
     $("cfgGeminiStatus").textContent=has
       ?"✅ Clave guardada en este navegador. Activa la conversación libre cuando quieras hablar sin guion."
-      :"Sin clave: Goutte usa su tutor guiado por unidades, que ya corrige y evalúa. La clave es opcional y gratuita.";
+      :"Sin clave: Blue usa su tutor guiado por unidades, que ya corrige y evalúa. La clave es opcional y gratuita.";
     if(document.activeElement!==$("cfgGeminiKey"))
       $("cfgGeminiKey").value=has?"••••••••••••••••":"";
   }
@@ -3671,11 +3671,11 @@ window.GoutteCompanion={
     settings.gemini=this.checked;saveSettings();
     var og=$("optGemini");if(og)og.checked=this.checked;
     if(this.checked&&!geminiKey())toast("🤖 Pega tu clave gratuita de Gemini aquí arriba para activar la IA. Sin clave sigo con el tutor guiado.");
-    else if(this.checked)toast("🤖 Conversación libre con IA activada. Escríbele o háblale a Goutte.");
+    else if(this.checked)toast("🤖 Conversación libre con IA activada. Escríbele o háblale a Blue.");
     else toast("🫧 Tutor guiado por unidades activado.");
   };
 
-  /* --- Voz de Goutte: se aplica al instante --- */
+  /* --- Voz de Blue: se aplica al instante --- */
   $("cfgVoiceSel").onchange=function(){
     settings.voice=this.value;saveSettings();
     var vs=$("voiceSel");if(vs)vs.value=this.value;
@@ -3719,9 +3719,9 @@ window.GoutteCompanion={
   };
   $("cfgWelcomeMode").onchange=function(){
     settings.welcomeMode=this.value;saveSettings();
-    toast(this.value==="never"?"🤫 Sin bienvenida: entrarás directo y Goutte te acompañará flotando."
-      :this.value==="daily"?"🌅 Goutte te saludará solo la primera vez de cada día."
-      :"🫧 Goutte te dará la bienvenida cada vez que entres.");
+    toast(this.value==="never"?"🤫 Sin bienvenida: entrarás directo y Blue te acompañará flotando."
+      :this.value==="daily"?"🌅 Blue te saludará solo la primera vez de cada día."
+      :"🫧 Blue te dará la bienvenida cada vez que entres.");
   };
 
   /* --- Lectura --- */
@@ -3788,5 +3788,628 @@ window.GoutteCompanion={
 })();
 
 </script>
+<!-- ===== BLUE A PANTALLA COMPLETA: la conversación ES la lección (estilo videollamada) ===== -->
+<style>
+.goutte-welcome,.goutte-float{display:none!important}
+body:not(.route-open) .wrap{display:none!important}
+body.route-open #blueScene{display:none!important}
+.toast{z-index:130!important}
+#blueScene{position:fixed;inset:0;z-index:80;overflow:hidden;display:flex;flex-direction:column;
+ background:radial-gradient(120% 90% at 50% 0%,#bff3ff 0%,#7fd8f2 34%,#3aa7d6 62%,#1668a8 100%);
+ font-family:inherit;color:#07304a}
+#blueScene .b-depth{position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(60% 42% at 50% 68%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),
+ radial-gradient(38% 30% at 82% 16%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),
+ radial-gradient(30% 24% at 12% 24%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+#blueScene .b-bubble{position:absolute;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.18) 55%,rgba(255,255,255,.05));
+ border:1.5px solid rgba(255,255,255,.55);animation:bRise linear infinite;opacity:.75}
+@keyframes bRise{0%{transform:translateY(12vh) translateX(0)}50%{transform:translateY(-46vh) translateX(14px)}100%{transform:translateY(-108vh) translateX(-10px)}}
+#blueTop{position:relative;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+ padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px}
+#blueTop .b-brand{font-weight:900;letter-spacing:.14em;color:#fff;text-shadow:0 2px 10px rgba(0,60,100,.45);margin-right:2px}
+#blueTop button{border:1.5px solid rgba(255,255,255,.65);background:rgba(255,255,255,.22);color:#fff;
+ backdrop-filter:blur(8px);border-radius:999px;padding:7px 11px;font-weight:800;font-size:13.5px;min-height:40px;cursor:pointer}
+#blueTop button[aria-pressed="true"]{background:#fff;color:#0b6ea8;border-color:#fff}
+#blueTop .b-spacer{flex:1}
+#blueStage{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;padding:0 14px}
+#blueName{color:#fff;font-weight:900;font-size:15px;letter-spacing:.06em;text-shadow:0 2px 10px rgba(0,60,100,.5);margin-bottom:2px}
+#blueFigure{width:min(74vw,420px);max-height:46dvh;line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ transform-origin:50% 94%;animation:bFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 22px 26px rgba(0,70,110,.35))}
+#blueFigure svg{width:100%;height:auto;max-height:46dvh;overflow:visible}
+@keyframes bFloat{0%,100%{transform:translateY(0) scale(1,1)}32%{transform:translateY(-14px) scale(.965,1.045)}58%{transform:translateY(-4px) scale(1.02,.985)}76%{transform:translateY(2px) scale(1.045,.945)}}
+#blueFigure.speaking{animation:bSpeak .42s ease-in-out infinite}
+@keyframes bSpeak{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-6px) scale(1.055,.925)}62%{transform:translateY(-10px) scale(.965,1.06)}}
+#blueFigure.listening{animation:bListen 1.1s ease-in-out infinite}
+@keyframes bListen{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) scale(1.02,.98)}}
+#blueFigure.celebrate{animation:bCeleb .8s ease-in-out 2}
+@keyframes bCeleb{0%{transform:scale(1.08,.87)}35%{transform:translateY(-38px) scale(.92,1.12)}65%{transform:scale(1.1,.85)}100%{transform:scale(1,1)}}
+#blueFigure .b-eye{transform-box:fill-box;transform-origin:center;transition:transform .12s}
+#blueFigure.blinking .b-eye,#blueFigure.eyes-closed .b-eye{transform:scaleY(.08)}
+#blueFigure.happy-eyes .b-eye{transform:scaleY(.22)}
+#blueFigure .b-gaze{transition:transform .18s ease-out}
+#blueSub{position:relative;z-index:5;margin:8px 12px 0;background:rgba(4,48,74,.72);color:#fff;border-radius:18px;
+ padding:12px 16px;backdrop-filter:blur(10px);box-shadow:0 14px 34px rgba(0,50,85,.35);max-width:720px;width:calc(100% - 24px);align-self:center}
+#blueSubText{font-size:clamp(18px,4.6vw,23px);font-weight:800;line-height:1.32;margin:0}
+#blueSubTr{font-size:14.5px;opacity:.88;margin:5px 0 0;line-height:1.35}
+#blueSubTr[hidden]{display:none}
+#blueUser{position:relative;z-index:5;align-self:center;margin:8px 12px 0;max-width:720px;width:calc(100% - 24px);
+ background:rgba(255,255,255,.94);border-radius:16px;padding:10px 14px;box-shadow:0 10px 26px rgba(0,50,85,.28);cursor:pointer}
+#blueUser[hidden]{display:none}
+#blueUser .bu-main{font-weight:800;font-size:16px}
+#blueUser .bu-score{float:right;background:#0b8a6e;color:#fff;border-radius:999px;padding:2px 10px;font-weight:900;font-size:13.5px}
+#blueUser .bu-detail{font-size:14px;color:#33566b;margin-top:6px;line-height:1.45}
+#blueUser .bu-detail[hidden]{display:none}
+#blueControls{position:relative;z-index:5;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));
+ display:flex;flex-direction:column;gap:9px;align-items:center}
+#blueModes{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+#blueModes button{border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.2);color:#fff;border-radius:999px;
+ padding:8px 13px;font-weight:800;font-size:13.5px;min-height:40px;cursor:pointer;backdrop-filter:blur(8px)}
+#blueModes button[aria-pressed="true"]{background:#fff;color:#0b6ea8}
+#blueTalkRow{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;max-width:720px}
+#blueMicBtn{flex:none;width:82px;height:82px;border-radius:50%;border:4px solid rgba(255,255,255,.85);cursor:pointer;
+ background:radial-gradient(circle at 34% 28%,#7df0d4,#12b886 58%,#0a7d5c);color:#fff;font-size:34px;
+ box-shadow:0 16px 34px rgba(0,80,60,.45);transition:transform .15s}
+#blueMicBtn:active{transform:scale(.94)}
+#blueMicBtn.rec{background:radial-gradient(circle at 34% 28%,#ffb3a3,#f0442e 58%,#b51f10);animation:bPulse 1s ease-in-out infinite}
+@keyframes bPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,68,46,.55)}50%{box-shadow:0 0 0 18px rgba(240,68,46,0)}}
+#blueMicBtn:disabled{opacity:.55}
+#blueTalkLabel{color:#fff;font-weight:900;text-shadow:0 2px 10px rgba(0,60,100,.55);font-size:15px;text-align:center}
+#blueTextRow{display:flex;gap:8px;width:100%;max-width:720px}
+#blueText{flex:1;min-width:0;border:0;border-radius:999px;padding:13px 17px;font-size:16px;background:rgba(255,255,255,.96);
+ box-shadow:0 10px 24px rgba(0,50,85,.25);color:#07304a}
+#blueSend,#blueHint{border:0;border-radius:999px;padding:0 17px;font-weight:900;min-height:48px;cursor:pointer;
+ background:#fff;color:#0b6ea8;box-shadow:0 10px 24px rgba(0,50,85,.25)}
+#blueHint{background:rgba(255,255,255,.25);color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+#blueSummary{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:18px;background:rgba(3,42,68,.45);backdrop-filter:blur(4px)}
+#blueSummary[hidden]{display:none}
+#blueSummary .bs-card{background:#fff;border-radius:26px;padding:24px;max-width:520px;width:100%;box-shadow:0 30px 70px rgba(0,40,70,.5);text-align:center}
+#blueSummary h2{margin:4px 0 8px}
+#blueSummary p{line-height:1.5;color:#33566b}
+#blueSummary .bs-xp{font-size:34px;font-weight:900;color:#0a7d5c}
+#blueSummary .bs-btns{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+#blueSummary button{border:0;border-radius:999px;padding:14px;font-weight:900;font-size:16px;cursor:pointer;background:#0b8a6e;color:#fff}
+#blueSummary button.ghost{background:#e7f4f8;color:#0b6ea8}
+#backToBlue{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;border:0;border-radius:999px;
+ padding:14px 19px;font-weight:900;font-size:15.5px;background:linear-gradient(135deg,#19c2d8,#0b6ea8);color:#fff;
+ box-shadow:0 16px 36px rgba(0,70,110,.45);cursor:pointer}
+#backToBlue[hidden]{display:none}
+@media(max-height:640px){#blueFigure{width:min(56vw,300px)}#blueFigure svg{max-height:36dvh}}
+@media(prefers-reduced-motion:reduce){#blueFigure,#blueScene .b-bubble{animation:none!important}}
+</style>
+
+<div id="blueScene" aria-label="Videollamada con Blue, tu amigo slime tutor">
+  <div class="b-depth" aria-hidden="true"></div>
+  <div id="blueTop">
+    <span class="b-brand">MOTS</span>
+    <span id="blueLangs" role="group" aria-label="Idioma del curso"></span>
+    <span class="b-spacer"></span>
+    <button id="blueRouteBtn" type="button" title="Ver tu ruta A1 a C1">🗺️ Mi ruta</button>
+    <button id="blueMicMute" type="button" aria-pressed="false" title="Silenciar o activar el micrófono">🎙️</button>
+    <button id="blueCfgBtn" type="button" title="Configuración: clave, voz, velocidad y más">⚙️ Configuración</button>
+  </div>
+
+  <div id="blueStage">
+    <div id="blueName">🫧 BLUE · tu amigo de aprendizaje</div>
+    <div id="blueFigure" role="img" aria-label="Blue, el slime azul, flotando frente a ti" title="Toca a Blue para que te hable">
+      <svg viewBox="0 0 240 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="blueBodyG" cx="38%" cy="24%" r="90%">
+            <stop offset="0%" stop-color="#d6fbff"/><stop offset="38%" stop-color="#6fd7f7"/><stop offset="78%" stop-color="#2b9fe8"/><stop offset="100%" stop-color="#1668c9"/>
+          </radialGradient>
+          <radialGradient id="blueCheekG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff9d8a" stop-opacity=".95"/><stop offset="100%" stop-color="#ff9d8a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="189" rx="78" ry="10" fill="#063a5e" opacity=".28"/>
+        <path d="M120 8 C172 8 210 62 210 121 C210 164 173 187 120 187 C67 187 30 164 30 121 C30 62 68 8 120 8 Z" fill="url(#blueBodyG)"/>
+        <ellipse cx="79" cy="54" rx="29" ry="15" fill="#fff" opacity=".6" transform="rotate(-24 79 54)"/>
+        <circle cx="61" cy="96" r="7" fill="#fff" opacity=".4"/>
+        <circle cx="183" cy="144" r="9" fill="#fff" opacity=".3"/>
+        <circle cx="192" cy="80" r="5" fill="#fff" opacity=".45"/>
+        <ellipse id="blueCheekL" cx="68" cy="131" rx="19" ry="11" fill="url(#blueCheekG)" opacity=".55"/>
+        <ellipse id="blueCheekR" cx="172" cy="131" rx="19" ry="11" fill="url(#blueCheekG)" opacity=".55"/>
+        <g class="b-gaze" id="blueGaze">
+          <path id="blueBrowL" d="M74 91 Q90 83 106 90" stroke="#083a5e" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <path id="blueBrowR" d="M134 90 Q150 83 166 91" stroke="#083a5e" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <g class="b-eye"><ellipse cx="90" cy="113" rx="10" ry="14" fill="#06304e"/><circle cx="93.5" cy="107" r="3.6" fill="#fff"/></g>
+          <g class="b-eye"><ellipse cx="150" cy="113" rx="10" ry="14" fill="#06304e"/><circle cx="153.5" cy="107" r="3.6" fill="#fff"/></g>
+        </g>
+        <path id="blueMouth" d="M103 139 Q120 154 137 139" stroke="#06304e" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse id="blueMouthOpen" cx="120" cy="146" rx="11" ry="0" fill="#06304e"/>
+        <g id="blueSparkles" opacity="0" fill="#ffd166">
+          <path d="M24 56 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/>
+          <path d="M210 38 l3.4 8.6 8.6 3.4 -8.6 3.4 -3.4 8.6 -3.4 -8.6 -8.6 -3.4 8.6 -3.4 Z"/>
+          <path d="M200 150 l3 7.6 7.6 3 -7.6 3 -3 7.6 -3 -7.6 -7.6 -3 7.6 -3 Z"/>
+        </g>
+        <text id="blueQmark" x="196" y="52" font-size="38" font-weight="900" fill="#ff7a66" opacity="0">?</text>
+      </svg>
+    </div>
+  </div>
+
+  <div id="blueSub" aria-live="polite">
+    <p id="blueSubText">¡Hola, David! Soy Blue, tu amigo slime. 🫧</p>
+    <p id="blueSubTr">Tócame o pulsa el micrófono y hablamos. Yo te introduzco en el tema conversando, sin menús aburridos.</p>
+  </div>
+  <div id="blueUser" hidden title="Toca para ver tu corrección y tu nota">
+    <span class="bu-score" id="blueUserScore"></span>
+    <div class="bu-main" id="blueUserText"></div>
+    <div class="bu-detail" id="blueUserDetail" hidden></div>
+  </div>
+
+  <div id="blueControls">
+    <div id="blueModes" role="group" aria-label="Modo de conversación">
+      <button type="button" data-blue-mode="lesson" aria-pressed="true">🎯 Lección de hoy</button>
+      <button type="button" data-blue-mode="free" aria-pressed="false">💬 Free Talk</button>
+      <button type="button" data-blue-mode="scenario" aria-pressed="false">🎭 Cliente en Worten</button>
+      <button type="button" id="blueHandsFree" aria-pressed="false" title="Blue te escucha automáticamente después de hablar">🙌 Manos libres</button>
+    </div>
+    <div id="blueTalkRow">
+      <div>
+        <button id="blueMicBtn" type="button" aria-label="Hablar con Blue por micrófono">🎙️</button>
+        <div id="blueTalkLabel">Toca y háblame</div>
+      </div>
+    </div>
+    <div id="blueTextRow">
+      <button id="blueHint" type="button" title="Blue te da una frase para decir">💡 Pista</button>
+      <input id="blueText" type="text" placeholder="…o escríbeme aquí" autocomplete="off" enterkeyhint="send" aria-label="Escribir tu respuesta a Blue">
+      <button id="blueSend" type="button">Enviar</button>
+    </div>
+  </div>
+
+  <div id="blueSummary" hidden role="dialog" aria-modal="true" aria-labelledby="bsTitle">
+    <div class="bs-card">
+      <div style="font-size:44px" aria-hidden="true">🫧🎉</div>
+      <h2 id="bsTitle">¡Buena conversación, David!</h2>
+      <div class="bs-xp" id="bsXp">+0 XP</div>
+      <p id="bsBody"></p>
+      <div class="bs-btns">
+        <button id="bsMore" type="button">💬 Seguir conversando con Blue</button>
+        <button id="bsRoute" type="button" class="ghost">🗺️ Ver mi ruta</button>
+        <button id="bsClose" type="button" class="ghost">Terminar por hoy</button>
+      </div>
+    </div>
+  </div>
+</div>
+<button id="backToBlue" type="button" hidden>🫧 Volver con Blue</button>
+
+<script>
+"use strict";
+/* ===== BLUE: conversación a pantalla completa. La lección es hablar con él. ===== */
+(function(){
+  var fig=$("blueFigure"),subText=$("blueSubText"),subTr=$("blueSubTr"),
+      userBox=$("blueUser"),userText=$("blueUserText"),userScore=$("blueUserScore"),userDetail=$("blueUserDetail"),
+      micBtn=$("blueMicBtn"),talkLabel=$("blueTalkLabel"),textIn=$("blueText");
+  var B={started:false,mode:"lesson",turns:0,phase:"idle",model:"",modelTr:"",scores:[],history:[],
+         corrections:[],chunks:[],busy:false,handsFree:false,recog:null,lastQ:"",xp:0};
+
+  /* burbujas de fondo */
+  var scene=$("blueScene");
+  for(var i=0;i<16;i++){var bb=document.createElement("span");bb.className="b-bubble";
+    var sz=10+Math.random()*46;bb.style.width=sz+"px";bb.style.height=sz+"px";
+    bb.style.left=(Math.random()*96)+"%";bb.style.bottom=(-8-Math.random()*20)+"%";
+    bb.style.animationDuration=(11+Math.random()*14)+"s";bb.style.animationDelay=(-Math.random()*16)+"s";
+    scene.insertBefore(bb,scene.children[1]);}
+
+  /* ---------- expresiones y visemas ---------- */
+  var MOUTHS={smile:"M103 139 Q120 154 137 139",open:"M106 138 Q120 152 134 138",
+    round:"M112 140 Q120 150 128 140",wide:"M98 137 Q120 158 142 137",
+    flat:"M106 144 L134 144",o:"M113 139 Q120 151 127 139"};
+  function setBlueMouth(name,openRy){
+    $("blueMouth").setAttribute("d",MOUTHS[name]||MOUTHS.smile);
+    $("blueMouthOpen").setAttribute("ry",openRy||0);
+  }
+  function blueMood(m){
+    fig.classList.remove("happy-eyes","eyes-closed","celebrate","listening");
+    $("blueSparkles").setAttribute("opacity",m==="celebrate"?"1":"0");
+    $("blueQmark").setAttribute("opacity",m==="question"?"1":"0");
+    $("blueCheekL").setAttribute("opacity",m==="celebrate"||m==="happy"?".95":".55");
+    $("blueCheekR").setAttribute("opacity",m==="celebrate"||m==="happy"?".95":".55");
+    $("blueBrowL").setAttribute("d",m==="question"?"M74 86 Q90 77 106 85":m==="correct"?"M74 94 Q90 90 106 93":"M74 91 Q90 83 106 90");
+    $("blueBrowR").setAttribute("d",m==="question"?"M134 85 Q150 77 166 86":m==="correct"?"M134 93 Q150 90 166 94":"M134 90 Q150 83 166 91");
+    if(m==="celebrate"){fig.classList.add("celebrate","happy-eyes");
+      setTimeout(function(){fig.classList.remove("celebrate")},1700);}
+    if(m==="happy")fig.classList.add("happy-eyes");
+    if(m==="listen")fig.classList.add("listening");
+    if(m==="muted")fig.classList.add("eyes-closed");
+    setBlueMouth(m==="question"?"round":m==="correct"?"flat":"smile",0);
+    if(typeof setMood==="function")try{setMood(m==="listen"?"listen":m==="celebrate"?"celebrate":m==="question"?"question":m==="correct"?"correct":"normal")}catch(e){}
+  }
+  setInterval(function(){if(!fig.classList.contains("eyes-closed")){
+    fig.classList.add("blinking");setTimeout(function(){fig.classList.remove("blinking")},150);}},3400);
+  document.addEventListener("pointermove",function(ev){
+    var dx=(ev.clientX/window.innerWidth-.5)*10,dy=(ev.clientY/window.innerHeight-.5)*6;
+    $("blueGaze").setAttribute("transform","translate("+dx.toFixed(1)+" "+dy.toFixed(1)+")");
+  },{passive:true});
+
+  var blueSpeakTimer=null;
+  function speakBlue(text,lang,onend,rateMul){
+    subText.textContent=text;
+    if(!("speechSynthesis" in window)||settings.autoSpeak===false){if(onend)setTimeout(onend,350);return}
+    try{speechSynthesis.cancel()}catch(e){}
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang=(LANGS[lang]||{voice:"es-ES"}).voice;
+    u.rate=Math.max(.4,Math.min(1.8,(settings.rate||.9)*(rateMul||1)));
+    u.pitch=(typeof settings.pitch==="number"?settings.pitch:1.12);
+    u.volume=(typeof settings.volume==="number"?settings.volume:1);
+    var v=(typeof pickVoice==="function")?pickVoice(lang):null;if(v)u.voice=v;
+    var idx=0,boundary=false,done=false;
+    function anim(){fig.classList.add("speaking");clearInterval(blueSpeakTimer);
+      blueSpeakTimer=setInterval(function(){if(boundary)return;
+        if(idx<text.length){var ch=text[idx++].toLowerCase();
+          if("aáàâ".indexOf(ch)>=0)setBlueMouth("open",8);
+          else if("oóôuúû".indexOf(ch)>=0)setBlueMouth("o",6);
+          else if("eéèêiíîy".indexOf(ch)>=0)setBlueMouth("wide",3);
+          else if("bmp".indexOf(ch)>=0)setBlueMouth("flat",0);
+          else if("fv".indexOf(ch)>=0)setBlueMouth("flat",2);
+          else setBlueMouth("smile",2);}},95);}
+    function end(){if(done)return;done=true;clearInterval(blueSpeakTimer);
+      fig.classList.remove("speaking");setBlueMouth("smile",0);if(onend)onend();}
+    u.onstart=anim;
+    u.onboundary=function(ev){if(typeof ev.charIndex==="number"){boundary=true;
+      var ch=(text[ev.charIndex]||"").toLowerCase();
+      setBlueMouth("aáàâ".indexOf(ch)>=0?"open":"oóôuúû".indexOf(ch)>=0?"o":"eéèêiíîy".indexOf(ch)>=0?"wide":"smile",
+                   "aáàâ".indexOf(ch)>=0?8:4);}};
+    u.onend=end;u.onerror=end;
+    speechSynthesis.speak(u);
+    setTimeout(function(){if(!done&&speechSynthesis.speaking&&!fig.classList.contains("speaking"))anim()},350);
+    setTimeout(end,Math.max(2500,text.length*210)); /* respaldo: nunca quedarse colgado */
+  }
+  function blueSay(text,tr,lang,mood,onend){
+    blueMood(mood||"question");
+    subTr.textContent=tr||"";subTr.hidden=!(tr&&settings.showTr!==false);
+    B.lastQ=text;
+    speakBlue(text,lang||S.lang,function(){
+      if(B.phase==="answer"||B.phase==="repeat"){blueMood("listen");talkLabel.textContent="🎙️ Tu turno: háblame";
+        if(B.handsFree&&!settings.micMuted)setTimeout(startBlueRecog,450);}
+      if(onend)onend();
+    });
+  }
+
+  /* ---------- contenido conversacional por idioma ---------- */
+  var OPEN={
+   fr:["Bonjour David ! Comment vas-tu aujourd'hui ?","Salut David ! Qu'est-ce que tu as fait ce matin ?","Bonjour ! Tu aimes vivre à Gran Canaria ? Pourquoi ?","Salut ! Qu'est-ce que tu veux faire ce week-end ?","Bonjour David ! Tu préfères la plage ou la montagne ?"],
+   en:["Hello David! How are you today?","Hi David! What did you do this morning?","Hello! Do you like living in Gran Canaria? Why?","Hi! What do you want to do this weekend?","Hello David! Do you prefer the beach or the mountains?"],
+   de:["Hallo David! Wie geht es dir heute?","Hallo David! Was hast du heute Morgen gemacht?","Hallo! Lebst du gern auf Gran Canaria? Warum?","Hallo! Was möchtest du am Wochenende machen?","Hallo David! Magst du lieber den Strand oder die Berge?"],
+   it:["Ciao David! Come stai oggi?","Ciao David! Che cosa hai fatto stamattina?","Ciao! Ti piace vivere a Gran Canaria? Perché?","Ciao! Che cosa vuoi fare questo fine settimana?","Ciao David! Preferisci la spiaggia o la montagna?"]};
+  var SCENARIO={
+   fr:"Bonjour ! Excusez-moi, je cherche un aspirateur robot. Vous pouvez m'aider ?",
+   en:"Hello! Excuse me, I am looking for a robot vacuum. Can you help me?",
+   de:"Hallo! Entschuldigung, ich suche einen Saugroboter. Können Sie mir helfen?",
+   it:"Buongiorno! Scusi, cerco un robot aspirapolvere. Può aiutarmi?"};
+  var REACT={
+   fr:["Très bien, David !","J'adore ça !","Super, continue !","Ah, intéressant !","Parfait, je te comprends très bien !"],
+   en:["Very good, David!","I love that!","Great, keep going!","Oh, interesting!","Perfect, I understand you very well!"],
+   de:["Sehr gut, David!","Das gefällt mir!","Super, weiter so!","Ah, interessant!","Perfekt, ich verstehe dich sehr gut!"],
+   it:["Molto bene, David!","Mi piace molto!","Fantastico, continua!","Ah, interessante!","Perfetto, ti capisco benissimo!"]};
+  var FOLLOW={
+   fr:{well:"Je suis content ! Qu'est-ce que tu as fait ce matin ?",yes:"Super ! Et pourquoi ?",no:"D'accord. Et qu'est-ce que tu préfères ?",like:"Moi aussi j'aime ça ! Qu'est-ce que tu aimes le plus ?",work:"Et ton travail, il te plaît ? Raconte-moi ta journée.",travel:"Tu veux voyager où, la prochaine fois ?",food:"Miam ! Et qu'est-ce que tu manges le matin ?",family:"Parle-moi de ta famille, elle habite où ?",def:"Et toi, qu'est-ce que tu en penses ? Raconte-moi plus."},
+   en:{well:"I'm glad! What did you do this morning?",yes:"Great! And why?",no:"OK. And what do you prefer?",like:"I like that too! What do you like the most?",work:"And your job, do you like it? Tell me about your day.",travel:"Where do you want to travel next time?",food:"Yum! And what do you eat in the morning?",family:"Tell me about your family, where do they live?",def:"And what do you think about that? Tell me more."},
+   de:{well:"Das freut mich! Was hast du heute Morgen gemacht?",yes:"Super! Und warum?",no:"Gut. Und was magst du lieber?",like:"Das mag ich auch! Was magst du am liebsten?",work:"Und deine Arbeit, gefällt sie dir? Erzähl mir von deinem Tag.",travel:"Wohin möchtest du nächstes Mal reisen?",food:"Lecker! Und was isst du am Morgen?",family:"Erzähl mir von deiner Familie, wo wohnt sie?",def:"Und was denkst du darüber? Erzähl mir mehr."},
+   it:{well:"Sono contento! Che cosa hai fatto stamattina?",yes:"Fantastico! E perché?",no:"Va bene. E che cosa preferisci?",like:"Piace anche a me! Che cosa ti piace di più?",work:"E il tuo lavoro, ti piace? Raccontami la tua giornata.",travel:"Dove vuoi viaggiare la prossima volta?",food:"Che buono! E che cosa mangi la mattina?",family:"Parlami della tua famiglia, dove abita?",def:"E tu, che cosa ne pensi? Raccontami di più."}};
+  var TEACH={
+   fr:"Écoute cette phrase utile et répète-la avec moi : ",
+   en:"Listen to this useful phrase and repeat it with me: ",
+   de:"Hör dir diesen nützlichen Satz an und sprich ihn mit mir: ",
+   it:"Ascolta questa frase utile e ripetila con me: "};
+  var PATTERNS={
+   en:[[/\bi is\b/i,"I am","Con «I» el verbo es «am», no «is»."],
+       [/\bi has\b/i,"I have","Con «I» decimos «have»."],
+       [/\byesterday i go\b/i,"Yesterday I went","Ayer ya pasó: «go» se vuelve «went»."],
+       [/\bi no like\b/i,"I don't like","Para negar: «I don't like»."],
+       [/\bme name is\b/i,"My name is","«Mi nombre» es «my name»."],
+       [/\bi am live\b/i,"I live","Sin «am»: «I live in…»."]],
+   fr:[[/\bje habite\b/i,"j'habite","«Je» + vocal se pega: «j'habite»."],
+       [/\bje suis aller\b/i,"je suis allé","Pasado con être: «je suis allé»."],
+       [/\btu es comment\b/i,"comment vas-tu","Para preguntar cómo estás: «comment vas-tu ?»."],
+       [/\bje suis David\b/i,"je m'appelle David","Para presentarte suena natural «je m'appelle David»."]],
+   de:[[/\bich habe gegangen\b/i,"ich bin gegangen","Irse usa «sein»: «ich bin gegangen»."],
+       [/\bich wohne in Gran Canaria\b/i,"ich wohne auf Gran Canaria","En una isla: «auf Gran Canaria»."],
+       [/\bich bin David\b/i,"ich heiße David","Para presentarte: «ich heiße David»."]],
+   it:[[/\bio sono David\b/i,"mi chiamo David","Para presentarte suena natural «mi chiamo David»."],
+       [/\bio abito in Gran Canaria\b/i,"abito a Gran Canaria","Con ciudad/isla: «a Gran Canaria», y puedes omitir «io»."],
+       [/\bio ho andato\b/i,"sono andato","Ir usa «essere»: «sono andato»."]]};
+
+  function intentOf(t){
+    var n=" "+norm(t)+" ";
+    if(/\b(bien|merci|good|great|fine|thanks|gut|danke|bene|grazie|genial|perfecto)\b/.test(n))return"well";
+    if(/\b(oui|yes|ja|si|sí|claro|vale|ok)\b/.test(n))return"yes";
+    if(/\b(non|no|nein|nunca|jamais|nie|mai)\b/.test(n))return"no";
+    if(/\b(aime|like|love|mag|gefällt|piace|adoro|encanta|gusta)\b/.test(n))return"like";
+    if(/\b(travail|work|job|arbeit| lavoro|trabajo|magasin|shop|geschäft|negozio|tienda|client)/.test(n))return"work";
+    if(/\b(voyage|travel|reise|viaggio|viaje|paris|london|berlin|roma|avion|plane|zug|treno)\b/.test(n))return"travel";
+    if(/\b(café|coffee|kaffee|caffè|mange|eat|essen|mangio|comer|desayuno|frühstück|colazione)\b/.test(n))return"food";
+    if(/\b(famille|family|familie|famiglia|familia|frère|brother|bruder|fratello|hermano|mère|mother|mutter|madre)\b/.test(n))return"family";
+    return"def";
+  }
+  function localCorrection(text){
+    var pats=PATTERNS[S.lang]||[];
+    for(var i=0;i<pats.length;i++){
+      if(pats[i][0].test(text)){
+        return{fixed:text.replace(pats[i][0],pats[i][1]),why:pats[i][2]};
+      }
+    }
+    return null;
+  }
+  function scoreTurn(text,conf,viaVoice){
+    if(B.phase==="repeat"&&B.model&&typeof similarity==="function")
+      return Math.round(similarity(text,B.model)*100);
+    var w=words(text).length;
+    var s=45+Math.min(35,w*4);
+    var ph=phrasesFor(S.lang,currentUnit(S.lang));
+    var best=0;ph.forEach(function(p){if(typeof similarity==="function")best=Math.max(best,similarity(text,p[0]))});
+    s+=Math.round(best*20);
+    if(viaVoice&&typeof conf==="number"&&conf>0)s=Math.round(s*.7+conf*100*.3);
+    return Math.max(30,Math.min(98,s));
+  }
+  function showUser(text,score,detail,viaVoice){
+    userBox.hidden=false;
+    userText.textContent=(viaVoice?"🎤 ":"⌨️ ")+"«"+text+"»";
+    userScore.textContent=score+"/100 "+(viaVoice?"pronunciación":"fluidez");
+    userScore.style.background=score>=80?"#0a7d5c":score>=60?"#d98a06":"#c2410c";
+    userDetail.innerHTML=detail||"";userDetail.hidden=!detail;
+  }
+  userBox.onclick=function(){if(userDetail.innerHTML)userDetail.hidden=!userDetail.hidden};
+
+  function unitChunk(idx){
+    var ph=phrasesFor(S.lang,currentUnit(S.lang));
+    return ph[idx%ph.length];
+  }
+  function startSession(){
+    B.started=true;B.turns=0;B.scores=[];B.corrections=[];B.chunks=[];B.history=[];B.xp=0;
+    $("blueSummary").hidden=true;userBox.hidden=true;
+    var u=currentUnit(S.lang),lv=levelOf(u);
+    var greet={fr:"Bonjour David ! Je suis Blue, ton ami slime.",en:"Hello David! I'm Blue, your slime friend.",
+               de:"Hallo David! Ich bin Blue, dein Slime-Freund.",it:"Ciao David! Sono Blue, il tuo amico slime."}[S.lang];
+    var q=B.mode==="scenario"?SCENARIO[S.lang]:
+          B.mode==="free"?OPEN[S.lang][Math.floor(Math.random()*OPEN[S.lang].length)]:
+          OPEN[S.lang][u%OPEN[S.lang].length];
+    var tr=B.mode==="scenario"?"Escenario: soy un cliente extranjero en tu tienda de Worten. Atiéndeme en "+LANGS[S.lang].name+".":
+          "Hoy jugamos con «"+UNITS[u][0]+"» ("+lv.id+"). Yo te introduzco conversando; tú solo habla, sin miedo. Una corrección cada vez.";
+    B.phase="answer";
+    blueSay(greet+" "+q,tr,S.lang,"question");
+    talkLabel.textContent="🎙️ Tu turno: háblame";
+  }
+  function finishSession(){
+    B.phase="idle";blueMood("celebrate");
+    var avg=B.scores.length?Math.round(B.scores.reduce(function(a,b){return a+b},0)/B.scores.length):0;
+    var xp=Math.max(5,Math.round(B.scores.reduce(function(a,b){return a+b},0)/12));
+    B.xp=xp;addXP(xp,"conversación con Blue");
+    var d=D(),u=currentUnit(S.lang);
+    d.scores.push(avg);
+    var st=unitState(S.lang,u);st.pct=Math.min(100,(st.pct||0)+15);st.best=Math.max(st.best||0,avg);
+    if(st.pct>=100&&!st.done){st.done=true;if(d.current<23)d.current=u+1;}
+    B.chunks.forEach(function(c){if(typeof enrollSRS==="function")enrollSRS(c[0],c[1],u,1);
+      if(d.vocab.indexOf(c[0])<0)d.vocab.push(c[0]);});
+    touchStreak(S.lang);save();if(typeof renderAll==="function")renderAll();
+    $("bsXp").textContent="+"+xp+" XP · nota media "+avg+"/100";
+    $("bsBody").innerHTML="Has sostenido una conversación real en <b>"+esc(LANGS[S.lang].name)+"</b> sobre «"+esc(UNITS[u][0])+"»."+
+      (B.corrections.length?"<br><br>📌 Quédate con esto: <b>"+esc(B.corrections[B.corrections.length-1].fixed)+"</b> — "+esc(B.corrections[B.corrections.length-1].why):"")+
+      "<br><br>Tu progreso quedó guardado"+(bridgeUrl()?" y sincronizándose con tu Drive ☁️":" en este navegador")+". La próxima vez seguimos desde aquí, amigo.";
+    $("blueSummary").hidden=false;
+    var bye={fr:"Bravo, David ! À très bientôt, mon ami !",en:"Well done, David! See you very soon, my friend!",
+             de:"Gut gemacht, David! Bis bald, mein Freund!",it:"Bravo, David! A prestissimo, amico mio!"}[S.lang];
+    blueSay(bye,"¡Bien hecho, David! Hasta muy pronto, amigo.",S.lang,"celebrate");
+    talkLabel.textContent="🫧 Blue te espera";
+  }
+  function nextBlueMove(text,score,correction){
+    var react=REACT[S.lang][B.turns%REACT[S.lang].length];
+    if(B.turns>=6){finishSession();return}
+    /* cada dos turnos, Blue enseña una frase útil y te la hace decir */
+    if(B.mode==="lesson"&&(B.turns===2||B.turns===4)){
+      var chunk=unitChunk(B.turns===2?0:1);B.chunks.push(chunk);
+      B.model=chunk[0];B.modelTr=chunk[1];B.phase="repeat";
+      blueSay(react+" "+TEACH[S.lang]+"«"+chunk[0]+"»",
+        "Significa: «"+chunk[1]+"». Repítela en voz alta, imitando mi música. 🎵",S.lang,"happy");
+      return;
+    }
+    B.phase="answer";
+    var q=FOLLOW[S.lang][intentOf(text)]||FOLLOW[S.lang].def;
+    if(B.mode==="scenario"){
+      q={fr:"Merci ! Et il coûte combien ? Il aspire et il lave aussi ?",
+         en:"Thank you! And how much does it cost? Does it vacuum and mop too?",
+         de:"Danke! Und wie viel kostet er? Saugt und wischt er auch?",
+         it:"Grazie! E quanto costa? Aspira e lava anche?"}[S.lang];
+      if(B.turns>=3)q={fr:"Parfait, je le prends ! Où est la caisse, s'il vous plaît ?",
+        en:"Perfect, I'll take it! Where is the till, please?",
+        de:"Perfekt, ich nehme ihn! Wo ist die Kasse, bitte?",
+        it:"Perfetto, lo prendo! Dov'è la cassa, per favore?"}[S.lang];
+    }
+    blueSay(react+" "+q,"",S.lang,"question");
+  }
+  function handleLocal(text,conf,viaVoice){
+    var wasRepeat=B.phase==="repeat";
+    var score=scoreTurn(text,conf,viaVoice);B.scores.push(score);B.turns++;
+    var correction=wasRepeat?null:localCorrection(text);
+    var detail="";
+    if(wasRepeat){
+      detail=(score>=80?"🎉 ¡Suena muy bien! Esa frase ya es tuya.":"🎵 Casi. Escucha mi música y repite marcando cada sílaba: «"+esc(B.model)+"» ("+esc(B.modelTr)+")");
+      if(score<80&&typeof recordNotebook==="function")recordNotebook(text,B.model,"Repite la frase modelo imitando el ritmo.",currentUnit(S.lang));
+    }else if(correction){
+      B.corrections.push(correction);
+      detail="🫧 Una sola cosa a pulir: mejor <b>«"+esc(correction.fixed)+"»</b>. "+esc(correction.why);
+      if(typeof recordNotebook==="function")recordNotebook(text,correction.fixed,correction.why,currentUnit(S.lang));
+      if(typeof enrollSRS==="function")enrollSRS(correction.fixed,"",currentUnit(S.lang),1);
+    }else{
+      detail=score>=80?"🎉 Te entiendo perfectamente. Sigue así, hablando sin miedo.":
+             "💬 Tu intención se entiende. Para sonar más natural, usa frases completas, como las que te enseño.";
+    }
+    showUser(text,score,detail,viaVoice);
+    B.history.push({role:"user",text:text});
+    if(correction&&score<92){
+      B.model=correction.fixed;B.modelTr="";B.phase="repeat";
+      var ask={fr:"On le dit ensemble ? Répète avec moi : ",en:"Shall we say it together? Repeat with me: ",
+               de:"Sagen wir es zusammen? Sprich mir nach: ",it:"Lo diciamo insieme? Ripeti con me: "}[S.lang];
+      blueSay(ask+"«"+correction.fixed+"»","Una sola corrección, con cariño: "+correction.why,S.lang,"correct");
+      return;
+    }
+    if(wasRepeat&&score>=80)blueMood("celebrate");
+    nextBlueMove(text,score,correction);
+  }
+  function handleGemini(text,conf,viaVoice){
+    var key=(typeof geminiKey==="function")?geminiKey():"";
+    if(!key){handleLocal(text,conf,viaVoice);return}
+    B.busy=true;blueMood("listen");talkLabel.textContent="🫧 Blue está pensando…";
+    var u=currentUnit(S.lang),lv=levelOf(u);
+    var sys="Eres Blue, un slime azul amigo y tutor de idiomas de David, hispanohablante. Estás en una videollamada con él: ocupas su pantalla, le acompañas y la conversación ES la lección (dinámica tipo tutor en vivo). Método natural: hablar primero como los niños, con estructura; gramática justo a tiempo DESPUÉS de hablar. Nivel "+lv.id+" de "+LANGS[S.lang].name+", tema de hoy: «"+UNITS[u][0]+"» ("+UNITS[u][1]+"), modo: "+B.mode+" (lesson=lección conversada, free=charla libre, scenario=tú eres un cliente extranjero en su tienda Worten y él te atiende). Responde EN PERSONAJE, breve y cálido, en "+LANGS[S.lang].name+" acorde a su nivel (explicaciones en español solo al principio y cada vez menos), corrige UNA sola cosa dentro del flujo sin cortar la conversación, y termina SIEMPRE con una pregunta sencilla para que él siga hablando. Responde SOLO JSON válido: {\"reply\":\"tu respuesta en "+LANGS[S.lang].name+" terminando en pregunta\",\"reply_es\":\"apoyo breve en español\",\"correction\":{\"fixed\":\"su frase corregida o cadena vacía\",\"why\":\"explicación breve y amable en español\"},\"score\":número 0-100 de pronunciación/fluidez según el texto transcrito,\"teach\":\"frase útil nueva para que la repita, o cadena vacía\"}. Sin markdown.";
+    B.history.push({role:"user",parts:[{text:text}]});
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:B.history.slice(-14),
+        generationConfig:{temperature:.75,responseMimeType:"application/json"}})
+    }).then(function(r){return r.text().then(function(t){
+        if(!r.ok)throw new Error("Gemini respondió "+r.status);return JSON.parse(t);});})
+    .then(function(data){
+      B.busy=false;
+      var raw="";try{raw=data.candidates[0].content.parts.map(function(p){return p.text||""}).join("")}catch(e){}
+      var out=null;try{out=JSON.parse(raw.replace(/^```json\s*/,"").replace(/```\s*$/,""))}catch(e){}
+      if(!out||!out.reply)throw new Error("respuesta no válida");
+      B.history.push({role:"model",parts:[{text:out.reply}]});
+      var score=Math.max(30,Math.min(100,parseInt(out.score,10)||scoreTurn(text,conf,viaVoice)));
+      B.scores.push(score);B.turns++;
+      var c=out.correction||{};
+      var detail=c.fixed?"🫧 Una sola cosa a pulir: mejor <b>«"+esc(c.fixed)+"»</b>. "+esc(c.why||""):
+        "🎉 Te entiendo perfectamente. Sigue hablando, amigo.";
+      showUser(text,score,detail,viaVoice);
+      if(c.fixed){B.corrections.push({fixed:c.fixed,why:c.why||""});
+        if(typeof recordNotebook==="function")recordNotebook(text,c.fixed,c.why||"Corrección de Blue (IA)",u);
+        if(typeof enrollSRS==="function")enrollSRS(c.fixed,"",u,1);}
+      if(out.teach){B.chunks.push([out.teach,""]);
+        if(typeof enrollSRS==="function")enrollSRS(out.teach,"",u,1);}
+      if(B.turns>=6){blueSay(out.reply,out.reply_es||"",S.lang,"happy",function(){finishSession()});return}
+      B.phase="answer";
+      blueSay(out.reply,out.reply_es||"",S.lang,"question");
+    }).catch(function(err){
+      B.busy=false;
+      toast("🤖 Blue IA no respondió ("+err.message+"). Sigo contigo en modo guiado, sin clave.");
+      handleLocal(text,conf,viaVoice);
+    });
+  }
+  function submitBlue(text,conf,viaVoice){
+    text=(text||"").trim();if(!text||B.busy)return;
+    if(!B.started){startSession();return}
+    textIn.value="";userBox.hidden=true;
+    if(settings.gemini&&(typeof geminiKey==="function")&&geminiKey())handleGemini(text,conf,viaVoice);
+    else handleLocal(text,conf,viaVoice);
+  }
+
+  /* ---------- micrófono de Blue (interim en vivo, silencio real) ---------- */
+  var BSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function stopBlueRecog(){if(B.recog){try{B.recog.abort()}catch(e){}B.recog=null;
+    micBtn.classList.remove("rec");micBtn.textContent="🎙️";}}
+  window.__blueStopRecog=stopBlueRecog;
+  function startBlueRecog(){
+    if(settings.micMuted){toast("🔇 Micrófono silenciado: Blue no escucha nada. Actívalo arriba cuando quieras hablar.");blueMood("muted");return}
+    if(!B.started){startSession();return}
+    if(!BSR){toast("🎤 Este navegador no permite micrófono aquí. Prueba en Chrome o escríbeme.");textIn.focus();return}
+    if(B.recog){try{B.recog.stop()}catch(e){}return}
+    try{speechSynthesis.cancel()}catch(e){}
+    var r=new BSR();B.recog=r;
+    r.lang=LANGS[S.lang].voice;r.interimResults=true;r.maxAlternatives=1;
+    var finalText="",finalConf=null;
+    micBtn.classList.add("rec");micBtn.textContent="⏹️";talkLabel.textContent="👂 Te escucho… habla";
+    blueMood("listen");
+    r.onresult=function(ev){var interim="";
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        if(ev.results[i].isFinal){finalText+=ev.results[i][0].transcript;finalConf=ev.results[i][0].confidence}
+        else interim+=ev.results[i][0].transcript;}
+      var shown=(finalText+interim).trim();
+      if(shown){userBox.hidden=false;userText.textContent="🎤 «"+shown+"»";userScore.textContent="…";userDetail.hidden=true;}
+    };
+    r.onerror=function(ev){
+      if(ev.error!=="aborted")toast(ev.error==="not-allowed"?"🎤 Micrófono bloqueado: permite el acceso o escríbeme.":"🎤 No te he oído bien ("+ev.error+"). Otra vez, amigo.");
+    };
+    r.onend=function(){B.recog=null;micBtn.classList.remove("rec");micBtn.textContent="🎙️";
+      talkLabel.textContent="🎙️ Tu turno: háblame";
+      if(finalText.trim())submitBlue(finalText.trim(),(typeof finalConf==="number"&&finalConf>0)?finalConf:.85,true);};
+    try{r.start()}catch(e){B.recog=null;micBtn.classList.remove("rec");micBtn.textContent="🎙️";
+      toast("🎤 No pude abrir el micrófono. Escríbeme tu respuesta.");}
+  }
+  micBtn.onclick=startBlueRecog;
+  fig.onclick=function(){
+    if(!B.started){startSession();return}
+    if(B.lastQ)speakBlue(B.lastQ,S.lang,null,.82);
+  };
+  $("blueSend").onclick=function(){submitBlue(textIn.value,null,false)};
+  textIn.addEventListener("keydown",function(ev){if(ev.key==="Enter")submitBlue(textIn.value,null,false)});
+  $("blueHint").onclick=function(){
+    if(!B.started){startSession();return}
+    var chunk=B.phase==="repeat"&&B.model?[B.model,B.modelTr]:unitChunk(B.turns);
+    B.model=chunk[0];B.modelTr=chunk[1];if(B.phase!=="repeat")B.phase="repeat";
+    blueSay(TEACH[S.lang]+"«"+chunk[0]+"»","Significa: «"+chunk[1]+"». Dila tú ahora, a tu ritmo. 🫧",S.lang,"happy");
+  };
+  $("blueHandsFree").onclick=function(){
+    B.handsFree=!B.handsFree;this.setAttribute("aria-pressed",B.handsFree?"true":"false");
+    toast(B.handsFree?"🙌 Manos libres: Blue te escuchará tras cada pregunta.":"🙌 Manos libres desactivado: toca el micrófono para hablar.");
+    if(B.handsFree&&B.started&&!settings.micMuted)startBlueRecog();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-blue-mode]"),function(b){
+    b.onclick=function(){
+      Array.prototype.forEach.call(document.querySelectorAll("[data-blue-mode]"),function(x){x.setAttribute("aria-pressed","false")});
+      b.setAttribute("aria-pressed","true");B.mode=b.getAttribute("data-blue-mode");
+      if(B.started)startSession();
+    };
+  });
+
+  /* ---------- barra superior: idiomas, ruta, silencio, configuración ---------- */
+  var langsBox=$("blueLangs");
+  Object.keys(LANGS).forEach(function(lang){
+    var b=document.createElement("button");b.type="button";b.dataset.blueLang=lang;
+    b.textContent=LANGS[lang].flag+" "+LANGS[lang].code;
+    b.title="Curso de "+LANGS[lang].name;
+    b.setAttribute("aria-pressed",lang===S.lang?"true":"false");
+    b.onclick=function(){
+      if(lang===S.lang)return;
+      stopBlueRecog();try{speechSynthesis.cancel()}catch(e){}
+      switchLanguage(lang);syncBlueLangs();B.started=false;
+      subText.textContent=LANGS[lang].hello;subTr.textContent=LANGS[lang].helloTr;subTr.hidden=settings.showTr===false;
+      talkLabel.textContent="🎙️ Toca y háblame en "+LANGS[lang].name;
+      setTimeout(startSession,650);
+    };
+    langsBox.appendChild(b);
+  });
+  function syncBlueLangs(){
+    Array.prototype.forEach.call(langsBox.children,function(b){
+      b.setAttribute("aria-pressed",b.dataset.blueLang===S.lang?"true":"false");});
+  }
+  function syncMuteBtn(){
+    var m=!!settings.micMuted;
+    $("blueMicMute").textContent=m?"🔇":"🎙️";
+    $("blueMicMute").setAttribute("aria-pressed",m?"true":"false");
+    $("blueMicMute").title=m?"Micrófono silenciado: Blue no escucha. Toca para activar":"Silenciar el micrófono";
+    if(m){stopBlueRecog();blueMood("muted");talkLabel.textContent="🔇 Silenciado: no te escucho";}
+  }
+  $("blueMicMute").onclick=function(){
+    var old=$("micMuteBtn");if(old)old.click();else{settings.micMuted=!settings.micMuted;saveSettings();}
+    setTimeout(syncMuteBtn,60);
+  };
+  setInterval(syncMuteBtn,1500);syncMuteBtn();
+  $("blueCfgBtn").onclick=function(){if(window.MOTSConfig)MOTSConfig.open()};
+  function openRoute(){
+    stopBlueRecog();try{speechSynthesis.cancel()}catch(e){}
+    document.body.classList.add("route-open");$("backToBlue").hidden=false;
+    if(typeof switchTab==="function")switchTab("panel-ruta");
+    window.scrollTo(0,0);
+  }
+  $("blueRouteBtn").onclick=openRoute;
+  $("bsRoute").onclick=openRoute;
+  $("backToBlue").onclick=function(){
+    document.body.classList.remove("route-open");$("backToBlue").hidden=true;syncBlueLangs();
+  };
+  $("bsMore").onclick=function(){$("blueSummary").hidden=true;B.turns=0;B.phase="answer";
+    blueSay(FOLLOW[S.lang].def,"Seguimos conversando, amigo. 🫧",S.lang,"question");};
+  $("bsClose").onclick=function(){$("blueSummary").hidden=true;B.started=false;
+    subText.textContent="Cuando quieras, tócame y hablamos otra vez. 🫧";
+    subTr.textContent="Tu progreso quedó guardado. Blue te espera aquí, flotando.";
+    talkLabel.textContent="🎙️ Toca y háblame";blueMood("happy");};
+
+  /* estado inicial según curso guardado */
+  syncBlueLangs();
+  subText.textContent=LANGS[S.lang].hello;
+  subTr.textContent="Soy Blue, tu amigo slime. Tócame o pulsa el micrófono: te saludo, te hago una pregunta y conversamos. Así aprendes, hablando conmigo.";
+  window.MOTSBlue={start:startSession,submit:submitBlue,state:B};
+})();
+</script>
+
 </body>
 </html>
