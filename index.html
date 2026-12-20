@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -5320,6 +5320,135 @@ var BlueBrain=(function(){
 /* Diagramación: «Mi ruta» vive en la zona inferior de acción, junto a los modos. */
 (function(){var r=document.getElementById("blueRouteBtn"),m=document.getElementById("blueModes");
 if(r&&m){r.removeAttribute("aria-pressed");m.appendChild(r);}})();
+</script>
+
+<!-- ===== Diagramación teleprompter (20 dic 2026): barra fija con Responder,
+     Blue libre debajo, texto fluyendo debajo de Blue, scroll libre ===== -->
+<style>
+#blueScene{overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;display:flex!important;flex-direction:column}
+#blueScene>*{flex:none}
+#blueTop{position:sticky;top:calc(var(--sp-2) + env(safe-area-inset-top,0px));z-index:40;
+  grid-template-columns:auto minmax(0,1fr) auto auto auto;
+  grid-template-areas:"brand langs mic reply cfg"}
+#blueReplyTop{grid-area:reply;background:var(--gel-green)!important;color:#fff!important;
+  border-color:rgba(255,255,255,.9)!important;box-shadow:var(--gel-shadow);
+  text-shadow:0 1px 2px rgba(0,70,50,.45);min-width:52px}
+#blueReplyTop.rec{background:linear-gradient(180deg,#ffb3a3,#f0442e 52%,#b51f10)!important;
+  animation:bPulse 1s ease-in-out infinite}
+#blueStage{height:clamp(230px,36dvh,400px);justify-content:center;padding-top:var(--sp-2)}
+#blueFigure{width:min(58vw,320px);max-height:32dvh}
+#blueFigure svg{max-height:32dvh}
+/* Teleprompter: debajo de Blue, fluye, nunca tapa su cara ni bloquea */
+#blueSub{max-height:25dvh;overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+#blueSub::-webkit-scrollbar{display:none}
+#blueSub .tp-w{border-radius:6px;padding:0 1px;transition:background .18s ease,color .18s ease}
+#blueSub .tp-now{background:#ffd166;color:#07304a}
+#blueSub .tp-done{opacity:.72}
+@media(max-width:640px){
+  #blueTop{grid-template-columns:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"brand mic reply cfg" "langs langs langs langs"}
+  #blueReplyTop{justify-self:center}
+  #blueStage{height:clamp(215px,33dvh,340px)}
+  #blueFigure{width:min(56vw,290px)}
+}
+@media(min-width:768px){
+  #blueStage{height:clamp(300px,40dvh,440px)}
+  #blueFigure{width:min(40vw,380px);max-height:36dvh}
+  #blueFigure svg{max-height:36dvh}
+}
+@media(max-height:640px){
+  #blueStage{height:clamp(170px,30dvh,260px)}
+  #blueFigure{width:min(44vw,230px);max-height:26dvh}
+  #blueFigure svg{max-height:26dvh}
+  #blueSub{max-height:22dvh}
+}
+@media(prefers-reduced-motion:reduce){#blueSub{scroll-behavior:auto}#blueSub .tp-w{transition:none}}
+</style>
+<script>
+"use strict";
+/* Botón fijo «Responder» en la barra superior + teleprompter de Blue. */
+(function(){
+  var top=document.getElementById("blueTop"),mute=document.getElementById("blueMicMute"),
+      cfg=document.getElementById("blueCfgBtn"),mic=document.getElementById("blueMicBtn"),
+      sub=document.getElementById("blueSub"),subText=document.getElementById("blueSubText"),
+      subTarget=document.getElementById("blueSubTarget"),subTr=document.getElementById("blueSubTr");
+  if(!top||!mic||!sub)return;
+  var reply=document.createElement("button");
+  reply.id="blueReplyTop";reply.type="button";
+  reply.title="Presiona para responder a Blue por voz";
+  reply.setAttribute("aria-label","Presionar para responder a Blue por voz");
+  reply.textContent="🎙️ Responder";
+  if(cfg&&cfg.parentNode===top)top.insertBefore(reply,cfg);else top.appendChild(reply);
+  reply.onclick=function(){mic.click()};
+  /* En móvil estrecho, etiquetas cortas para que la barra quepa sin amontonar */
+  function fitLabels(){
+    var narrow=window.innerWidth<=480,rec=mic.classList.contains("rec");
+    reply.textContent=rec?(narrow?"⏹️":"⏹️ Escuchando…"):(narrow?"🎙️ Responder":"🎙️ Responder");
+    if(cfg)cfg.textContent=narrow?"⚙️":"⚙️ Configuración";
+  }
+  window.addEventListener("resize",fitLabels);
+  function syncReply(){
+    var rec=mic.classList.contains("rec");
+    reply.classList.toggle("rec",rec);
+    if(typeof fitLabels==="function")fitLabels();
+  }
+  new MutationObserver(syncReply).observe(mic,{attributes:true,attributeFilter:["class"]});
+  syncReply();fitLabels();
+
+  /* --- Teleprompter: palabras que se iluminan al ritmo de la voz --- */
+  var timer=null,words=[],idx=0,building=false;
+  function wrapWords(el){
+    if(!el)return;
+    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),nodes=[];
+    while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(function(node){
+      if(!node.nodeValue.trim())return;
+      var frag=document.createDocumentFragment();
+      node.nodeValue.split(/(\s+)/).forEach(function(part){
+        if(!part)return;
+        if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));return}
+        var sp=document.createElement("span");sp.className="tp-w";sp.textContent=part;
+        frag.appendChild(sp);words.push(sp);
+      });
+      node.parentNode.replaceChild(frag,node);
+    });
+  }
+  function step(){
+    if(idx>0&&words[idx-1]){words[idx-1].classList.remove("tp-now");words[idx-1].classList.add("tp-done")}
+    if(idx>=words.length){clearInterval(timer);timer=null;return}
+    var w=words[idx++];
+    w.classList.add("tp-now");
+    var target=w.offsetTop-sub.clientHeight/2+w.offsetHeight/2;
+    if(Math.abs(sub.scrollTop-target)>24)sub.scrollTo({top:Math.max(0,target),behavior:"smooth"});
+  }
+  function startTeleprompter(){
+    clearInterval(timer);words=[];idx=0;building=true;
+    [subText,subTarget,subTr].forEach(function(el){
+      if(el&&!el.hidden)wrapWords(el);
+    });
+    building=false;
+    sub.scrollTop=0;
+    if(!words.length)return;
+    var rate=(typeof settings!=="undefined"&&settings.rate)?settings.rate:.9;
+    var perWord=Math.max(190,Math.min(520,340/rate));
+    step();
+    timer=setInterval(step,perWord);
+  }
+  var pending=null;
+  var obs=new MutationObserver(function(){
+    if(building)return;
+    clearTimeout(pending);pending=setTimeout(startTeleprompter,60);
+  });
+  [subText,subTarget,subTr].forEach(function(el){
+    if(el)obs.observe(el,{childList:true,characterData:true,subtree:true,
+      attributes:true,attributeFilter:["hidden"]});
+  });
+  startTeleprompter();
+})();
 </script>
 </body>
 </html>
