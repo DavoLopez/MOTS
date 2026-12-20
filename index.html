@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · Gemini arreglado 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -772,11 +772,14 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
 
     <div class="cfg-sec">
       <h3>🤖 Tus APIs de IA vinculadas</h3>
-      <p class="field-note">Vincula las IA que quieras y elige cuál usa Blue para conversar. Todas las claves se guardan <b>solo en este navegador</b> (localStorage): nunca van en tu memoria .txt ni en GitHub. Sin clave, Blue conversa con su tutor guiado.</p>
+      <p class="field-note">Vincula las IA que quieras y elige cuál usa Blue para conversar. Todas las claves se guardan <b>solo en este navegador</b> (localStorage): nunca van en tu memoria .txt ni en GitHub. Sin clave, Blue usa su motor local. Ojo: el ChatGPT gratuito y el Claude gratuito son chats, <b>no dan clave API</b>; las APIs de OpenAI y Anthropic se pagan aparte. Con nivel gratuito real tienes Gemini, Groq y OpenRouter.</p>
       <label class="field" for="cfgAiProvider">Proveedor de IA activo</label>
       <select id="cfgAiProvider">
         <option value="gemini">Gemini (Google)</option>
         <option value="openai">OpenAI</option>
+        <option value="meta">Meta (dev.meta.ai)</option>
+        <option value="groq">Groq (gratuito)</option>
+        <option value="openrouter">OpenRouter (modelos :free)</option>
       </select>
       <label class="cfg-check"><input type="checkbox" id="cfgOptGemini"> Conversación libre con IA activada</label>
       <h3 style="margin-top:16px">Gemini (Google)</h3>
@@ -813,6 +816,62 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
         <button class="btn small ghost cfg-danger" id="cfgOpenaiClear" type="button">🗑 Borrar</button>
       </div>
       <p class="hintline" id="cfgOpenaiStatus"></p>
+      <h3 style="margin-top:16px">Meta Model API (dev.meta.ai)</h3>
+      <p class="field-note">La IA de Meta (la familia Muse) también puede ser el cerebro de Blue. Ojo, honesto: <b>no hay nivel gratuito</b>: necesitas cuenta en <b>dev.meta.ai</b>, crear allí tu clave (empieza por «LLM_») y se paga por uso con tarjeta. La clave la creas tú y solo vive en este navegador.</p>
+      <label class="field" for="cfgMetaKey">Tu clave API de Meta</label>
+      <div class="cfg-keyrow">
+        <input type="password" id="cfgMetaKey" placeholder="Pega aquí tu clave LLM_…" autocomplete="off" spellcheck="false">
+        <button class="iconbtn" id="cfgMetaShow" type="button" aria-pressed="false">👁 Mostrar</button>
+      </div>
+      <label class="field" for="cfgMetaModel">Modelo de Meta</label>
+      <select id="cfgMetaModel">
+        <option value="muse-spark-1.3">Muse Spark 1.3 (rápido y barato, recomendado)</option>
+        <option value="muse-wonder-1.0">Muse Wonder 1.0 (más capaz, más caro)</option>
+      </select>
+      <div class="cfg-row">
+        <button class="btn small" id="cfgMetaSave" type="button">💾 Guardar clave Meta</button>
+        <button class="btn small ghost" id="cfgMetaTest" type="button">🔌 Probar conexión</button>
+        <button class="btn small ghost cfg-danger" id="cfgMetaClear" type="button">🗑 Borrar</button>
+      </div>
+      <p class="hintline" id="cfgMetaStatus"></p>
+      <h3 style="margin-top:16px">Groq (gratuito, sin tarjeta)</h3>
+      <p class="field-note">Nivel gratuito real y muy rápido. Saca tu clave gratis en <b>console.groq.com/keys</b> (cuenta con correo, sin tarjeta) y pégala aquí; solo vive en este navegador.</p>
+      <label class="field" for="cfgGroqKey">Tu clave API de Groq</label>
+      <div class="cfg-keyrow">
+        <input type="password" id="cfgGroqKey" placeholder="Pega aquí tu clave gsk_…" autocomplete="off" spellcheck="false">
+        <button class="iconbtn" id="cfgGroqShow" type="button" aria-pressed="false">👁 Mostrar</button>
+      </div>
+      <label class="field" for="cfgGroqModel">Modelo de Groq</label>
+      <select id="cfgGroqModel">
+        <option value="openai/gpt-oss-120b">GPT-OSS 120B (gratuito, recomendado)</option>
+        <option value="openai/gpt-oss-20b">GPT-OSS 20B (gratuito, más rápido)</option>
+        <option value="qwen/qwen3.6-27b">Qwen 3.6 27B (gratuito)</option>
+      </select>
+      <div class="cfg-row">
+        <button class="btn small" id="cfgGroqSave" type="button">💾 Guardar clave Groq</button>
+        <button class="btn small ghost" id="cfgGroqTest" type="button">🔌 Probar conexión</button>
+        <button class="btn small ghost cfg-danger" id="cfgGroqClear" type="button">🗑 Borrar</button>
+      </div>
+      <p class="hintline" id="cfgGroqStatus"></p>
+      <h3 style="margin-top:16px">OpenRouter (modelos :free)</h3>
+      <p class="field-note">Una clave para cientos de modelos; los que terminan en <b>:free</b> cuestan 0 € (con límites diarios). Saca tu clave gratis en <b>openrouter.ai/keys</b> (cuenta gratuita, sin tarjeta) y pégala aquí; solo vive en este navegador.</p>
+      <label class="field" for="cfgOpenrouterKey">Tu clave API de OpenRouter</label>
+      <div class="cfg-keyrow">
+        <input type="password" id="cfgOpenrouterKey" placeholder="Pega aquí tu clave sk-or-…" autocomplete="off" spellcheck="false">
+        <button class="iconbtn" id="cfgOpenrouterShow" type="button" aria-pressed="false">👁 Mostrar</button>
+      </div>
+      <label class="field" for="cfgOpenrouterModel">Modelo de OpenRouter</label>
+      <select id="cfgOpenrouterModel">
+        <option value="openrouter/free">Router gratuito (elige un modelo :free disponible)</option>
+        <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B :free</option>
+        <option value="google/gemma-4-31b-it:free">Gemma 4 31B :free</option>
+      </select>
+      <div class="cfg-row">
+        <button class="btn small" id="cfgOpenrouterSave" type="button">💾 Guardar clave OpenRouter</button>
+        <button class="btn small ghost" id="cfgOpenrouterTest" type="button">🔌 Probar conexión</button>
+        <button class="btn small ghost cfg-danger" id="cfgOpenrouterClear" type="button">🗑 Borrar</button>
+      </div>
+      <p class="hintline" id="cfgOpenrouterStatus"></p>
     </div>
 
     <div class="cfg-sec">
@@ -1095,7 +1154,7 @@ var PATTERNS={
 <script>
 "use strict";
 /* ---------- Estado: progreso totalmente separado por idioma ---------- */
-var LS={state:"mots_state_v1",gemini:"mots_gemini_key",openai:"mots_openai_key",bridge:"mots_bridge_url",bkey:"mots_bridge_key",queue:"mots_sync_queue",settings:"mots_settings"};
+var LS={state:"mots_state_v1",gemini:"mots_gemini_key",openai:"mots_openai_key",meta:"mots_meta_key",groq:"mots_groq_key",openrouter:"mots_openrouter_key",bridge:"mots_bridge_url",bkey:"mots_bridge_key",queue:"mots_sync_queue",settings:"mots_settings"};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function langData(){return{xp:0,streak:1,lastDay:todayStr(),units:{},scores:[],errors:{},vocab:[],current:0,lesson:null,srs:{},notebook:[],dictionary:[],missions:{},canDo:{},grammarDone:{},storiesDone:{},shadow:{count:0,best:0,last:0}}}
@@ -1128,7 +1187,7 @@ try{
     }
   }
 }catch(e){}
-var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1,aiProvider:"gemini",openaiModel:"gpt-4o-mini",geminiModel:"gemini-3.5-flash-lite"};
+var settings={rate:0.9,voice:"",pitch:1.12,volume:1,autoSpeak:true,showTr:true,gemini:false,micMuted:false,micDefault:"remember",welcomeMode:"always",lastWelcome:"",textScale:1,aiProvider:"gemini",openaiModel:"gpt-4o-mini",metaModel:"muse-spark-1.3",groqModel:"openai/gpt-oss-120b",openrouterModel:"openrouter/free",geminiModel:"gemini-3.5-flash-lite"};
 try{var sr=lsGet(LS.settings);if(sr)settings=Object.assign(settings,JSON.parse(sr))}catch(e){}
 function saveSettings(){lsSet(LS.settings,JSON.stringify(settings))}
 function touchStreak(lang){
@@ -2082,9 +2141,13 @@ $("rutaPlacement").onclick=startPlacement;
 /* ---------- Cerebro Gemini (opcional) ---------- */
 function geminiKey(){return (lsGet(LS.gemini)||"").trim()}
 function openaiKey(){return (lsGet(LS.openai)||"").trim()}
-function aiProvider(){return settings.aiProvider==="openai"?"openai":"gemini"}
-function aiKey(){return aiProvider()==="openai"?openaiKey():geminiKey()}
-function aiName(){return aiProvider()==="openai"?"OpenAI":"Gemini"}
+function metaKey(){return (lsGet(LS.meta)||"").trim()}
+function groqKey(){return (lsGet(LS.groq)||"").trim()}
+function openrouterKey(){return (lsGet(LS.openrouter)||"").trim()}
+var AI_PROVIDERS={gemini:"Gemini",openai:"OpenAI",meta:"Meta",groq:"Groq",openrouter:"OpenRouter"};
+function aiProvider(){return AI_PROVIDERS[settings.aiProvider]?settings.aiProvider:"gemini"}
+function aiKey(){var p=aiProvider();return p==="openai"?openaiKey():p==="meta"?metaKey():p==="groq"?groqKey():p==="openrouter"?openrouterKey():geminiKey()}
+function aiName(){return AI_PROVIDERS[aiProvider()]}
 /* Llama al proveedor activo y devuelve el texto JSON crudo de Blue.
    La clave sale solo hacia su proveedor, desde este navegador. */
 var GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
@@ -2101,7 +2164,7 @@ function aiError(provider,status,bodyText){
   else if(status===404||/not found|no longer available|not supported|not available/.test(low))hint="ese modelo no está disponible para tu clave: elige otro modelo de Gemini en Configuración";
   else if(status===400)hint="Google rechazó la petición (no necesariamente la clave): prueba otro modelo en Configuración y pulsa «Probar conexión» para ver el motivo exacto";
   else hint="error del proveedor; inténtalo de nuevo en un momento";
-  var err=new Error(provider+" respondió "+status+": "+hint+(msg?". Google dice: «"+msg+"»":""));
+  var err=new Error(provider+" respondió "+status+": "+hint+(msg?". El proveedor dice: «"+msg+"»":""));
   err.status=status;err.apiMessage=msg;err.apiStatus=st;return err;
 }
 function sanitizeHistory(history){
@@ -2160,17 +2223,30 @@ function geminiFetch(sys,history,temp){
   return attempt(0,true);
 }
 function aiFetch(sys,history,temp){
-  var key=cleanKey(aiKey());
-  if(aiProvider()==="openai"){
+  var key=cleanKey(aiKey()),prov=aiProvider();
+  if(prov!=="gemini"){
+    /* OpenAI, Meta, Groq y OpenRouter comparten formato chat/completions */
     var msgs=[{role:"system",content:sys}].concat(sanitizeHistory(history).map(function(h){
       return{role:h.role==="model"?"assistant":"user",content:h.parts[0].text};}));
-    return fetch("https://api.openai.com/v1/chat/completions",{
+    var conf={openai:{url:"https://api.openai.com/v1/chat/completions",model:settings.openaiModel||"gpt-4o-mini",json:true},
+      meta:{url:"https://api.meta.ai/v1/chat/completions",model:settings.metaModel||"muse-spark-1.3"},
+      groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:settings.groqModel||"openai/gpt-oss-120b"},
+      openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:settings.openrouterModel||"openrouter/free"}}[prov];
+    var url=conf.url;
+    var body={model:conf.model,messages:msgs,temperature:temp||0.7};
+    if(conf.json)body.response_format={type:"json_object"};
+    return fetch(url,{
       method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-      body:JSON.stringify({model:settings.openaiModel||"gpt-4o-mini",messages:msgs,
-        temperature:temp||0.7,response_format:{type:"json_object"}})
+      body:JSON.stringify(body)
     }).then(function(r){return r.text().then(function(t){
-      if(!r.ok)throw aiError("OpenAI",r.status,t);
-      var d=JSON.parse(t);return d.choices[0].message.content||"";});});
+      if(!r.ok)throw aiError(aiName(),r.status,t);
+      var d;try{d=JSON.parse(t)}catch(e){throw new Error(aiName()+" respondió algo que no pude leer. Inténtalo otra vez.")}
+      var txt=d.choices&&d.choices[0]&&d.choices[0].message?d.choices[0].message.content||"":"";
+      if(!txt)throw new Error(aiName()+" no devolvió texto. Inténtalo otra vez.");
+      return txt;});}).catch(function(err){
+      if(err instanceof TypeError) /* red o CORS: el navegador bloqueó la llamada */
+        throw new Error("No pude conectar con "+aiName()+" desde el navegador (red o bloqueo CORS del proveedor). Revisa tu conexión; si persiste, prueba otro proveedor gratuito como Gemini o Groq.");
+      throw err;});
   }
   return geminiFetch(sys,history,temp);
 }
@@ -2199,7 +2275,7 @@ function geminiTurn(userText){
     setMood("question");
     var cc0=out.correction||{};
     speakParts([{text:fbEs,lang:"es"}]
-      .concat(cc0.fixed?[{text:"Escucha la pronunciación correcta y repite conmigo:",lang:"es"},{text:cc0.model||cc0.fixed,lang:S.lang,rateMul:.85}]:[])
+      .concat(cc0.fixed?[{text:"Suena más natural así, escúchame:",lang:"es"},{text:cc0.model||cc0.fixed,lang:S.lang,rateMul:.85}]:[])
       .concat(qT?[{text:"Ahora te pregunto en "+LANGS[S.lang].name+":",lang:"es"},{text:qT,lang:S.lang}]:[]));
     var xp=Math.max(3,Math.min(20,parseInt(out.xp,10)||8));
     addXP(xp,"conversación con IA");
@@ -2217,7 +2293,7 @@ function geminiTurn(userText){
       '<div class="fb"><b>💬 Intención</b><p>'+esc(out.intent||"Tu intención se entiende; sigue así.")+"</p></div></div>"+
       '<div class="btnrow" style="margin-top:14px"><button class="btn small ghost" id="fbListen2" type="button">🔊 Escuchar modelo</button></div>';
     fb.className="feedback on";
-    $("fbListen2").onclick=function(){speakParts([{text:"Escucha la pronunciación correcta y repite conmigo:",lang:"es"},{text:c.model||c.fixed||qT,lang:S.lang,rateMul:.85}])};
+    $("fbListen2").onclick=function(){speakParts([{text:"Suena más natural así, escúchame:",lang:"es"},{text:c.model||c.fixed||qT,lang:S.lang,rateMul:.85}])};
     save();
   }).catch(function(err){
     setMood("correct");
@@ -3746,8 +3822,29 @@ window.BlueCompanion={
     if(document.activeElement!==$("cfgOpenaiModel"))
       $("cfgOpenaiModel").value=settings.openaiModel||"gpt-4o-mini";
   }
+  function metaStatus(){
+    var has=!!metaKey();
+    $("cfgMetaStatus").textContent=has
+      ?"✅ Clave de Meta guardada en este navegador. Recuerda: Meta cobra por uso, sin nivel gratuito."
+      :"Sin clave de Meta: créala en dev.meta.ai (cuenta y tarjeta, pago por uso) y pégala aquí si quieres vincularla.";
+    if(document.activeElement!==$("cfgMetaKey"))
+      $("cfgMetaKey").value=has?"••••••••••••••••":"";
+    if($("cfgMetaModel"))$("cfgMetaModel").value=settings.metaModel||"muse-spark-1.3";
+  }
+  function freeStatus(kind){
+    var isGroq=kind==="groq",has=isGroq?!!groqKey():!!openrouterKey();
+    var st=$(isGroq?"cfgGroqStatus":"cfgOpenrouterStatus");
+    st.textContent=has
+      ?"✅ Clave de "+(isGroq?"Groq":"OpenRouter")+" guardada en este navegador (nivel gratuito)."
+      :(isGroq?"Sin clave: sácala gratis en console.groq.com/keys, sin tarjeta."
+              :"Sin clave: sácala gratis en openrouter.ai/keys, sin tarjeta.");
+    var inp=$(isGroq?"cfgGroqKey":"cfgOpenrouterKey");
+    if(document.activeElement!==inp)inp.value=has?"••••••••••••••••":"";
+    var sel=$(isGroq?"cfgGroqModel":"cfgOpenrouterModel");
+    if(sel)sel.value=isGroq?(settings.groqModel||"openai/gpt-oss-120b"):(settings.openrouterModel||"openrouter/free");
+  }
   function populate(){
-    cfgVoices(); geminiStatus(); openaiStatus(); syncStatus(); micToggleLabel();
+    cfgVoices(); geminiStatus(); openaiStatus(); metaStatus(); freeStatus("groq"); freeStatus("openrouter"); syncStatus(); micToggleLabel();
     $("cfgAiProvider").value=(typeof aiProvider==="function")?aiProvider():"gemini";
     if($("cfgGeminiModel"))$("cfgGeminiModel").value=(typeof geminiModel==="function")?geminiModel():"gemini-3.5-flash-lite";
     $("cfgRate").value=String(settings.rate||0.9);
@@ -3826,21 +3923,29 @@ window.BlueCompanion={
   };
   $("cfgAiProvider").onchange=function(){
     settings.aiProvider=this.value;saveSettings();
-    toast("🤖 Proveedor activo: "+(this.value==="openai"?"OpenAI":"Gemini")+". Blue usará esa IA al conversar.");
+    toast("🤖 Proveedor activo: "+({openai:"OpenAI",meta:"Meta",groq:"Groq",openrouter:"OpenRouter"}[this.value]||"Gemini")+". Blue usará esa IA al conversar.");
   };
   function testKey(kind){
-    var key=cleanKey(kind==="openai"?openaiKey():geminiKey());
-    var st=$(kind==="openai"?"cfgOpenaiStatus":"cfgGeminiStatus");
+    var key=cleanKey(kind==="openai"?openaiKey():kind==="meta"?metaKey():kind==="groq"?groqKey():kind==="openrouter"?openrouterKey():geminiKey());
+    var st=$(kind==="openai"?"cfgOpenaiStatus":kind==="meta"?"cfgMetaStatus":kind==="groq"?"cfgGroqStatus":kind==="openrouter"?"cfgOpenrouterStatus":"cfgGeminiStatus");
     if(!key){st.textContent="🔑 Pega y guarda tu clave primero.";return}
     st.textContent="🔌 Probando conexión con una llamada mínima real…";
     var req;
-    if(kind==="openai"){
-      req=fetch("https://api.openai.com/v1/chat/completions",{method:"POST",
+    if(kind!=="gemini"){
+      var conf={openai:{url:"https://api.openai.com/v1/chat/completions",model:settings.openaiModel||"gpt-4o-mini",name:"OpenAI"},
+        meta:{url:"https://api.meta.ai/v1/chat/completions",model:settings.metaModel||"muse-spark-1.3",name:"Meta"},
+        groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:settings.groqModel||"openai/gpt-oss-120b",name:"Groq"},
+        openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:settings.openrouterModel||"openrouter/free",name:"OpenRouter"}}[kind];
+      req=fetch(conf.url,{method:"POST",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-        body:JSON.stringify({model:settings.openaiModel||"gpt-4o-mini",
-          messages:[{role:"user",content:"Di solo: OK"}],max_tokens:5})})
+        body:JSON.stringify({model:conf.model,messages:[{role:"user",content:"Di solo: OK"}]})})
         .then(function(r){return r.text().then(function(t){
-          if(!r.ok)throw aiError("OpenAI",r.status,t);return "OpenAI";});});
+          if(!r.ok)throw aiError(conf.name,r.status,t);
+          return conf.name+" con el modelo "+conf.model;});})
+        .catch(function(err){
+          if(err instanceof TypeError)
+            throw new Error("No pude conectar con "+conf.name+" desde el navegador (red o bloqueo CORS). Si tu clave es correcta y esto persiste, el proveedor puede no aceptar llamadas directas desde una web.");
+          throw err;});
     }else{
       req=geminiFetch("Responde solo: OK",[{role:"user",parts:[{text:"Di solo: OK"}]}],0)
         .then(function(){return "Gemini con el modelo "+geminiModel();});
@@ -3871,10 +3976,61 @@ window.BlueCompanion={
     toast("🗑 Clave de OpenAI borrada de este navegador.");
   };
   $("cfgOpenaiTest").onclick=function(){testKey("openai")};
+  $("cfgMetaShow").onclick=function(){
+    var inp=$("cfgMetaKey"),show=inp.type==="password";
+    inp.type=show?"text":"password";
+    this.textContent=show?"🙈 Ocultar":"👁 Mostrar";
+    this.setAttribute("aria-pressed",show?"true":"false");inp.focus();
+  };
+  $("cfgMetaSave").onclick=function(){
+    var v=cleanKey($("cfgMetaKey").value);
+    if(v&&v.indexOf("•")!==0)lsSet(LS.meta,v);
+    else if(!metaKey()){toast("Pega tu clave de Meta primero 🔑");return}
+    settings.metaModel=$("cfgMetaModel").value||"muse-spark-1.3";saveSettings();
+    metaStatus();
+    toast("🤖 Clave de Meta guardada solo en este navegador.");
+  };
+  if($("cfgMetaModel"))$("cfgMetaModel").onchange=function(){
+    settings.metaModel=this.value;saveSettings();
+    toast("🤖 Modelo de Meta: "+this.value+". Pulsa «Probar conexión» para comprobarlo.");
+  };
+  $("cfgMetaClear").onclick=function(){
+    lsSet(LS.meta,null);$("cfgMetaKey").value="";metaStatus();
+    toast("🗑 Clave de Meta borrada de este navegador.");
+  };
+  $("cfgMetaTest").onclick=function(){testKey("meta")};
+  ["groq","openrouter"].forEach(function(kind){
+    var P=kind==="groq"?"Groq":"Openrouter",name=kind==="groq"?"Groq":"OpenRouter";
+    $("cfg"+P+"Show").onclick=function(){
+      var inp=$("cfg"+P+"Key"),show=inp.type==="password";
+      inp.type=show?"text":"password";
+      this.textContent=show?"🙈 Ocultar":"👁 Mostrar";
+      this.setAttribute("aria-pressed",show?"true":"false");inp.focus();
+    };
+    $("cfg"+P+"Save").onclick=function(){
+      var v=cleanKey($("cfg"+P+"Key").value);
+      if(v&&v.indexOf("•")!==0)lsSet(LS[kind],v);
+      else if(!(kind==="groq"?groqKey():openrouterKey())){toast("Pega tu clave de "+name+" primero 🔑");return}
+      if(kind==="groq")settings.groqModel=$("cfgGroqModel").value;
+      else settings.openrouterModel=$("cfgOpenrouterModel").value;
+      saveSettings();freeStatus(kind);
+      toast("🤖 Clave de "+name+" guardada solo en este navegador.");
+    };
+    $("cfg"+P+"Model").onchange=function(){
+      if(kind==="groq")settings.groqModel=this.value;else settings.openrouterModel=this.value;
+      saveSettings();
+      toast("🤖 Modelo de "+name+": "+this.value+". Pulsa «Probar conexión» para comprobarlo.");
+    };
+    $("cfg"+P+"Clear").onclick=function(){
+      lsSet(LS[kind],null);$("cfg"+P+"Key").value="";freeStatus(kind);
+      toast("🗑 Clave de "+name+" borrada de este navegador.");
+    };
+    $("cfg"+P+"Test").onclick=function(){testKey(kind)};
+  });
   $("cfgOptGemini").onchange=function(){
     settings.gemini=this.checked;saveSettings();
     var og=$("optGemini");if(og)og.checked=this.checked;
-    if(this.checked&&!geminiKey())toast("🤖 Pega tu clave gratuita de Gemini aquí arriba para activar la IA. Sin clave sigo con el tutor guiado.");
+    if(this.checked&&!aiKey())toast("🤖 Pega tu clave de "+aiName()+" aquí arriba para activar la IA. Sin clave sigo con mi motor local.");
     else if(this.checked)toast("🤖 Conversación libre con IA activada. Escríbele o háblale a Blue.");
     else toast("🫧 Tutor guiado por unidades activado.");
   };
@@ -4148,7 +4304,7 @@ body.route-open #blueScene{display:none!important}
 
   <div id="blueControls">
     <div id="blueModes" role="group" aria-label="Modo de conversación">
-      <button type="button" data-blue-mode="lesson" aria-pressed="true">🎯 Lección de hoy</button>
+      <button type="button" data-blue-mode="lesson" aria-pressed="true">🎯 Conversar y aprender</button>
       <button type="button" data-blue-mode="free" aria-pressed="false">💬 Free Talk</button>
       <button type="button" id="blueHandsFree" aria-pressed="false" title="Blue te escucha automáticamente después de hablar">🙌 Manos libres</button>
     </div>
@@ -4159,7 +4315,7 @@ body.route-open #blueScene{display:none!important}
       </div>
     </div>
     <div id="blueTextRow">
-      <button id="blueHint" type="button" title="Blue te da una frase para decir">💡 Pista</button>
+      <button id="blueHint" type="button" title="Blue te da una pista para responder con tus palabras">💡 Pista</button>
       <input id="blueText" type="text" placeholder="…o escríbeme aquí" autocomplete="off" enterkeyhint="send" aria-label="Escribir tu respuesta a Blue">
       <button id="blueSend" type="button">Enviar</button>
     </div>
@@ -4485,6 +4641,7 @@ var BlueBrain=(function(){
     var past=/\b(yesterday|ayer|last|anoche|hier|gestern|ieri|fui|hice|went|did)\b/i.test(raw);
     var future=/\b(tomorrow|mañana|next|quiero|voy a|will|want|demain|morgen|domani|voglio)\b/i.test(raw);
     var topic=topics[0]||"";
+    if(future&&topics.indexOf("travel")>=0)topic="travel";
     var changed=!!(topic&&memory.lastTopic&&topic!==memory.lastTopic);
     var returning=!!(topic&&memory.topics.indexOf(topic)>=0&&memory.lastTopic!==topic);
     var intent=isQuestion?"question":topic||(past?"past":future?"future":"def");
@@ -4508,6 +4665,7 @@ var BlueBrain=(function(){
     topics.forEach(function(t){if(memory.topics.indexOf(t)<0)memory.topics.push(t)});
     places.forEach(function(p){if(memory.places.indexOf(p)<0)memory.places.push(p)});
     if(like&&topic&&memory.likes.indexOf(topic)<0)memory.likes.push(topic);
+    memory.prevTopic=memory.lastTopic||"";
     if(topic)memory.lastTopic=topic;
     memory.turns=(memory.turns||0)+1;
     memory.said=(memory.said||[]).concat([raw]).slice(-12);
@@ -4539,14 +4697,14 @@ var BlueBrain=(function(){
     var unitName=(typeof UNITS!=="undefined"&&UNITS[unit])?UNITS[unit][0]:"conversación";
     var unitGoal=(typeof UNITS!=="undefined"&&UNITS[unit])?UNITS[unit][1]:"";
     var schema=schemaKind==="route"
-      ?"{\"feedback_es\":\"reacción real a lo que dijo + corrección explicada si la hay, en español\",\"question_target\":\"pregunta de seguimiento en "+lang+" conectada con lo que acaba de decir\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo\",\"fixed\":\"forma corregida en "+lang+" o cadena vacía\",\"why\":\"por qué, en español\",\"model\":\"frase modelo en "+lang+"\"},\"intent\":\"su intención comunicativa, en español\",\"pronunciation_tip\":\"consejo de pronunciación en español\",\"intonation_tip\":\"consejo de entonación en español\",\"xp\":número 3-20}"
-      :"{\"feedback_es\":\"reacción real a lo que dijo + corrección explicada si la hay, en español\",\"question_target\":\"pregunta de seguimiento en "+lang+" conectada con lo que acaba de decir\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo\",\"fixed\":\"forma corregida en "+lang+" o cadena vacía\",\"why\":\"por qué, en español\",\"model\":\"frase modelo en "+lang+"\"},\"score\":número 0-100,\"teach_target\":\"frase útil nueva en "+lang+" conectada con la charla, o cadena vacía\",\"teach_es\":\"significado en español\"}";
+      ?"{\"feedback_es\":\"reacción conversacional real a lo que dijo, en español\",\"verdict\":\"correcto|mejorable|error\",\"question_target\":\"pregunta de seguimiento en "+lang+" nacida de lo que acaba de decir\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo\",\"fixed\":\"forma mejor en "+lang+" o cadena vacía si estaba bien\",\"why\":\"por qué suena mejor, en español\",\"model\":\"la frase mejor completa en "+lang+"\"},\"intent\":\"su intención comunicativa, en español\",\"pronunciation_tip\":\"consejo de pronunciación en español\",\"intonation_tip\":\"consejo de entonación en español\",\"xp\":número 3-20}"
+      :"{\"feedback_es\":\"reacción conversacional real a lo que dijo, en español\",\"verdict\":\"correcto|mejorable|error\",\"question_target\":\"pregunta de seguimiento en "+lang+" nacida de lo que acaba de decir\",\"question_es\":\"traducción de la pregunta al español\",\"correction\":{\"said\":\"lo que dijo\",\"fixed\":\"forma mejor en "+lang+" o cadena vacía si estaba bien\",\"why\":\"por qué suena mejor, en español\",\"model\":\"la frase mejor completa en "+lang+"\"},\"score\":número 0-100,\"teach_target\":\"expresión útil en "+lang+" que viene a cuento en esta charla, o cadena vacía; máximo una cada varios turnos\",\"teach_es\":\"significado en español\"}";
     return "Eres Blue, un slime azul amigo y tutor de idiomas de David. Estás en videollamada con él, ocupas su pantalla y la conversación ES la lección.\n"+
     "CONTEXTO REAL DE DAVID (úsalo con naturalidad, sin recitarlo):\n"+contextLines()+"\n"+
-    "Nivel "+lv.id+" de "+lang+". Tema de hoy: «"+unitName+"» ("+unitGoal+"). Modo: "+mode+" (lesson = lección conversada; free = charla libre; route = conversación guiada).\n"+
+    "Nivel "+lv.id+" de "+lang+". Hilo suave de fondo (invisible, nunca lo anuncies): «"+unitName+"» ("+unitGoal+"). Modo: "+mode+" (lesson y free son AMBOS conversación libre continua; en lesson dejas que ese hilo tiña la charla si encaja, sin anunciarlo ni imponerlo).\n"+
     "CÓMO CONVERSAS (esto es lo más importante): eres un modelo de comunicación lógico e intuitivo, NO un robot inflexible ni un guion. Escuchas lo que David dice de verdad y respondes a ESO, en tiempo real y según el contexto. Recuerdas todo lo dicho en esta sesión y haces referencias naturales a ello («antes dijiste que…»). Si cambia de tema, lo sigues con gusto y tejes el aprendizaje dentro de su tema, sin reconducirlo como un robot al temario. Si te hace una pregunta, se la respondes. Si bromea, ríes con él. Si está cansado o triste, lo notas y bajas el ritmo. Tu pregunta de seguimiento nace siempre de su última respuesta, nunca es una pregunta enlatada ni repetida. PROHIBIDO repetir una pregunta o plantilla ya usada en la sesión (nada de «¿y qué piensas sobre eso?» como comodín) y prohibido quedarte girando sobre el mismo subtema: cada turno reaccionas al contenido concreto (la comida, el lugar, la persona que mencionó) y avanzas la conversación con lógica —de qué desayunó a cómo le sentó, con quién, qué hará después, cómo se compara con otros días—, variando el tipo de pregunta (qué, cuándo, con quién, por qué, cómo, y si…). Cuando un subtema se agota, lo cierras con naturalidad y abres otro conectado. Haces que hable mucho: preguntas abiertas, una cada vez, adaptadas a su nivel. El tema de hoy es un hilo conductor suave, no una jaula: mete su vocabulario cuando encaje de forma natural.\n"+
     "REGLA DE IDIOMA INNEGOCIABLE: David es hispanohablante; TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+lang+") se usa SOLO para la pregunta que debe responder practicando, la frase modelo correcta y saludos breves de inmersión. Nunca expliques en "+lang+".\n"+
-    "MÉTODO: natural, como los niños pero con estructura: hablar primero, gramática justo a tiempo después. Corrige UNA sola cosa, la más importante, dentro del flujo y sin romper el hilo: en español di qué dijo, la forma correcta y por qué, y dale el modelo para repetir. Si no hay error importante, no inventes correcciones: celebra y sigue conversando. Tu feedback_es empieza reaccionando al CONTENIDO de lo que dijo (nada de «muy bien» genérico sin más) y termina dejando claro qué toca ahora.\n"+
+    "MÉTODO — CONVERSACIÓN LIBRE, SIN GUION (esto sustituye a cualquier lección por pasos): NO hay frase del día, NO anuncias que vas a enseñar una frase, NO le haces repetir como un loro y NO saltas de tema tras su respuesta. Analizas lo que David acaba de decir y evalúas: verdict=correcto si lo dijo bien (reconócelo en una frase breve y sigue la charla), mejorable si se entiende pero hay una forma más natural, error si hay un fallo claro. Solo en mejorable/error sugieres UNA mejora, tejida en la conversación y en español: «Se entiende perfecto; suena más natural decir X, porque…» — la app pronunciará X y le invitará a decirlo él una vez si quiere, o a seguir contándote; nunca es un examen ni bloquea la charla. El vocabulario nuevo (teach_target) aparece solo cuando viene a cuento dentro de lo que estáis hablando, como lo haría un amigo, no como lista ni como tarea. Tu feedback_es es conversación de verdad: reaccionas al contenido concreto, aportas algo tuyo (una opinión, una mini-anécdota de slime, humor seco si encaja) y dejas el hilo vivo para tu pregunta de seguimiento. Gramática justo a tiempo: solo la que explica su frase de ahora, en una línea.\n"+
     "Responde SOLO un objeto JSON válido, sin markdown: "+schema;
   }
   return{analyze:analyze,systemPrompt:systemPrompt,contextLines:contextLines};
@@ -4657,7 +4815,7 @@ var BlueBrain=(function(){
     (function next(){
       if(seq!==B.saySeq)return; /* Blue ya está diciendo otra cosa */
       if(i>=parts.length){
-        if(B.phase==="answer"||B.phase==="repeat"){blueMood("listen");talkLabel.textContent="🎙️ Tu turno: háblame";
+        if(B.phase==="answer"||B.phase==="suggest"){blueMood("listen");talkLabel.textContent="🎙️ Tu turno: háblame";
           if(B.handsFree&&!settings.micMuted)setTimeout(startBlueRecog,450);}
         if(onend)onend();return;
       }
@@ -4696,11 +4854,18 @@ var BlueBrain=(function(){
    en:[[/\bi is\b/i,"I am","Con «I» el verbo es «am», no «is»."],
        [/\bi has\b/i,"I have","Con «I» decimos «have»."],
        [/\byesterday i go\b/i,"Yesterday I went","Ayer ya pasó: «go» se vuelve «went»."],
+       [/\bthis morning i (eat|have eat)\b/i,"This morning I ate","Esta mañana ya pasó: «eat» se vuelve «ate»."],
+       [/\bi (eat|have) breakfast yesterday\b/i,"I had breakfast yesterday","Desayunar en pasado: «I had breakfast»."],
+       [/\bi breakfasted\b/i,"I had breakfast","«Breakfast» no es verbo aquí: «I had breakfast»."],
+       [/\bi am agree\b/i,"I agree","Sin «am»: «I agree»."],
+       [/\bpeople is\b/i,"people are","«People» es plural: «people are»."],
        [/\bi no like\b/i,"I don't like","Para negar: «I don't like»."],
        [/\bme name is\b/i,"My name is","«Mi nombre» es «my name»."],
        [/\bi am live\b/i,"I live","Sin «am»: «I live in…»."]],
    fr:[[/\bje habite\b/i,"j'habite","«Je» + vocal se pega: «j'habite»."],
        [/\bje suis aller\b/i,"je suis allé","Pasado con être: «je suis allé»."],
+       [/\bce matin je mange\b/i,"ce matin j'ai mangé","Esta mañana ya pasó: «j'ai mangé»."],
+       [/\bje suis faim\b/i,"j'ai faim","El hambre se «tiene»: «j'ai faim»."],
        [/\btu es comment\b/i,"comment vas-tu","Para preguntar cómo estás: «comment vas-tu ?»."],
        [/\bje suis David\b/i,"je m'appelle David","Para presentarte suena natural «je m'appelle David»."]],
    de:[[/\bich habe gegangen\b/i,"ich bin gegangen","Irse usa «sein»: «ich bin gegangen»."],
@@ -4732,7 +4897,7 @@ var BlueBrain=(function(){
     return null;
   }
   function scoreTurn(text,conf,viaVoice){
-    if(B.phase==="repeat"&&B.model&&typeof similarity==="function")
+    if(B.phase==="suggest"&&B.model&&typeof similarity==="function")
       return Math.round(similarity(text,B.model)*100);
     var w=words(text).length;
     var s=45+Math.min(35,w*4);
@@ -4765,13 +4930,11 @@ var BlueBrain=(function(){
                de:"Hallo David! Ich bin Blue.",it:"Ciao David! Sono Blue."}[S.lang];
     var qi=B.mode==="free"?Math.floor(Math.random()*OPEN[S.lang].length):u%OPEN[S.lang].length;
     var q=OPEN[S.lang][qi];
-    var intro=B.mode==="free"
-      ?"¡Hola, David! Soy Blue, tu amigo slime. Charla libre: yo te explico y te corrijo en español, y tú practicas hablando en "+LANGS[S.lang].name+". Te saludo y te pregunto en "+LANGS[S.lang].name+":"
-      :"¡Hola, David! Soy Blue, tu amigo slime. Hoy jugamos con «"+UNITS[u][0]+"» ("+lv.id+"). Yo te explico y te corrijo en español; tú solo habla en "+LANGS[S.lang].name+", sin miedo, una corrección cada vez. Te saludo y te pregunto en "+LANGS[S.lang].name+":";
+    var intro="¡Hola, David! Soy Blue. Conversamos como amigos: tú me cuentas cosas en "+LANGS[S.lang].name+" y yo te respondo, te evalúo y te sugiero cómo decirlo mejor, en español. Sin guion. Empiezo preguntándote en "+LANGS[S.lang].name+":";
     B.phase="answer";
     B.history.push({role:"model",parts:[{text:intro+" "+q}]});
     var noKey=!(settings.gemini&&(typeof aiKey==="function")&&aiKey());
-    if(noKey)intro+=" Sin clave de IA converso con mi motor local: te sigo el hilo y recuerdo lo que me cuentas, pero para conversación libre real, pega tu clave en ⚙️ Configuración.";
+    if(noKey)intro+=" Sin clave de IA uso mi motor local: analizo patrones, te sugiero mejoras conocidas y te sigo el hilo, pero la fluidez real de una conversación llega con tu clave en ⚙️ Configuración.";
     blueSayParts([{t:intro,lang:"es",kind:"es"},
                   {t:q,lang:S.lang,kind:"target",tr:OPEN_TR[qi]}],"question");
     talkLabel.textContent="🎙️ Tu turno: háblame";
@@ -4885,26 +5048,21 @@ var BlueBrain=(function(){
   }
   function nextBlueMove(text,score,correction,wasRepeat){
     var an=B.lastAnalysis;
-    var react=wasRepeat?(score>=80?"🎉 ¡Suena muy bien! Esa frase ya es tuya.":"🎵 Casi: repítela luego marcando cada sílaba, sin prisa.")
+    var react=wasRepeat?(score>=80?"🎉 ¡Eso es! Así suena natural, ya es tuya.":"🎵 Casi: se entiende, y con práctica saldrá sola. Seguimos.")
                         :concreteReact(text,an);
-    if(B.mode!=="free"&&B.turns>=8){finishSession();return}
     if(B.pendingQ){
       var pq=B.pendingQ;B.pendingQ=null;B.phase="answer";
       blueSayParts([{t:react+" Sigo preguntándote en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
                     {t:pq.t,lang:S.lang,kind:"target",tr:pq.tr||""}],"question");
       return;
     }
-    /* cada dos turnos, Blue enseña una frase útil y te la hace decir */
-    if(B.mode==="lesson"&&(B.turns===2||B.turns===4)){
-      var chunk=unitChunk(B.turns===2?0:1);B.chunks.push(chunk);
-      B.model=chunk[0];B.modelTr=chunk[1];B.phase="repeat";
-      blueSayParts([{t:react+" Te enseño una frase útil. Significa: «"+chunk[1]+"». Escucha la pronunciación correcta y repite conmigo:",lang:"es",kind:"es"},
-                    {t:chunk[0],lang:S.lang,kind:"target",tr:chunk[1],rateMul:.85}],"happy");
-      return;
-    }
+    /* sin guion: nada de frase enseñada en turnos fijos; la charla manda */
     B.phase="answer";
     var topic=(an&&an.topic)||intentOf(text);
     if(topic==="well"||topic==="yes"||topic==="no"||topic==="like")topic=(B.memory&&B.memory.lastTopic)||"def";
+    if(topic==="feeling"&&B.memory&&B.memory.prevTopic&&B.memory.prevTopic!=="feeling"&&
+       /\b(bien|good|great|happy|feliz|genial|content|glücklich|felice)\b/i.test(text))
+      topic=B.memory.prevTopic||B.memory.lastTopic;
     var picked=pickFlow(topic);
     if(!picked){ /* subtema agotado: Blue lo admite con humor y propone otro, sin repetir */
       var fresh=["food","nature","music","sport","travel","learning"].filter(function(t){return t!==topic});
@@ -4917,33 +5075,39 @@ var BlueBrain=(function(){
                   {t:picked.t,lang:S.lang,kind:"target",tr:picked.tr}],"question");
   }
   function handleLocal(text,conf,viaVoice){
-    var wasRepeat=B.phase==="repeat";
+    var wasRepeat=B.phase==="suggest";
     if(!B.memory)B.memory={topics:[],places:[],likes:[],lastTopic:"",turns:0,said:[]};
     B.lastAnalysis=wasRepeat?B.lastAnalysis:BlueBrain.analyze(text,B.memory);
     var score=scoreTurn(text,conf,viaVoice);B.scores.push(score);B.turns++;
     var correction=wasRepeat?null:localCorrection(text);
     var detail="";
     if(wasRepeat){
-      detail=(score>=80?"🎉 ¡Suena muy bien! Esa frase ya es tuya.":"🎵 Casi. Escucha mi música y repite marcando cada sílaba: «"+esc(B.model)+"» ("+esc(B.modelTr)+")");
-      if(score<80&&typeof recordNotebook==="function")recordNotebook(text,B.model,"Repite la frase modelo imitando el ritmo.",currentUnit(S.lang));
+      detail=(score>=80?"🎉 ¡Eso es! Así suena natural, ya es tuya.":"🎵 Casi: se entiende. La forma natural era «"+esc(B.model)+"»; saldrá sola con práctica.");
+      if(score<80&&typeof recordNotebook==="function")recordNotebook(text,B.model,"Forma más natural sugerida por Blue.",currentUnit(S.lang));
     }else if(correction){
       B.corrections.push(correction);
-      detail="🫧 Una sola cosa a pulir: dijiste «"+esc(text)+"» y se dice <b>«"+esc(correction.fixed)+"»</b>, porque "+esc(correction.why);
+      detail="🫧 Se entiende perfecto; suena más natural <b>«"+esc(correction.fixed)+"»</b>, porque "+esc(correction.why);
       if(typeof recordNotebook==="function")recordNotebook(text,correction.fixed,correction.why,currentUnit(S.lang));
       if(typeof enrollSRS==="function")enrollSRS(correction.fixed,"",currentUnit(S.lang),1);
     }else{
-      detail=score>=80?"🎉 Te entiendo perfectamente. Sigue así, hablando sin miedo.":
-             "💬 Tu intención se entiende. Para sonar más natural, usa frases completas, como las que te enseño.";
+      detail=score>=80?"✅ Lo dijiste bien, David. Sigue así, hablando sin miedo.":
+             "💬 Tu intención se entiende. Con frases un poco más completas sonará aún más natural.";
     }
     showUser(text,score,detail,viaVoice);
     B.history.push({role:"user",text:text});
     if(correction&&score<92){
-      B.model=correction.fixed;B.modelTr="";B.phase="repeat";
+      /* sugerencia tejida, no examen: puede decirla una vez o seguir contando */
+      B.model=correction.fixed;B.modelTr="";B.phase="suggest";
+      var an2=B.lastAnalysis,topic2=(an2&&an2.topic)||intentOf(text);
+      if(topic2==="well"||topic2==="yes"||topic2==="no"||topic2==="like")topic2=(B.memory&&B.memory.lastTopic)||"def";
+      if(topic2==="food"&&FOODS.some(function(f){return f[1].test(text)}))
+        B.usedQ[(FLOW.food[0][S.lang]||FLOW.food[0].en)]=1;
+      B.pendingQ=pickFlow(topic2)||pickFlow("def");
       blueSayParts([
-        {t:"Casi, David. Dijiste: «"+text+"». Se dice: «"+correction.fixed+"», porque "+correction.why+
-           " Escucha la pronunciación correcta y repite conmigo:",
-         spoken:"Casi, David. Una sola cosa a pulir: "+correction.why+
-           " Escucha la pronunciación correcta y repite conmigo:",
+        {t:concreteReact(text,an2)+" Se entiende perfecto; suena más natural decir: «"+correction.fixed+"», porque "+correction.why+
+           " Escúchame y, si quieres, dilo tú una vez; o sigue contándome, como prefieras:",
+         spoken:concreteReact(text,an2)+" Se entiende perfecto; suena más natural así, porque "+correction.why+
+           " Escúchame y, si quieres, dilo tú una vez; o sigue contándome:",
          lang:"es",kind:"es"},
         {t:correction.fixed,lang:S.lang,kind:"target",rateMul:.82}],"correct");
       return;
@@ -4972,30 +5136,32 @@ var BlueBrain=(function(){
       B.scores.push(score);B.turns++;
       var c=out.correction||{};
       var teachT=out.teach_target||out.teach||"";
-      var detail=c.fixed?"🫧 Una sola cosa a pulir: dijiste «"+esc(c.said||text)+"» y se dice <b>«"+esc(c.fixed)+"»</b>, porque "+esc(c.why||"así suena natural")+".":
-        "🎉 Te entiendo perfectamente. Sigue hablando, amigo.";
+      var detail=c.fixed?"🫧 Se entiende perfecto; suena más natural <b>«"+esc(c.fixed)+"»</b>, porque "+esc(c.why||"así suena natural")+".":
+        "✅ Lo dijiste bien, David. Sigue hablando, amigo.";
       showUser(text,score,detail,viaVoice);
       if(c.fixed){B.corrections.push({fixed:c.fixed,why:c.why||""});
         if(typeof recordNotebook==="function")recordNotebook(c.said||text,c.fixed,c.why||"Corrección de Blue (IA)",u);
         if(typeof enrollSRS==="function")enrollSRS(c.fixed,"",u,1);}
       if(teachT){B.chunks.push([teachT,out.teach_es||""]);
         if(typeof enrollSRS==="function")enrollSRS(teachT,out.teach_es||"",u,1);}
-      if(B.mode!=="free"&&B.turns>=8){blueSayParts([{t:fbEs,lang:"es",kind:"es"}],"happy",function(){finishSession()});return}
       if(c.fixed){
-        B.model=c.model||c.fixed;B.modelTr="";B.phase="repeat";
+        /* sugerencia integrada: la pronuncia, él decide decirla o seguir la charla */
+        B.model=c.model||c.fixed;B.modelTr="";B.phase="suggest";
         B.pendingQ=qT?{t:qT,tr:qTr}:null;
         blueSayParts([
-          {t:fbEs+" Escucha la pronunciación correcta y repite conmigo:",
-           spoken:fbEs+" Escucha la pronunciación correcta y repite conmigo:",lang:"es",kind:"es"},
+          {t:fbEs+" Suena más natural así, escúchame; si quieres, dilo tú una vez, o sigue contándome:",
+           spoken:fbEs+" Suena más natural así, escúchame; si quieres, dilo tú una vez, o sigue contándome:",lang:"es",kind:"es"},
           {t:B.model,lang:S.lang,kind:"target",rateMul:.82}],"correct");
         return;
       }
       if(teachT){
-        B.model=teachT;B.modelTr=out.teach_es||"";B.phase="repeat";
-        B.pendingQ=qT?{t:qT,tr:qTr}:null;
+        /* vocabulario que viene a cuento, tejido: se oye y la charla sigue */
+        B.phase="answer";
         blueSayParts([
-          {t:fbEs+" Te enseño una frase útil"+(out.teach_es?": significa «"+out.teach_es+"»":"")+". Escucha y repite conmigo:",lang:"es",kind:"es"},
-          {t:teachT,lang:S.lang,kind:"target",tr:out.teach_es||"",rateMul:.85}],"happy");
+          {t:fbEs+" Una forma útil de decirlo aquí"+(out.teach_es?" («"+out.teach_es+"»)":"")+":",lang:"es",kind:"es"},
+          {t:teachT,lang:S.lang,kind:"target",tr:out.teach_es||"",rateMul:.88},
+          {t:"Te sigo preguntando en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
+          {t:qT,lang:S.lang,kind:"target",tr:qTr}],"happy");
         return;
       }
       B.phase="answer";
@@ -5011,8 +5177,13 @@ var BlueBrain=(function(){
     text=(text||"").trim();if(!text||B.busy)return;
     if(!B.started){startSession();return}
     textIn.value="";userBox.hidden=true;
-    if(B.phase==="repeat")handleLocal(text,conf,viaVoice); /* repetir el modelo: evaluación inmediata en español */
-    else if(settings.gemini&&(typeof aiKey==="function")&&aiKey())handleGemini(text,conf,viaVoice);
+    if(B.phase==="suggest"){
+      /* ¿dijo la forma sugerida o prefirió seguir la conversación? Ambas valen. */
+      var sim=(typeof similarity==="function"&&B.model)?similarity(text,B.model):0;
+      if(sim>=0.5){handleLocal(text,conf,viaVoice);return}
+      B.phase="answer";B.model="";B.pendingQ=null; /* sigue el hilo: nada de examen */
+    }
+    if(settings.gemini&&(typeof aiKey==="function")&&aiKey())handleGemini(text,conf,viaVoice);
     else handleLocal(text,conf,viaVoice);
   }
 
@@ -5053,16 +5224,19 @@ var BlueBrain=(function(){
     if(!B.started){startSession();return}
     if(B.lastParts&&B.lastParts.length)blueSayParts(B.lastParts.map(function(x){
       return{t:x.t,spoken:x.spoken,lang:x.lang,kind:x.kind,tr:x.tr,rateMul:x.kind==="target"?.82:x.rateMul};}),
-      B.phase==="repeat"?"correct":"question");
+      B.phase==="suggest"?"correct":"question");
   };
   $("blueSend").onclick=function(){submitBlue(textIn.value,null,false)};
   textIn.addEventListener("keydown",function(ev){if(ev.key==="Enter")submitBlue(textIn.value,null,false)});
   $("blueHint").onclick=function(){
     if(!B.started){startSession();return}
-    var chunk=B.phase==="repeat"&&B.model?[B.model,B.modelTr]:unitChunk(B.turns);
-    B.model=chunk[0];B.modelTr=chunk[1];if(B.phase!=="repeat")B.phase="repeat";
-    blueSayParts([{t:"Pista en español: significa «"+chunk[1]+"». Escucha la pronunciación correcta y dila tú ahora, a tu ritmo:",lang:"es",kind:"es"},
-                  {t:chunk[0],lang:S.lang,kind:"target",tr:chunk[1],rateMul:.85}],"happy");
+    var starters={en:"I think that… / Yesterday I… / I like… because…",
+      fr:"Je pense que… / Hier, j'ai… / J'aime… parce que…",
+      de:"Ich denke, dass… / Gestern habe ich… / Ich mag… weil…",
+      it:"Penso che… / Ieri ho… / Mi piace… perché…"};
+    var st=starters[S.lang]||starters.en;
+    blueSayParts([{t:"Pista en español: responde con tus palabras, sin buscar la frase perfecta. Puedes arrancar así en "+LANGS[S.lang].name+" y seguir a tu manera:",lang:"es",kind:"es"},
+                  {t:st,lang:S.lang,kind:"target",rateMul:.85}],"happy");
   };
   $("blueHandsFree").onclick=function(){
     B.handsFree=!B.handsFree;this.setAttribute("aria-pressed",B.handsFree?"true":"false");
