@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter · Blue 3D agua 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter fijo · micrófono arreglado · Blue 3D agua 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -4781,9 +4781,13 @@ var BlueBrain=(function(){
           else if("fv".indexOf(ch)>=0)setBlueMouth("flat",2);
           else setBlueMouth("smile",2);}},95);}
     function end(){if(done)return;done=true;clearInterval(blueSpeakTimer);
-      fig.classList.remove("speaking");setBlueMouth("smile",0);if(onend)onend();}
+      fig.classList.remove("speaking");setBlueMouth("smile",0);
+      try{window.dispatchEvent(new CustomEvent("mots-blue-speak",{detail:{phase:"end",text:text}}))}catch(e){}
+      if(onend)onend();}
+    try{window.dispatchEvent(new CustomEvent("mots-blue-speak",{detail:{phase:"start",text:text,lang:lang}}))}catch(e){}
     u.onstart=anim;
     u.onboundary=function(ev){if(typeof ev.charIndex==="number"){boundary=true;
+      try{window.dispatchEvent(new CustomEvent("mots-blue-speak",{detail:{phase:"boundary",text:text,charIndex:ev.charIndex}}))}catch(e){}
       var ch=(text[ev.charIndex]||"").toLowerCase();
       setBlueMouth("aáàâ".indexOf(ch)>=0?"open":"oóôuúû".indexOf(ch)>=0?"o":"eéèêiíîy".indexOf(ch)>=0?"wide":"smile",
                    "aáàâ".indexOf(ch)>=0?8:4);}};
@@ -4811,12 +4815,13 @@ var BlueBrain=(function(){
     }else{subTarget.hidden=true;subTarget.innerHTML=""}
     var support=parts.map(function(x){return x.support||""}).filter(Boolean).join(" ");
     subTr.textContent=support;subTr.hidden=!support;
+    try{window.dispatchEvent(new CustomEvent("mots-blue-parts",{detail:{parts:parts}}))}catch(e){}
     var i=0,seq=(B.saySeq=(B.saySeq||0)+1);
     (function next(){
       if(seq!==B.saySeq)return; /* Blue ya está diciendo otra cosa */
       if(i>=parts.length){
         if(B.phase==="answer"||B.phase==="suggest"){blueMood("listen");talkLabel.textContent="🎙️ Tu turno: háblame";
-          if(B.handsFree&&!settings.micMuted)setTimeout(startBlueRecog,450);}
+          if((B.handsFree||B.listenAfterGreeting)&&!settings.micMuted){B.listenAfterGreeting=false;setTimeout(startBlueRecog,450);}}
         if(onend)onend();return;
       }
       var part=parts[i++];
@@ -5174,7 +5179,9 @@ var BlueBrain=(function(){
     });
   }
   function submitBlue(text,conf,viaVoice){
-    text=(text||"").trim();if(!text||B.busy)return;
+    text=(text||"").trim();if(!text)return;
+    if(B.busy){textIn.value=text;talkLabel.textContent="🫧 Blue está pensando… tu respuesta quedó escrita, pulsa Enviar en un segundo";
+      toast("🫧 Blue está pensando: tu respuesta no se perdió, quedó en el cuadro de texto.");return}
     if(!B.started){startSession();return}
     textIn.value="";userBox.hidden=true;
     if(B.phase==="suggest"){
@@ -5187,37 +5194,92 @@ var BlueBrain=(function(){
     else handleLocal(text,conf,viaVoice);
   }
 
-  /* ---------- micrófono de Blue (interim en vivo, silencio real) ---------- */
+  /* ---------- micrófono de Blue (interim en vivo, silencio real) ----------
+     Arreglo 20 dic: antes solo se enviaba el resultado FINAL; en Chrome
+     Android muchas respuestas llegan solo como interim y se descartaban
+     en silencio, y al pulsar Responder mientras Blue hablaba se cancelaba
+     la voz pero su cadena seguía hablando encima del micrófono. Ahora:
+     se cancela la cadena entera, se acepta interim como respuesta si no
+     hay final, el botón solo se enciende cuando el micrófono abre de
+     verdad y todo fallo se explica en pantalla, en español. */
   var BSR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  function stopBlueRecog(){if(B.recog){try{B.recog.abort()}catch(e){}B.recog=null;
-    micBtn.classList.remove("rec");micBtn.textContent="🎙️";}}
+  function micStatus(msg,detail){
+    talkLabel.textContent=msg;
+    if(detail){userBox.hidden=false;userText.textContent=detail;userScore.textContent="🎤";
+      userDetail.innerHTML="Pulsa <b>🎙️ Responder</b> arriba (o el micrófono grande) para reintentarlo, o escríbeme tu respuesta abajo.";
+      userDetail.hidden=false;}
+  }
+  function stopBlueRecog(){if(B.recog){var r=B.recog;B.recog=null;
+      if(r.__watchdog)clearTimeout(r.__watchdog);if(r.__maxTimer)clearTimeout(r.__maxTimer);
+      try{r.abort()}catch(e){}}
+    micBtn.classList.remove("rec");micBtn.textContent="🎙️";}
   window.__blueStopRecog=stopBlueRecog;
   function startBlueRecog(){
-    if(settings.micMuted){toast("🔇 Micrófono silenciado: Blue no escucha nada. Actívalo arriba cuando quieras hablar.");blueMood("muted");return}
-    if(!B.started){startSession();return}
-    if(!BSR){toast("🎤 Este navegador no permite micrófono aquí. Prueba en Chrome o escríbeme.");textIn.focus();return}
-    if(B.recog){try{B.recog.stop()}catch(e){}return}
+    if(settings.micMuted){micStatus("🔇 Silenciado: no te escucho",
+      "🔇 El micrófono está silenciado en la barra superior. Actívalo y pulsa Responder.");blueMood("muted");return}
+    if(!B.started){B.listenAfterGreeting=true;startSession();
+      talkLabel.textContent="🫧 Blue te saluda… al terminar te escucho";return}
+    if(!BSR){micStatus("🎤 Este navegador no permite micrófono",
+      "🎤 Este navegador no ofrece reconocimiento de voz. Prueba en Chrome o escríbeme tu respuesta.");textIn.focus();return}
+    if(B.recog){try{B.recog.stop()}catch(e){}return} /* segundo toque: parar y enviar lo oído */
+    /* callar a Blue del todo: invalidar su cadena de voz antes de cancelar */
+    B.saySeq=(B.saySeq||0)+1;
     try{speechSynthesis.cancel()}catch(e){}
     var r=new BSR();B.recog=r;
-    r.lang=LANGS[S.lang].voice;r.interimResults=true;r.maxAlternatives=1;
-    var finalText="",finalConf=null;
-    micBtn.classList.add("rec");micBtn.textContent="⏹️";talkLabel.textContent="👂 Te escucho… habla";
+    r.lang=LANGS[S.lang].voice;r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
+    var bestText="",bestConf=null,errored=false,opened=false;
+    micStatus("🎤 Abriendo el micrófono…");
     blueMood("listen");
-    r.onresult=function(ev){var interim="";
-      for(var i=ev.resultIndex;i<ev.results.length;i++){
-        if(ev.results[i].isFinal){finalText+=ev.results[i][0].transcript;finalConf=ev.results[i][0].confidence}
-        else interim+=ev.results[i][0].transcript;}
-      var shown=(finalText+interim).trim();
-      if(shown){userBox.hidden=false;userText.textContent="🎤 «"+shown+"»";userScore.textContent="…";userDetail.hidden=true;}
+    r.onstart=function(){opened=true;micBtn.classList.add("rec");micBtn.textContent="⏹️";
+      talkLabel.textContent="👂 Escuchando… habla ahora en "+LANGS[S.lang].name;};
+    r.onaudiostart=function(){if(!opened)r.onstart()};
+    r.onspeechstart=function(){talkLabel.textContent="👂 Te oigo… sigue hablando";};
+    r.onresult=function(ev){var finalT="",interim="";
+      for(var i=0;i<ev.results.length;i++){
+        var alt=ev.results[i][0];
+        for(var a=1;a<ev.results[i].length;a++)
+          if((ev.results[i][a].confidence||0)>(alt.confidence||0))alt=ev.results[i][a];
+        if(ev.results[i].isFinal){finalT+=alt.transcript;bestConf=alt.confidence}
+        else interim+=alt.transcript;}
+      bestText=(finalT+interim).trim();
+      if(bestText){userBox.hidden=false;userText.textContent="🎤 «"+bestText+"»";
+        userScore.textContent="…";userDetail.hidden=true;
+        talkLabel.textContent="👂 Te oigo: «"+bestText+"»";}
     };
     r.onerror=function(ev){
-      if(ev.error!=="aborted")toast(ev.error==="not-allowed"?"🎤 Micrófono bloqueado: permite el acceso o escríbeme.":"🎤 No te he oído bien ("+ev.error+"). Otra vez, amigo.");
+      if(ev.error==="aborted")return;
+      errored=true;
+      var msgs={"not-allowed":"🎤 Micrófono bloqueado: el navegador no dio permiso. Toca el candado de la barra de direcciones, permite el micrófono para esta página y pulsa Responder otra vez.",
+        "service-not-allowed":"🎤 El servicio de voz está bloqueado en este navegador. Prueba en Chrome o escríbeme tu respuesta.",
+        "audio-capture":"🎤 No encontré micrófono disponible. Revisa que ninguna otra app lo esté usando y reinténtalo.",
+        "no-speech":"🎤 No oí ninguna voz. Acércate al micrófono, pulsa Responder y habla en cuanto se encienda.",
+        "network":"🎤 El reconocimiento de voz necesita internet y falló la conexión. Revisa tu red o escríbeme."};
+      micStatus("🎤 No pude escucharte",msgs[ev.error]||("🎤 No te oí bien ("+ev.error+"). Pulsa Responder e inténtalo otra vez."));
+      blueMood("correct");
     };
-    r.onend=function(){B.recog=null;micBtn.classList.remove("rec");micBtn.textContent="🎙️";
-      talkLabel.textContent="🎙️ Tu turno: háblame";
-      if(finalText.trim())submitBlue(finalText.trim(),(typeof finalConf==="number"&&finalConf>0)?finalConf:.85,true);};
-    try{r.start()}catch(e){B.recog=null;micBtn.classList.remove("rec");micBtn.textContent="🎙️";
-      toast("🎤 No pude abrir el micrófono. Escríbeme tu respuesta.");}
+    r.onend=function(){
+      if(r.__watchdog)clearTimeout(r.__watchdog);if(r.__maxTimer)clearTimeout(r.__maxTimer);
+      if(B.recog===r)B.recog=null;
+      micBtn.classList.remove("rec");micBtn.textContent="🎙️";
+      if(bestText){talkLabel.textContent="🎙️ Te entendí, Blue te responde…";
+        submitBlue(bestText,(typeof bestConf==="number"&&bestConf>0)?bestConf:.85,true);}
+      else if(!errored){micStatus("🎙️ Tu turno: háblame",
+        "🎤 No llegó ninguna palabra. Pulsa Responder, espera a que se encienda «Escuchando…» y habla cerca del micrófono.");blueMood("question");}
+    };
+    r.__watchdog=setTimeout(function(){
+      if(!opened&&B.recog===r){errored=true;try{r.abort()}catch(e){}
+        micStatus("🎤 El micrófono no abrió",
+          "🎤 El micrófono no llegó a abrirse. Puede estar ocupado por otra app o bloqueado: ciérrala, permite el micrófono y pulsa Responder otra vez.");}
+    },5000);
+    r.__maxTimer=setTimeout(function(){if(B.recog===r){try{r.stop()}catch(e){}}},25000);
+    /* pequeña pausa tras callar a Blue: Android libera la sesión de audio */
+    setTimeout(function(){
+      if(B.recog!==r)return;
+      try{r.start()}catch(e){errored=true;if(B.recog===r)B.recog=null;
+        micBtn.classList.remove("rec");micBtn.textContent="🎙️";
+        micStatus("🎤 No pude abrir el micrófono",
+          "🎤 No pude abrir el micrófono ("+(e&&e.name?e.name:"error")+"). Espera un segundo y pulsa Responder otra vez, o escríbeme.");}
+    },220);
   }
   micBtn.onclick=startBlueRecog;
   fig.onclick=function(){
@@ -5311,7 +5373,7 @@ var BlueBrain=(function(){
   subText.textContent="¡Hola, David! Soy Blue, tu amigo slime. Te explico y te corrijo siempre en español; practicas hablando en "+LANGS[S.lang].name+".";
   subTarget.innerHTML="🎯 En "+esc(LANGS[S.lang].name)+": «"+esc(LANGS[S.lang].hello)+"»";subTarget.hidden=false;
   subTr.textContent="Tócame o pulsa el micrófono: te hago una pregunta en "+LANGS[S.lang].name+" y conversamos. Así aprendes, hablando conmigo.";
-  window.MOTSBlue={start:startSession,submit:submitBlue,state:B};
+  window.MOTSBlue={start:startSession,submit:submitBlue,state:B,startRecog:startBlueRecog,stopRecog:stopBlueRecog};
 })();
 </script>
 
@@ -5339,15 +5401,21 @@ if(r&&m){r.removeAttribute("aria-pressed");m.appendChild(r);}})();
 #blueStage{height:clamp(230px,36dvh,400px);justify-content:center;padding-top:var(--sp-2)}
 #blueFigure{width:min(58vw,320px);max-height:32dvh}
 #blueFigure svg{max-height:32dvh}
-/* Teleprompter: debajo de Blue, fluye, nunca tapa su cara ni bloquea */
-#blueSub{max-height:25dvh;overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
-          mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
-#blueSub::-webkit-scrollbar{display:none}
-#blueSub .tp-w{border-radius:6px;padding:0 1px;transition:background .18s ease,color .18s ease}
-#blueSub .tp-now{background:#ffd166;color:#07304a}
-#blueSub .tp-done{opacity:.72}
+/* Teleprompter FIJO debajo de Blue: frase a frase, aparece y desaparece
+   con fundido en el mismo sitio. Sin deslizamiento, sin scroll, altura
+   estable para que la pantalla no salte ni tape la cara de Blue. */
+#blueSub{display:none!important}
+#blueTele{position:relative;z-index:5;width:min(880px,100%);margin:0 auto;
+  height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+  gap:8px;padding:16px 20px;border-radius:var(--card-radius,26px);
+  background:rgba(4,48,74,.72);color:#fff;text-align:center;box-sizing:border-box}
+#blueTele .tp-cur{font-size:clamp(19px,4.8vw,24px);font-weight:800;line-height:1.3;
+  opacity:1;transition:opacity .28s ease;max-height:2.6em;overflow:hidden}
+#blueTele .tp-cur.tp-target{color:#ffd166}
+#blueTele .tp-cur.tp-fading{opacity:0}
+#blueTele .tp-next{font-size:15px;line-height:1.35;opacity:.45;max-height:2.7em;overflow:hidden;
+  transition:opacity .28s ease}
+#blueTele .tp-tr{font-size:14px;font-weight:700;opacity:.85}
 @media(max-width:640px){
   #blueTop{grid-template-columns:auto auto minmax(0,1fr) auto;
     grid-template-areas:"brand mic reply cfg" "langs langs langs langs"}
@@ -5364,9 +5432,9 @@ if(r&&m){r.removeAttribute("aria-pressed");m.appendChild(r);}})();
   #blueStage{height:clamp(170px,30dvh,260px)}
   #blueFigure{width:min(44vw,230px);max-height:26dvh}
   #blueFigure svg{max-height:26dvh}
-  #blueSub{max-height:22dvh}
+  #blueTele{height:138px}
 }
-@media(prefers-reduced-motion:reduce){#blueSub{scroll-behavior:auto}#blueSub .tp-w{transition:none}}
+@media(prefers-reduced-motion:reduce){#blueTele .tp-cur,#blueTele .tp-next{transition:none}}
 </style>
 <script>
 "use strict";
@@ -5399,55 +5467,116 @@ if(r&&m){r.removeAttribute("aria-pressed");m.appendChild(r);}})();
   new MutationObserver(syncReply).observe(mic,{attributes:true,attributeFilter:["class"]});
   syncReply();fitLabels();
 
-  /* --- Teleprompter: palabras que se iluminan al ritmo de la voz --- */
-  var timer=null,words=[],idx=0,building=false;
-  function wrapWords(el){
-    if(!el)return;
-    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),nodes=[];
-    while(walker.nextNode())nodes.push(walker.currentNode);
-    nodes.forEach(function(node){
-      if(!node.nodeValue.trim())return;
-      var frag=document.createDocumentFragment();
-      node.nodeValue.split(/(\s+)/).forEach(function(part){
-        if(!part)return;
-        if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));return}
-        var sp=document.createElement("span");sp.className="tp-w";sp.textContent=part;
-        frag.appendChild(sp);words.push(sp);
-      });
-      node.parentNode.replaceChild(frag,node);
-    });
+  /* --- Teleprompter fijo: frase a frase con fundido, en el mismo sitio ---
+     Antes se envolvía cada palabra en spans dentro del propio bloque
+     observado: cada envoltura re-disparaba el MutationObserver, que
+     volvía a envolver y a reiniciar el desplazamiento sin parar; por eso
+     se veía inestable y el bloque entero se deslizaba. Ahora el
+     teleprompter es una tarjeta aparte, de altura fija, que solo lee el
+     texto y muestra la frase actual (y la siguiente atenuada). */
+  var tele=document.createElement("div");
+  tele.id="blueTele";tele.setAttribute("aria-live","polite");
+  tele.innerHTML='<div class="tp-cur"></div><div class="tp-next"></div>';
+  sub.parentNode.insertBefore(tele,sub.nextSibling);
+  var tpCur=tele.children[0],tpNext=tele.children[1];
+  var tpItems=[],tpIdx=0,tpTimer=null,tpPart=-1;
+  function splitSentences(text){
+    var parts=(text||"").match(/[^.!?…]+[.!?…]+["»)]?\s*|[^.!?…]+$/g)||[];
+    return parts.map(function(x){return x.trim()}).filter(Boolean);
   }
-  function step(){
-    if(idx>0&&words[idx-1]){words[idx-1].classList.remove("tp-now");words[idx-1].classList.add("tp-done")}
-    if(idx>=words.length){clearInterval(timer);timer=null;return}
-    var w=words[idx++];
-    w.classList.add("tp-now");
-    var target=w.offsetTop-sub.clientHeight/2+w.offsetHeight/2;
-    if(Math.abs(sub.scrollTop-target)>24)sub.scrollTo({top:Math.max(0,target),behavior:"smooth"});
+  function tpShow(i){
+    if(!tpItems.length)return;
+    tpIdx=Math.max(0,Math.min(i,tpItems.length-1));
+    var item=tpItems[tpIdx],next=tpItems[tpIdx+1];
+    tpCur.classList.add("tp-fading");
+    setTimeout(function(){
+      tpCur.textContent=item.text;
+      tpCur.className="tp-cur"+(item.kind==="target"?" tp-target":"");
+      tpNext.innerHTML=next?escapeHtml(next.text):(item.tr?'<span class="tp-tr">'+escapeHtml(item.tr)+"</span>":"");
+      requestAnimationFrame(function(){tpCur.classList.remove("tp-fading")});
+    },tpCur.textContent?180:0);
   }
-  function startTeleprompter(){
-    clearInterval(timer);words=[];idx=0;building=true;
-    [subText,subTarget,subTr].forEach(function(el){
-      if(el&&!el.hidden)wrapWords(el);
-    });
-    building=false;
-    sub.scrollTop=0;
-    if(!words.length)return;
+  function escapeHtml(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+  function tpDuration(item){
     var rate=(typeof settings!=="undefined"&&settings.rate)?settings.rate:.9;
-    var perWord=Math.max(190,Math.min(520,340/rate));
-    step();
-    timer=setInterval(step,perWord);
+    return Math.max(1500,Math.min(7500,item.text.length*78/rate));
   }
-  var pending=null;
-  var obs=new MutationObserver(function(){
-    if(building)return;
-    clearTimeout(pending);pending=setTimeout(startTeleprompter,60);
+  function tpSchedule(){
+    clearTimeout(tpTimer);
+    if(tpIdx>=tpItems.length-1)return; /* la última frase (la pregunta) se queda */
+    tpTimer=setTimeout(function(){tpShow(tpIdx+1);tpSchedule()},tpDuration(tpItems[tpIdx]));
+  }
+  function tpLoad(items){
+    tpItems=items;tpIdx=0;tpPart=-1;clearTimeout(tpTimer);
+    if(!items.length)return;
+    tpShow(0);tpSchedule();
+  }
+  function itemsFromParts(parts){
+    var items=[];
+    (parts||[]).forEach(function(part,pi){
+      splitSentences(part.t).forEach(function(sent){
+        items.push({text:sent,kind:part.kind==="target"?"target":"es",
+                    tr:part.kind==="target"?(part.tr||""):"",part:pi});
+      });
+    });
+    return items;
+  }
+  function itemsFromDom(){
+    var items=[];
+    splitSentences(subText.textContent).forEach(function(sent){
+      items.push({text:sent,kind:"es",tr:"",part:0});});
+    if(subTarget&&!subTarget.hidden){
+      var trEl=subTarget.querySelector(".bst-tr");
+      var targetText=subTarget.textContent.replace(trEl?trEl.textContent:"","")
+        .replace(/^[^«]*«/,"").replace(/»\s*$/,"").trim();
+      if(targetText)items.push({text:targetText,kind:"target",
+        tr:trEl?trEl.textContent:"",part:1});
+    }
+    if(subTr&&!subTr.hidden&&subTr.textContent.trim()&&items.length<2)
+      splitSentences(subTr.textContent).forEach(function(sent){
+        items.push({text:sent,kind:"es",tr:"",part:2});});
+    return items;
+  }
+  /* sincronía con la voz: cada parte que Blue empieza a decir pone el
+     teleprompter en su primera frase; los boundary adelantan dentro de
+     la parte si el navegador los da; si no, manda la estimación */
+  window.addEventListener("mots-blue-parts",function(ev){
+    tpLastText=(subText.textContent||"")+"|"+(subTarget?subTarget.textContent:"");
+    tpLoad(itemsFromParts(ev.detail&&ev.detail.parts));
+  });
+  window.addEventListener("mots-blue-speak",function(ev){
+    var d=ev.detail||{};
+    if(d.phase==="start"){
+      tpPart++;
+      var first=tpItems.findIndex(function(it){return it.part===tpPart});
+      if(first>=0&&first!==tpIdx){tpShow(first);tpSchedule();}
+    }else if(d.phase==="boundary"&&typeof d.charIndex==="number"&&d.text){
+      var inPart=tpItems.map(function(it,i){return it.part===tpPart?i:-1})
+                        .filter(function(i){return i>=0});
+      if(inPart.length>1){
+        var pos=inPart[Math.min(inPart.length-1,
+          Math.floor(d.charIndex/d.text.length*inPart.length))];
+        if(pos>tpIdx){tpShow(pos);tpSchedule();}
+      }
+    }
+  });
+  /* cambios de texto fuera de blueSayParts (saludo inicial, idioma) */
+  var tpPending=null,tpLastText="";
+  var tpObs=new MutationObserver(function(){
+    clearTimeout(tpPending);
+    tpPending=setTimeout(function(){
+      var now=(subText.textContent||"")+"|"+(subTarget?subTarget.textContent:"");
+      if(now===tpLastText)return;
+      tpLastText=now;
+      tpLoad(itemsFromDom());
+    },80);
   });
   [subText,subTarget,subTr].forEach(function(el){
-    if(el)obs.observe(el,{childList:true,characterData:true,subtree:true,
+    if(el)tpObs.observe(el,{childList:true,characterData:true,subtree:true,
       attributes:true,attributeFilter:["hidden"]});
   });
-  startTeleprompter();
+  tpLastText=(subText.textContent||"")+"|"+(subTarget?subTarget.textContent:"");
+  tpLoad(itemsFromDom());
 })();
 </script>
 
