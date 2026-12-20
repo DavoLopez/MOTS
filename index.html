@@ -756,7 +756,7 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
   </section>
 
   <footer>
-    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter fijo · micrófono arreglado · Blue 3D agua · clave OpenRouter 401 explicado 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
+    <p><b>MOTS · versión 20 dic 2026 · Blue conversa contigo de verdad · sin guion, como amigos · teleprompter fijo · micrófono arreglado · Blue 3D agua · clave OpenRouter 401 explicado · modelos :free de chat 🫧</b> — Hecha para David, con Blue el slime tutor 🫧<br>
     Método natural oficial: escuchar y hablar primero, gramática después · Ruta A1 → C1 · 24 unidades en inglés, francés, alemán e italiano, con historias, chunks, shadowing, SRS, misiones y evaluación hablando (can-do).<br>
     <span id="footerSync">Tu memoria está solo en este navegador: conecta tu puente en Ajustes para guardarla en tu Drive (03) ACADÈMICOS / 11) IDIOMAS).</span> Nada de tu progreso se guarda en GitHub.</p>
   </footer>
@@ -862,10 +862,12 @@ body.goutte-companion-on .wrap{padding-bottom:210px}
       </div>
       <label class="field" for="cfgOpenrouterModel">Modelo de OpenRouter</label>
       <select id="cfgOpenrouterModel">
-        <option value="openrouter/free">Router gratuito (elige un modelo :free disponible)</option>
-        <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B :free</option>
-        <option value="google/gemma-4-31b-it:free">Gemma 4 31B :free</option>
+        <option value="openrouter/free">⭐ Router gratuito (recomendado: elige un modelo :free de chat disponible)</option>
+        <option value="google/gemma-4-31b-it:free">Gemma 4 31B :free (chat)</option>
+        <option value="google/gemma-4-26b-a4b-it:free">Gemma 4 26B :free (chat)</option>
+        <option value="z-ai/glm-5.3:free">GLM 5.3 :free (chat)</option>
       </select>
+      <p class="field-note">Para conversar con Blue deja el <b>router gratuito</b>. Ojo: en la web de OpenRouter verás modelos como «Toolcall Fast :free»: son solo para llamar herramientas, <b>no devuelven texto</b> y no sirven para hablar con Blue, por eso no están en esta lista.</p>
       <div class="cfg-row">
         <button class="btn small" id="cfgOpenrouterSave" type="button">💾 Guardar clave OpenRouter</button>
         <button class="btn small ghost" id="cfgOpenrouterTest" type="button">🔌 Probar conexión</button>
@@ -2144,6 +2146,13 @@ function openaiKey(){return cleanKey(lsGet(LS.openai)||"")}
 function metaKey(){return cleanKey(lsGet(LS.meta)||"")}
 function groqKey(){return cleanKey(lsGet(LS.groq)||"")}
 function openrouterKey(){return cleanKey(lsGet(LS.openrouter)||"")}
+var OPENROUTER_MODELS=["openrouter/free","google/gemma-4-31b-it:free","google/gemma-4-26b-a4b-it:free","z-ai/glm-5.3:free"];
+function openrouterModel(){
+  var m=settings.openrouterModel;
+  if(OPENROUTER_MODELS.indexOf(m)>=0)return m;
+  settings.openrouterModel="openrouter/free";saveSettings();
+  return "openrouter/free";
+}
 var AI_PROVIDERS={gemini:"Gemini",openai:"OpenAI",meta:"Meta",groq:"Groq",openrouter:"OpenRouter"};
 function aiProvider(){return AI_PROVIDERS[settings.aiProvider]?settings.aiProvider:"gemini"}
 function aiKey(){var p=aiProvider();return p==="openai"?openaiKey():p==="meta"?metaKey():p==="groq"?groqKey():p==="openrouter"?openrouterKey():geminiKey()}
@@ -2168,7 +2177,7 @@ function aiError(provider,status,bodyText){
     hint="la clave no es válida o caducó: genera una nueva en Google AI Studio y pégala en Configuración";
   else if(status===403)hint=provider==="Gemini"?"permiso denegado: puede que el nivel gratuito no esté disponible para ese proyecto o que la clave tenga restricciones; prueba otra clave/proyecto en AI Studio":"permiso denegado (403): la clave existe pero no tiene acceso a ese modelo o a tu cuenta le falta saldo/permiso; elige un modelo gratuito (:free en OpenRouter) o revisa tu cuenta";
   else if(status===429||/quota|rate limit|resource_exhausted/.test(low))hint="cuota o límite de uso alcanzado: espera un poco o cambia de modelo en Configuración";
-  else if(status===404||/not found|no longer available|not supported|not available/.test(low))hint="ese modelo no está disponible para tu clave: elige otro modelo de Gemini en Configuración";
+  else if(status===404||/not found|no longer available|not supported|not available/.test(low))hint=provider==="OpenRouter"?"ese modelo ya no existe o no está disponible gratis: en Configuración elige el «Router gratuito» (openrouter/free), que siempre apunta a un modelo :free de chat vivo":"ese modelo no está disponible para tu clave: elige otro modelo de Gemini en Configuración";
   else if(status===400)hint="Google rechazó la petición (no necesariamente la clave): prueba otro modelo en Configuración y pulsa «Probar conexión» para ver el motivo exacto";
   else hint="error del proveedor; inténtalo de nuevo en un momento";
   var err=new Error(provider+" respondió "+status+": "+hint+(msg?". El proveedor dice: «"+msg+"»":""));
@@ -2238,7 +2247,7 @@ function aiFetch(sys,history,temp){
     var conf={openai:{url:"https://api.openai.com/v1/chat/completions",model:settings.openaiModel||"gpt-4o-mini",json:true},
       meta:{url:"https://api.meta.ai/v1/chat/completions",model:settings.metaModel||"muse-spark-1.3"},
       groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:settings.groqModel||"openai/gpt-oss-120b"},
-      openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:settings.openrouterModel||"openrouter/free"}}[prov];
+      openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:openrouterModel()}}[prov];
     var url=conf.url;
     var body={model:conf.model,messages:msgs,temperature:temp||0.7};
     if(conf.json)body.response_format={type:"json_object"};
@@ -3850,7 +3859,7 @@ window.BlueCompanion={
     var inp=$(isGroq?"cfgGroqKey":"cfgOpenrouterKey");
     if(document.activeElement!==inp)inp.value=has?"••••••••••••••••":"";
     var sel=$(isGroq?"cfgGroqModel":"cfgOpenrouterModel");
-    if(sel)sel.value=isGroq?(settings.groqModel||"openai/gpt-oss-120b"):(settings.openrouterModel||"openrouter/free");
+    if(sel)sel.value=isGroq?(settings.groqModel||"openai/gpt-oss-120b"):openrouterModel();
   }
   function populate(){
     cfgVoices(); geminiStatus(); openaiStatus(); metaStatus(); freeStatus("groq"); freeStatus("openrouter"); syncStatus(); micToggleLabel();
@@ -3960,7 +3969,7 @@ window.BlueCompanion={
       var conf={openai:{url:"https://api.openai.com/v1/chat/completions",model:settings.openaiModel||"gpt-4o-mini",name:"OpenAI"},
         meta:{url:"https://api.meta.ai/v1/chat/completions",model:settings.metaModel||"muse-spark-1.3",name:"Meta"},
         groq:{url:"https://api.groq.com/openai/v1/chat/completions",model:settings.groqModel||"openai/gpt-oss-120b",name:"Groq"},
-        openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:settings.openrouterModel||"openrouter/free",name:"OpenRouter"}}[kind];
+        openrouter:{url:"https://openrouter.ai/api/v1/chat/completions",model:openrouterModel(),name:"OpenRouter"}}[kind];
       var th={"Content-Type":"application/json","Authorization":"Bearer "+key};
       if(kind==="openrouter")th["X-Title"]="MOTS";
       req=fetch(conf.url,{method:"POST",
