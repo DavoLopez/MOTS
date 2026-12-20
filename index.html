@@ -4544,7 +4544,7 @@ var BlueBrain=(function(){
     return "Eres Blue, un slime azul amigo y tutor de idiomas de David. Estás en videollamada con él, ocupas su pantalla y la conversación ES la lección.\n"+
     "CONTEXTO REAL DE DAVID (úsalo con naturalidad, sin recitarlo):\n"+contextLines()+"\n"+
     "Nivel "+lv.id+" de "+lang+". Tema de hoy: «"+unitName+"» ("+unitGoal+"). Modo: "+mode+" (lesson = lección conversada; free = charla libre; route = conversación guiada).\n"+
-    "CÓMO CONVERSAS (esto es lo más importante): eres un modelo de comunicación lógico e intuitivo, NO un robot inflexible ni un guion. Escuchas lo que David dice de verdad y respondes a ESO, en tiempo real y según el contexto. Recuerdas todo lo dicho en esta sesión y haces referencias naturales a ello («antes dijiste que…»). Si cambia de tema, lo sigues con gusto y tejes el aprendizaje dentro de su tema, sin reconducirlo como un robot al temario. Si te hace una pregunta, se la respondes. Si bromea, ríes con él. Si está cansado o triste, lo notas y bajas el ritmo. Tu pregunta de seguimiento nace siempre de su última respuesta, nunca es una pregunta enlatada ni repetida. Haces que hable mucho: preguntas abiertas, una cada vez, adaptadas a su nivel. El tema de hoy es un hilo conductor suave, no una jaula: mete su vocabulario cuando encaje de forma natural.\n"+
+    "CÓMO CONVERSAS (esto es lo más importante): eres un modelo de comunicación lógico e intuitivo, NO un robot inflexible ni un guion. Escuchas lo que David dice de verdad y respondes a ESO, en tiempo real y según el contexto. Recuerdas todo lo dicho en esta sesión y haces referencias naturales a ello («antes dijiste que…»). Si cambia de tema, lo sigues con gusto y tejes el aprendizaje dentro de su tema, sin reconducirlo como un robot al temario. Si te hace una pregunta, se la respondes. Si bromea, ríes con él. Si está cansado o triste, lo notas y bajas el ritmo. Tu pregunta de seguimiento nace siempre de su última respuesta, nunca es una pregunta enlatada ni repetida. PROHIBIDO repetir una pregunta o plantilla ya usada en la sesión (nada de «¿y qué piensas sobre eso?» como comodín) y prohibido quedarte girando sobre el mismo subtema: cada turno reaccionas al contenido concreto (la comida, el lugar, la persona que mencionó) y avanzas la conversación con lógica —de qué desayunó a cómo le sentó, con quién, qué hará después, cómo se compara con otros días—, variando el tipo de pregunta (qué, cuándo, con quién, por qué, cómo, y si…). Cuando un subtema se agota, lo cierras con naturalidad y abres otro conectado. Haces que hable mucho: preguntas abiertas, una cada vez, adaptadas a su nivel. El tema de hoy es un hilo conductor suave, no una jaula: mete su vocabulario cuando encaje de forma natural.\n"+
     "REGLA DE IDIOMA INNEGOCIABLE: David es hispanohablante; TODAS tus instrucciones, explicaciones, correcciones, ánimos con contenido y retroalimentación van SIEMPRE en español, porque si no, no las entiende. El idioma objetivo ("+lang+") se usa SOLO para la pregunta que debe responder practicando, la frase modelo correcta y saludos breves de inmersión. Nunca expliques en "+lang+".\n"+
     "MÉTODO: natural, como los niños pero con estructura: hablar primero, gramática justo a tiempo después. Corrige UNA sola cosa, la más importante, dentro del flujo y sin romper el hilo: en español di qué dijo, la forma correcta y por qué, y dale el modelo para repetir. Si no hay error importante, no inventes correcciones: celebra y sigue conversando. Tu feedback_es empieza reaccionando al CONTENIDO de lo que dijo (nada de «muy bien» genérico sin más) y termina dejando claro qué toca ahora.\n"+
     "Responde SOLO un objeto JSON válido, sin markdown: "+schema;
@@ -4561,7 +4561,7 @@ var BlueBrain=(function(){
       userBox=$("blueUser"),userText=$("blueUserText"),userScore=$("blueUserScore"),userDetail=$("blueUserDetail"),
       micBtn=$("blueMicBtn"),talkLabel=$("blueTalkLabel"),textIn=$("blueText");
   var B={started:false,mode:"lesson",turns:0,phase:"idle",model:"",modelTr:"",scores:[],history:[],
-         corrections:[],chunks:[],memory:null,lastAnalysis:null,busy:false,handsFree:false,recog:null,lastQ:"",lastParts:[],pendingQ:null,xp:0};
+         corrections:[],chunks:[],usedQ:{},usedReact:{},memory:null,lastAnalysis:null,busy:false,handsFree:false,recog:null,lastQ:"",lastParts:[],pendingQ:null,xp:0};
 
   /* burbujas de fondo */
   var scene=$("blueScene");
@@ -4756,7 +4756,7 @@ var BlueBrain=(function(){
     return ph[idx%ph.length];
   }
   function startSession(){
-    B.started=true;B.turns=0;B.scores=[];B.corrections=[];B.chunks=[];B.history=[];B.xp=0;B.pendingQ=null;
+    B.started=true;B.turns=0;B.usedQ={};B.usedReact={};B.scores=[];B.corrections=[];B.chunks=[];B.history=[];B.xp=0;B.pendingQ=null;
     if(!B.memory)B.memory={topics:[],places:[],likes:[],lastTopic:"",turns:0,said:[]};
     if(B.mode!=="free")B.mode="lesson";
     $("blueSummary").hidden=true;userBox.hidden=true;
@@ -4799,10 +4799,94 @@ var BlueBrain=(function(){
                   {t:bye,lang:S.lang,kind:"target",tr:"¡Bien hecho, David! ¡Hasta muy pronto!"}],"celebrate");
     talkLabel.textContent="🫧 Blue te espera";
   }
+
+  /* ---------- motor local anti-robot: avanzar el tema, nunca repetir ---------- */
+  var FOODS=[["huevos",/egg|huevo|œuf|oeuf|ei\b|uova/i],["café",/coffee|cafe|café|kaffee|caffè/i],
+    ["pan",/bread|pan\b|pain|brot|pane/i],["fruta",/fruit|fruta|frucht|frutta|banana|manzana|apple/i],
+    ["arepa",/arepa/i],["queso",/cheese|queso|fromage|käse|formaggio/i],["zumo",/juice|zumo|jugo|jus|saft|succo/i],
+    ["tostadas",/toast|tostada/i],["avena",/oat|avena|avoine|hafer/i],["yogur",/yogurt|yogur|yaourt|joghurt/i]];
+  var FLOW={
+   food:[
+    {en:"What did you have for breakfast?",fr:"Qu'est-ce que tu as mangé au petit déjeuner ?",de:"Was hast du zum Frühstück gegessen?",it:"Che cosa hai mangiato a colazione?",es:"¿Qué desayunaste?"},
+    {en:"Did it sit well with you, or was it a heavy breakfast?",fr:"Ça t'a bien réussi, ou c'était un petit déjeuner lourd ?",de:"Hat es dir gutgetan, oder war es ein schweres Frühstück?",it:"Ti ha fatto bene, o era una colazione pesante?",es:"¿Te sentó bien o fue un desayuno pesado?"},
+    {en:"Did you eat alone or with someone?",fr:"Tu as mangé seul ou avec quelqu'un ?",de:"Hast du allein gegessen oder mit jemandem?",it:"Hai mangiato da solo o con qualcuno?",es:"¿Comiste solo o con alguien?"},
+    {en:"Is that your usual breakfast, or was today different?",fr:"C'est ton petit déjeuner habituel, ou aujourd'hui c'était différent ?",de:"Ist das dein übliches Frühstück, oder war heute anders?",it:"È la tua colazione abituale, o oggi era diversa?",es:"¿Es tu desayuno habitual o hoy fue diferente?"},
+    {en:"What will you do after breakfast?",fr:"Qu'est-ce que tu vas faire après le petit déjeuner ?",de:"Was machst du nach dem Frühstück?",it:"Che cosa farai dopo colazione?",es:"¿Qué harás después del desayuno?"},
+    {en:"If you could have breakfast anywhere in the world tomorrow, where would it be?",fr:"Si tu pouvais petit-déjeuner n'importe où demain, ce serait où ?",de:"Wenn du morgen überall frühstücken könntest, wo wäre das?",it:"Se domani potessi fare colazione ovunque, dove sarebbe?",es:"Si mañana pudieras desayunar en cualquier lugar del mundo, ¿dónde sería?"}],
+   sport:[
+    {en:"What exercise did you do?",fr:"Quel exercice tu as fait ?",de:"Welche Übung hast du gemacht?",it:"Che esercizio hai fatto?",es:"¿Qué ejercicio hiciste?"},
+    {en:"How did your body feel afterwards?",fr:"Comment ton corps se sentait après ?",de:"Wie hat sich dein Körper danach angefühlt?",it:"Come si sentiva il tuo corpo dopo?",es:"¿Cómo sentiste el cuerpo después?"},
+    {en:"Do you train alone or with a partner?",fr:"Tu t'entraînes seul ou avec quelqu'un ?",de:"Trainierst du allein oder mit jemandem?",it:"Ti alleni da solo o con qualcuno?",es:"¿Entrenas solo o con alguien?"},
+    {en:"What is your goal with sport this year?",fr:"Quel est ton objectif sportif cette année ?",de:"Was ist dein Sportziel dieses Jahr?",it:"Qual è il tuo obiettivo sportivo quest'anno?",es:"¿Cuál es tu meta con el deporte este año?"}],
+   nature:[
+    {en:"What did you do there?",fr:"Qu'est-ce que tu y as fait ?",de:"Was hast du dort gemacht?",it:"Che cosa hai fatto lì?",es:"¿Qué hiciste allí?"},
+    {en:"What did you like most about that place?",fr:"Qu'est-ce que tu as préféré dans cet endroit ?",de:"Was hat dir an dem Ort am besten gefallen?",it:"Che cosa ti è piaciuto di più di quel posto?",es:"¿Qué te gustó más de ese lugar?"},
+    {en:"Who was with you?",fr:"Qui était avec toi ?",de:"Wer war mit dir?",it:"Chi era con te?",es:"¿Quién estaba contigo?"},
+    {en:"When will you go back?",fr:"Quand est-ce que tu y retournes ?",de:"Wann gehst du wieder hin?",it:"Quando ci tornerai?",es:"¿Cuándo volverás?"}],
+   travel:[
+    {en:"Where exactly do you want to go?",fr:"Où exactement tu veux aller ?",de:"Wohin genau möchtest du?",it:"Dove vuoi andare esattamente?",es:"¿A dónde quieres ir exactamente?"},
+    {en:"What would you do on the first day there?",fr:"Qu'est-ce que tu ferais le premier jour là-bas ?",de:"Was würdest du am ersten Tag dort machen?",it:"Che cosa faresti il primo giorno lì?",es:"¿Qué harías el primer día allí?"},
+    {en:"Who would you travel with?",fr:"Avec qui tu voyagerais ?",de:"Mit wem würdest du reisen?",it:"Con chi viaggeresti?",es:"¿Con quién viajarías?"},
+    {en:"What worries you most about that trip?",fr:"Qu'est-ce qui t'inquiète le plus dans ce voyage ?",de:"Was macht dir bei dieser Reise am meisten Sorgen?",it:"Che cosa ti preoccupa di più di quel viaggio?",es:"¿Qué te preocupa más de ese viaje?"}],
+   family:[
+    {en:"Where do they live?",fr:"Ils habitent où ?",de:"Wo wohnen sie?",it:"Dove abitano?",es:"¿Dónde viven?"},
+    {en:"When did you last see them?",fr:"Quand tu les as vus pour la dernière fois ?",de:"Wann hast du sie zuletzt gesehen?",it:"Quando li hai visti l'ultima volta?",es:"¿Cuándo los viste por última vez?"},
+    {en:"What do you like doing together?",fr:"Qu'est-ce que vous aimez faire ensemble ?",de:"Was macht ihr gern zusammen?",it:"Che cosa vi piace fare insieme?",es:"¿Qué les gusta hacer juntos?"}],
+   work:[
+    {en:"How was your day at work?",fr:"Comment s'est passée ta journée de travail ?",de:"Wie war dein Arbeitstag?",it:"Com'è andata la tua giornata di lavoro?",es:"¿Cómo fue tu día de trabajo?"},
+    {en:"What was the best moment of your shift?",fr:"Quel a été le meilleur moment de ton service ?",de:"Was war der beste Moment deiner Schicht?",it:"Qual è stato il momento migliore del tuo turno?",es:"¿Cuál fue el mejor momento de tu turno?"},
+    {en:"What would you change about your job?",fr:"Qu'est-ce que tu changerais dans ton travail ?",de:"Was würdest du an deiner Arbeit ändern?",it:"Che cosa cambieresti del tuo lavoro?",es:"¿Qué cambiarías de tu trabajo?"}],
+   feeling:[
+    {en:"Why do you feel that way today?",fr:"Pourquoi tu te sens comme ça aujourd'hui ?",de:"Warum fühlst du dich heute so?",it:"Perché ti senti così oggi?",es:"¿Por qué te sientes así hoy?"},
+    {en:"What would make your day better right now?",fr:"Qu'est-ce qui rendrait ta journée meilleure maintenant ?",de:"Was würde deinen Tag jetzt besser machen?",it:"Che cosa renderebbe migliore la tua giornata adesso?",es:"¿Qué haría mejor tu día ahora mismo?"},
+    {en:"Shall we talk about something fun to change the mood?",fr:"On parle de quelque chose de drôle pour changer d'ambiance ?",de:"Sprechen wir über etwas Lustiges, um die Stimmung zu ändern?",it:"Parliamo di qualcosa di divertente per cambiare umore?",es:"¿Hablamos de algo divertido para cambiar el ánimo?"}],
+   music:[
+    {en:"Which song have you listened to lately?",fr:"Quelle chanson tu as écoutée récemment ?",de:"Welches Lied hast du in letzter Zeit gehört?",it:"Che canzone hai ascoltato di recente?",es:"¿Qué canción escuchaste últimamente?"},
+    {en:"When do you listen to music most?",fr:"Quand est-ce que tu écoutes le plus de musique ?",de:"Wann hörst du am meisten Musik?",it:"Quando ascolti più musica?",es:"¿Cuándo escuchas más música?"},
+    {en:"If you could sing like anyone, who would it be?",fr:"Si tu pouvais chanter comme quelqu'un, ce serait qui ?",de:"Wenn du wie jemand singen könntest, wer wäre das?",it:"Se potessi cantare come qualcuno, chi sarebbe?",es:"Si pudieras cantar como alguien, ¿quién sería?"}],
+   learning:[
+    {en:"What word did you learn recently?",fr:"Quel mot tu as appris récemment ?",de:"Welches Wort hast du kürzlich gelernt?",it:"Che parola hai imparato di recente?",es:"¿Qué palabra aprendiste hace poco?"},
+    {en:"What is hardest for you: speaking or understanding?",fr:"Qu'est-ce qui est le plus difficile pour toi : parler ou comprendre ?",de:"Was ist schwerer für dich: sprechen oder verstehen?",it:"Che cosa è più difficile per te: parlare o capire?",es:"¿Qué te cuesta más: hablar o entender?"},
+    {en:"Who would you like to talk to in this language one day?",fr:"Avec qui tu aimerais parler dans cette langue un jour ?",de:"Mit wem würdest du eines Tages gern in dieser Sprache sprechen?",it:"Con chi vorresti parlare in questa lingua un giorno?",es:"¿Con quién te gustaría hablar en este idioma algún día?"}],
+   home:[
+    {en:"What do you like most about living there?",fr:"Qu'est-ce que tu aimes le plus en vivant là ?",de:"Was magst du am meisten am Leben dort?",it:"Che cosa ti piace di più del vivere lì?",es:"¿Qué te gusta más de vivir allí?"},
+    {en:"What does your neighbourhood look like?",fr:"Comment est ton quartier ?",de:"Wie sieht dein Viertel aus?",it:"Com'è il tuo quartiere?",es:"¿Cómo es tu barrio?"},
+    {en:"If you could change one thing at home, what would it be?",fr:"Si tu pouvais changer une chose chez toi, ce serait quoi ?",de:"Wenn du zu Hause eine Sache ändern könntest, was wäre das?",it:"Se potessi cambiare una cosa a casa, che cosa sarebbe?",es:"Si pudieras cambiar una cosa de tu casa, ¿qué sería?"}],
+   def:[
+    {en:"What happened next?",fr:"Qu'est-ce qui s'est passé ensuite ?",de:"Was ist dann passiert?",it:"Che cosa è successo dopo?",es:"¿Y qué pasó después?"},
+    {en:"Who was with you at that moment?",fr:"Qui était avec toi à ce moment-là ?",de:"Wer war in dem Moment mit dir?",it:"Chi era con te in quel momento?",es:"¿Quién estaba contigo en ese momento?"},
+    {en:"How did that make you feel?",fr:"Comment tu t'es senti ?",de:"Wie hast du dich dabei gefühlt?",it:"Come ti sei sentito?",es:"¿Cómo te sentiste con eso?"},
+    {en:"And what will you do tomorrow?",fr:"Et qu'est-ce que tu vas faire demain ?",de:"Und was machst du morgen?",it:"E che cosa farai domani?",es:"¿Y qué harás mañana?"},
+    {en:"Tell me something good that happened this week.",fr:"Raconte-moi quelque chose de bien arrivé cette semaine.",de:"Erzähl mir etwas Gutes von dieser Woche.",it:"Raccontami qualcosa di bello successo questa settimana.",es:"Cuéntame algo bueno que te haya pasado esta semana."}]
+  };
+  function pickFlow(topic){
+    var bank=FLOW[topic]||FLOW.def;
+    for(var i=0;i<bank.length;i++){
+      var q=bank[i][S.lang]||bank[i].en;
+      if(!B.usedQ[q]){B.usedQ[q]=1;return{t:q,tr:bank[i].es}}
+    }
+    return null; /* banco agotado: cambiar de subtema, jamás repetir */
+  }
+  function concreteReact(text,an){
+    var foods=FOODS.filter(function(f){return f[1].test(text)}).map(function(f){return f[0]});
+    var opts=[];
+    if(foods.length)opts.push("¡"+foods.join(" con ")+"! Eso suena a desayuno de verdad, David.",
+      "Mmm, "+foods.join(" y ")+": me lo imagino y se me hace agua la boca gelatinosa.",
+      "¡"+foods[0]+"! Buena elección para empezar el día.");
+    if(an&&an.places&&an.places.length)opts.push("¡"+an.places[0]+"! Ese lugar ya es parte de tu historia.");
+    if(/\b(solo|alone|seul|allein|da solo)\b/i.test(text))opts.push("Solo y tranquilo, a tu ritmo: también se disfruta así.");
+    if(/\b(con mi|with my|avec|mit meiner|con la mia)\b/i.test(text))opts.push("¡Acompañado se disfruta el doble!");
+    if(/\b(bien|good|great|genial|perfecto|bueno)\b/i.test(text))opts.push("¡Me alegro de verdad! Se te nota en cómo lo cuentas.");
+    if(/\b(cansado|tired|fatigué|müde|stanco)\b/i.test(text))opts.push("Ay, ese cansancio… te creo, David. Vamos suave.");
+    opts.push("Te sigo el hilo, David, sigue contándome.","Eso tiene su historia, lo noto.",
+      "¡Ajá! Eso no me lo esperaba.","Me gusta cómo lo cuentas, sin vueltas.");
+    for(var i=0;i<opts.length;i++)if(!B.usedReact[opts[i]]){B.usedReact[opts[i]]=1;return opts[i]}
+    return "Sigo contigo, amigo.";
+  }
   function nextBlueMove(text,score,correction,wasRepeat){
     var an=B.lastAnalysis;
     var react=wasRepeat?(score>=80?"🎉 ¡Suena muy bien! Esa frase ya es tuya.":"🎵 Casi: repítela luego marcando cada sílaba, sin prisa.")
-                        :(an&&an.reactionEs?an.reactionEs:REACT_ES[B.turns%REACT_ES.length]);
+                        :concreteReact(text,an);
     if(B.mode!=="free"&&B.turns>=8){finishSession();return}
     if(B.pendingQ){
       var pq=B.pendingQ;B.pendingQ=null;B.phase="answer";
@@ -4819,11 +4903,18 @@ var BlueBrain=(function(){
       return;
     }
     B.phase="answer";
-    var key=(an&&FOLLOW[S.lang][an.intent])?an.intent:intentOf(text);
-    var q=FOLLOW[S.lang][key]||FOLLOW[S.lang].def;
-    B.history.push({role:"model",parts:[{text:react+" "+q}]});
+    var topic=(an&&an.topic)||intentOf(text);
+    if(topic==="well"||topic==="yes"||topic==="no"||topic==="like")topic=(B.memory&&B.memory.lastTopic)||"def";
+    var picked=pickFlow(topic);
+    if(!picked){ /* subtema agotado: Blue lo admite con humor y propone otro, sin repetir */
+      var fresh=["food","nature","music","sport","travel","learning"].filter(function(t){return t!==topic});
+      for(var fi=0;fi<fresh.length&&!picked;fi++)picked=pickFlow(fresh[fi]);
+      react+=" De ese tema ya me contaste lo importante, así que cambiamos de aire, ¿vale?";
+    }
+    if(!picked)picked=pickFlow("def")||{t:"Tell me something new about your day.",tr:"Cuéntame algo nuevo de tu día."};
+    B.history.push({role:"model",parts:[{text:react+" "+picked.t}]});
     blueSayParts([{t:react+" Te sigo preguntando en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
-                  {t:q,lang:S.lang,kind:"target",tr:FOLLOW_TR[key]||FOLLOW_TR.def}],"question");
+                  {t:picked.t,lang:S.lang,kind:"target",tr:picked.tr}],"question");
   }
   function handleLocal(text,conf,viaVoice){
     var wasRepeat=B.phase==="repeat";
@@ -5035,7 +5126,7 @@ var BlueBrain=(function(){
   };
   $("bsMore").onclick=function(){$("blueSummary").hidden=true;B.turns=0;B.phase="answer";
     blueSayParts([{t:"Seguimos conversando, amigo. Te pregunto en "+LANGS[S.lang].name+":",lang:"es",kind:"es"},
-                  {t:FOLLOW[S.lang].def,lang:S.lang,kind:"target",tr:FOLLOW_TR.def}],"question");};
+                  {t:(pickFlow("def")||{t:"Tell me about your day.",tr:"Cuéntame tu día."}).t,lang:S.lang,kind:"target",tr:"Cuéntame algo de tu día."}],"question");};
   $("bsClose").onclick=function(){$("blueSummary").hidden=true;B.started=false;
     subText.textContent="Cuando quieras, tócame y hablamos otra vez. 🫧";
     subTr.textContent="Tu progreso quedó guardado. Blue te espera aquí, flotando.";
